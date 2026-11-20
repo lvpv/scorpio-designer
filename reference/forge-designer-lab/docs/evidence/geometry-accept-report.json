@@ -1,0 +1,114 @@
+{
+  "capturedAt": "2026-11-19T15:32:36.823Z",
+  "fixture": "fixtures/h3yun-ticket-geometry.json",
+  "focus": [
+    {
+      "id": 5,
+      "pass": true,
+      "h3yun": [
+        {
+          "x": 261,
+          "y": 112
+        },
+        {
+          "x": 261,
+          "y": 191
+        }
+      ],
+      "forge": [
+        {
+          "x": 261,
+          "y": 112
+        },
+        {
+          "x": 261,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "pass": true,
+      "h3yun": [
+        {
+          "x": 346.5,
+          "y": 434
+        },
+        {
+          "x": 366.5,
+          "y": 434
+        },
+        {
+          "x": 366.5,
+          "y": 212
+        },
+        {
+          "x": 322,
+          "y": 212
+        }
+      ],
+      "forge": [
+        {
+          "x": 346.5,
+          "y": 434
+        },
+        {
+          "x": 366.5,
+          "y": 434
+        },
+        {
+          "x": 366.5,
+          "y": 212
+        },
+        {
+          "x": 322,
+          "y": 212
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "focusPass": true,
+    "allPass": true
+  },
+  "lines": [
+    {
+      "id": 5,
+      "pass": true,
+      "h3yunLen": 2,
+      "forgeLen": 2
+    },
+    {
+      "id": 6,
+      "pass": true,
+      "h3yunLen": 2,
+      "forgeLen": 2
+    },
+    {
+      "id": 9,
+      "pass": true,
+      "h3yunLen": 4,
+      "forgeLen": 4
+    },
+    {
+      "id": 12,
+      "pass": true,
+      "h3yunLen": 4,
+      "forgeLen": 4
+    },
+    {
+      "id": 13,
+      "pass": true,
+      "h3yunLen": 2,
+      "forgeLen": 2
+    },
+    {
+      "id": 18,
+      "pass": true,
+      "h3yunLen": 4,
+      "forgeLen": 4
+    }
+  ]
+}

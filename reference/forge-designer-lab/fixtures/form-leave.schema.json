@@ -1,0 +1,103 @@
+{
+  "formKey": "leave_apply",
+  "formName": "请假申请",
+  "description": "",
+  "groupName": "未分组",
+  "layout": {
+    "formOpenMode": "modal",
+    "modalWidth": "800px",
+    "drawerPlacement": "right",
+    "columns": 1,
+    "size": "medium",
+    "labelPlacement": "top",
+    "labelWidth": "auto",
+    "rowGap": 16
+  },
+  "buttons": {
+    "submitText": "提交",
+    "cancelText": "取消",
+    "showSubmit": false,
+    "showCancel": false
+  },
+  "behavior": {
+    "enableOpLog": false,
+    "enableComment": false,
+    "enableRemind": false,
+    "showOnPc": true,
+    "showOnMobile": true
+  },
+  "permissions": {
+    "viewPermission": "",
+    "editPermission": "",
+    "fieldRules": []
+  },
+  "components": [
+    {
+      "id": "f_reason",
+      "componentKey": "input",
+      "label": "请假事由",
+      "layout": { "span": 24 },
+      "fieldBinding": { "fieldCode": "reason" },
+      "props": {
+        "placeholder": "请输入",
+        "clearable": true,
+        "maxLength": 128
+      },
+      "required": true
+    },
+    {
+      "id": "f_days",
+      "componentKey": "number",
+      "label": "请假天数",
+      "layout": { "span": 24 },
+      "fieldBinding": { "fieldCode": "days" },
+      "props": {
+        "min": 0.5,
+        "precision": 1,
+        "placeholder": "请输入请假天数"
+      },
+      "required": true
+    },
+    {
+      "id": "f_type",
+      "componentKey": "select",
+      "label": "请假类型",
+      "layout": { "span": 24 },
+      "fieldBinding": { "fieldCode": "leaveType" },
+      "props": {
+        "clearable": true,
+        "placeholder": "请选择",
+        "options": [
+          { "label": "年假", "value": "annual" },
+          { "label": "事假", "value": "personal" },
+          { "label": "病假", "value": "sick" }
+        ]
+      }
+    },
+    {
+      "id": "f_range",
+      "componentKey": "daterange",
+      "label": "起止日期",
+      "layout": { "span": 24 },
+      "fieldBinding": { "fieldCode": "dateRange" },
+      "props": {
+        "placeholder": "请选择日期"
+      }
+    },
+    {
+      "id": "f_user",
+      "componentKey": "userSelect",
+      "label": "代理人",
+      "layout": { "span": 24 },
+      "fieldBinding": { "fieldCode": "agentUserId" },
+      "props": {
+        "placeholder": "请选择人员",
+        "fillMap": {
+          "email": "f_reason",
+          "employeeNo": "f_days",
+          "position": "f_type"
+        }
+      }
+    }
+  ]
+}

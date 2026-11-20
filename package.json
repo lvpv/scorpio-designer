@@ -1,0 +1,22 @@
+{
+  "name": "scorpio-designer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Scorpio general form designer & renderer (Vue3)",
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "dev": "pnpm --filter @scorpio/playground dev",
+    "build": "pnpm -r --filter=./packages/* build",
+    "test": "pnpm -r --filter=./packages/* test",
+    "typecheck": "pnpm -r --filter=./packages/* typecheck"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.11",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^3.2.4",
+    "vue": "^3.5.22"
+  }
+}

@@ -1,0 +1,24 @@
+# deps & build
+node_modules
+dist
+*.tsbuildinfo
+.vite
+.turbo
+coverage
+
+# packs / local
+*.tgz
+*.local
+.DS_Store
+*.log
+
+# env & editor noise
+.env
+.env.*
+!.env.example
+
+# 开源对照：各自带嵌套 .git，本地保留、不纳入本仓（见 reference/opensource/README.md）
+reference/opensource/form-create/
+reference/opensource/form-create-designer/
+reference/opensource/vue-form-making/
+

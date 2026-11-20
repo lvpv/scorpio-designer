@@ -1,0 +1,88 @@
+{
+  "schemaCode": "D001225Sv8irprgrb5ljonn2ywgutzf70",
+  "capturedAt": "2026-11-19",
+  "note": "从已登录氚云流程设计器 Runtime 抽取；X/Y 为节点中心；left/top 为绘制左上角",
+  "constants": {
+    "MinSegementLength": 20,
+    "ArrowLength": 8,
+    "VerticalPerceage": 1.1,
+    "Dir": { "Unspecified": null, "Down": 1, "Up": -1, "Left": 2, "Right": -2 }
+  },
+  "activities": [
+    { "code": "Activity1", "name": "开始", "type": 0, "X": 261, "Y": 91, "left": 200, "top": 70, "width": 122, "height": 42 },
+    { "code": "Activity2", "name": "填写工单信息", "type": 3, "X": 261, "Y": 212, "left": 200, "top": 191, "width": 122, "height": 42 },
+    { "code": "Activity8", "name": "站长派单", "type": 3, "X": 261, "Y": 311, "left": 200, "top": 290, "width": 122, "height": 42 },
+    { "code": "Activity10", "name": "维护人员故障处理", "type": 3, "X": 261, "Y": 434, "left": 175.5, "top": 410.5, "width": 171, "height": 47 },
+    { "code": "Activity3", "name": "故障处理合格审查", "type": 4, "X": 261, "Y": 553, "left": 169, "top": 531.5, "width": 184, "height": 43 },
+    { "code": "Activity4", "name": "结束", "type": 1, "X": 261, "Y": 676, "left": 200, "top": 655, "width": 122, "height": 42 }
+  ],
+  "lines": [
+    {
+      "id": 5, "pre": "Activity1", "post": "Activity2",
+      "startDirection": 1, "endDirection": -1, "FixedPoint": false, "Formula": "",
+      "offsetToStartActivity": { "x": 0.5, "y": 1 },
+      "offsetToEndActivity": { "x": 0.5, "y": 0 },
+      "Points": [{ "x": 261, "y": 112 }, { "x": 261, "y": 191 }]
+    },
+    {
+      "id": 6, "pre": "Activity2", "post": "Activity8",
+      "startDirection": 1, "endDirection": -1, "FixedPoint": false, "Formula": "",
+      "offsetToStartActivity": { "x": 0.5, "y": 1 },
+      "offsetToEndActivity": { "x": 0.5, "y": 0 },
+      "Points": [{ "x": 261, "y": 233 }, { "x": 261, "y": 290 }]
+    },
+    {
+      "id": 9, "pre": "Activity8", "post": "Activity10",
+      "startDirection": 1, "endDirection": -1, "FixedPoint": false, "Formula": "",
+      "offsetToStartActivity": { "x": 0.5, "y": 1 },
+      "offsetToEndActivity": { "x": 0.49415204678362573, "y": 0 },
+      "Points": [
+        { "x": 261, "y": 332 }, { "x": 261, "y": 371 },
+        { "x": 260, "y": 371 }, { "x": 260, "y": 410.5 }
+      ]
+    },
+    {
+      "id": 12, "pre": "Activity10", "post": "Activity3",
+      "startDirection": 1, "endDirection": -1, "FixedPoint": false,
+      "Formula": "{F0000032} == \"一般\"",
+      "offsetToStartActivity": { "x": 0.5, "y": 1 },
+      "offsetToEndActivity": { "x": 0.5054347826086957, "y": 0 },
+      "Points": [
+        { "x": 261, "y": 457.5 }, { "x": 261, "y": 494.5 },
+        { "x": 262, "y": 494.5 }, { "x": 262, "y": 531.5 }
+      ]
+    },
+    {
+      "id": 13, "pre": "Activity3", "post": "Activity4",
+      "startDirection": 1, "endDirection": -1, "FixedPoint": false, "Formula": "",
+      "offsetToStartActivity": { "x": 0.5, "y": 1 },
+      "offsetToEndActivity": { "x": 0.5, "y": 0 },
+      "Points": [{ "x": 261, "y": 574.5 }, { "x": 261, "y": 655 }]
+    },
+    {
+      "id": 18, "pre": "Activity10", "post": "Activity2",
+      "startDirection": -2, "endDirection": -2, "FixedPoint": false, "Formula": "",
+      "offsetToStartActivity": { "x": 1, "y": 0.5 },
+      "offsetToEndActivity": { "x": 1, "y": 0.5 },
+      "Points": [
+        { "x": 346.5, "y": 434 }, { "x": 366.5, "y": 434 },
+        { "x": 366.5, "y": 212 }, { "x": 322, "y": 212 }
+      ]
+    }
+  ],
+  "saveContract": {
+    "endpoint": "POST /Console/WorkflowDesigner/OnAction",
+    "command": "SaveWorkflow",
+    "fields": [
+      "Command", "WorkflowTemplate",
+      "StartActivities", "EndActivities", "FillSheetActivities", "ApproveActivities",
+      "CirculateActivities", "NotifyActivities", "WaitActivities", "ConnectionActivities",
+      "BizActionActivities", "SubInstanceActivities"
+    ],
+    "notes": [
+      "活动 X/Y = left + width/2, top + height/2（中心）",
+      "Rules.Points 存字符串数组 \"x,y\"",
+      "规则字段含 PreActivityCode/PostActivityCode/Formula/FixedPoint/startDirection/endDirection"
+    ]
+  }
+}

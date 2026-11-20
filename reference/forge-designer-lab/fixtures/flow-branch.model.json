@@ -1,0 +1,178 @@
+{
+  "processId": "Process_Ticket",
+  "name": "故障处理工单",
+  "settings": {
+    "modelKey": "ticket_fault_flow",
+    "category": "运维",
+    "description": "故障报修 → 派单 → 处理 → 合格审查",
+    "formKey": "ticket_fault",
+    "formType": "dynamic",
+    "syncDingTalkTodo": true,
+    "allowSubmitterWithdraw": false,
+    "autoApprovalMode": "none",
+    "allowReuseSignature": true,
+    "allowUploadSignature": true,
+    "aiApprovalSuggest": false
+  },
+  "nodes": [
+    {
+      "id": "S",
+      "nodeType": "start",
+      "name": "开始",
+      "x": 200,
+      "y": 70,
+      "width": 122,
+      "height": 42,
+      "config": {}
+    },
+    {
+      "id": "A_fill",
+      "nodeType": "fillSheet",
+      "name": "填写工单信息",
+      "x": 200,
+      "y": 191,
+      "width": 122,
+      "height": 42,
+      "config": {
+        "participantMode": "originator",
+        "assignee": "{Originator}",
+        "assigneeSource": "{Originator}"
+      }
+    },
+    {
+      "id": "A_dispatch",
+      "nodeType": "fillSheet",
+      "name": "站长派单",
+      "x": 200,
+      "y": 290,
+      "width": 122,
+      "height": 42,
+      "config": {
+        "participantMode": "role",
+        "taskType": "candidateGroups",
+        "candidateGroups": ["dept_manager"],
+        "assigneeSource": "ROLE(dept_manager)",
+        "assignee": "ROLE(dept_manager)"
+      }
+    },
+    {
+      "id": "A_handle",
+      "nodeType": "fillSheet",
+      "name": "维护人员故障处理",
+      "x": 175.5,
+      "y": 410.5,
+      "width": 171,
+      "height": 47,
+      "config": {
+        "participantMode": "formField",
+        "formParticipantField": "F0000028",
+        "assignee": "{F0000028}",
+        "assigneeSource": "{F0000028}"
+      }
+    },
+    {
+      "id": "A_review",
+      "nodeType": "approver",
+      "name": "故障处理合格审查",
+      "x": 169,
+      "y": 531.5,
+      "width": 184,
+      "height": 43,
+      "config": {
+        "participantMode": "role",
+        "taskType": "candidateGroups",
+        "candidateGroups": ["dept_manager"],
+        "assigneeSource": "ROLE(dept_manager)",
+        "assignee": "ROLE(dept_manager)",
+        "approveExit": "100%",
+        "disapproveExit": "1",
+        "disapproveExitType": 1
+      }
+    },
+    {
+      "id": "E",
+      "nodeType": "end",
+      "name": "结束",
+      "x": 200,
+      "y": 655,
+      "width": 122,
+      "height": 42,
+      "config": {
+        "endType": "normal",
+        "notifyOriginator": true,
+        "actions": { "submit": true }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E1",
+      "source": "S",
+      "target": "A_fill",
+      "conditionType": "always",
+      "startDirection": "bottom",
+      "endDirection": "top",
+      "startDirectionCode": 1,
+      "endDirectionCode": -1,
+      "fixedPoint": false
+    },
+    {
+      "id": "E2",
+      "source": "A_fill",
+      "target": "A_dispatch",
+      "conditionType": "always",
+      "startDirection": "bottom",
+      "endDirection": "top",
+      "startDirectionCode": 1,
+      "endDirectionCode": -1,
+      "fixedPoint": false
+    },
+    {
+      "id": "E3",
+      "source": "A_dispatch",
+      "target": "A_handle",
+      "conditionType": "always",
+      "startDirection": "bottom",
+      "endDirection": "top",
+      "startDirectionCode": 1,
+      "endDirectionCode": -1,
+      "fixedPoint": false
+    },
+    {
+      "id": "E4",
+      "source": "A_handle",
+      "target": "A_review",
+      "conditionType": "formula",
+      "formula": "{F0000032} == \"一般\"",
+      "condition": "{F0000032} == \"一般\"",
+      "label": "一般",
+      "startDirection": "bottom",
+      "endDirection": "top",
+      "startDirectionCode": 1,
+      "endDirectionCode": -1,
+      "fixedPoint": false
+    },
+    {
+      "id": "E5",
+      "source": "A_handle",
+      "target": "A_fill",
+      "conditionType": "always",
+      "startDirection": "right",
+      "endDirection": "right",
+      "startDirectionCode": -2,
+      "endDirectionCode": -2,
+      "fixedPoint": false
+    },
+    {
+      "id": "E6",
+      "source": "A_review",
+      "target": "E",
+      "conditionType": "always",
+      "startDirection": "bottom",
+      "endDirection": "top",
+      "startDirectionCode": 1,
+      "endDirectionCode": -1,
+      "fixedPoint": false
+    }
+  ]
+}

@@ -1,0 +1,480 @@
+{
+  "source": "forge-admin-ui/src/components/flow-designer/panel",
+  "extractedAt": "2026-11-17",
+  "nodes": [
+    {
+      "nodeType": "start",
+      "panels": [
+        "StartConfig.vue"
+      ],
+      "publishable": true,
+      "note": "",
+      "configKeys": [],
+      "formItemLabels": [],
+      "semantics": {
+        "tabs": [
+          "基础"
+        ],
+        "config": [
+          "节点名称"
+        ],
+        "bpmn": "bpmn:StartEvent"
+      }
+    },
+    {
+      "nodeType": "end",
+      "panels": [
+        "EndConfig.vue"
+      ],
+      "publishable": true,
+      "note": "",
+      "configKeys": [],
+      "formItemLabels": [
+        "结束类型"
+      ],
+      "semantics": {
+        "tabs": [
+          "结束类型"
+        ],
+        "config": [
+          "endType: normal | terminate"
+        ],
+        "bpmn": "bpmn:EndEvent"
+      }
+    },
+    {
+      "nodeType": "approver",
+      "panels": [
+        "ApproverConfig.vue",
+        "ApproverAssigneeForm.vue",
+        "MultiInstanceConfig.vue",
+        "FormPermissionConfig.vue",
+        "PermissionConfig.vue",
+        "OverdueReminderConfig.vue",
+        "ListenerConfig.vue",
+        "ApprovalDutyConfig.vue",
+        "PrintTemplatePolicyConfig.vue",
+        "BasicConfig.vue"
+      ],
+      "publishable": true,
+      "note": "",
+      "configKeys": [
+        "candidateGroupNames",
+        "candidateGroups",
+        "candidateUserNames",
+        "candidateUsers",
+        "executionListeners",
+        "formArrayPermissions",
+        "formChildPermissions",
+        "formFieldPermissions",
+        "formKey",
+        "formMode",
+        "formName",
+        "formRef",
+        "formUrl",
+        "printTemplateIds",
+        "printTemplatePolicy",
+        "providerKey",
+        "taskListeners",
+        "viewKey"
+      ],
+      "formItemLabels": [
+        "SPEL 模板",
+        "getValueLabel(l.type)",
+        "候选人员",
+        "候选角色或用户组",
+        "允许的模板",
+        "天数",
+        "完成条件",
+        "实现类型",
+        "审批人",
+        "审批方式",
+        "审批类型",
+        "审批职责",
+        "审批要点",
+        "小时",
+        "指定人员",
+        "推送方式",
+        "提醒间隔（分钟）",
+        "最大次数",
+        "模板范围",
+        "消息模板",
+        "节点名称",
+        "节点描述",
+        "表单控件",
+        "触发事件",
+        "通过比例 (%)",
+        "重复策略"
+      ],
+      "semantics": {
+        "tabs": [
+          "审批办理",
+          "会签",
+          "表单与字段权限",
+          "操作权限",
+          "逾期/监听/职责/打印"
+        ],
+        "taskType": [
+          "assignee",
+          "candidateUsers",
+          "candidateGroups"
+        ],
+        "assigneeSource": [
+          "initiatorSelect",
+          "${initiator}",
+          "${initiatorLeader}",
+          "${deptManager}",
+          "${hr}",
+          "formField",
+          "custom",
+          "spel"
+        ],
+        "multiInstanceType": [
+          "none",
+          "parallel",
+          "sequential"
+        ],
+        "completionCondition": [
+          "all",
+          "any",
+          "ratio"
+        ],
+        "permissions": [
+          "allowApprove",
+          "allowReject",
+          "allowRejectToStart",
+          "allowDelegate",
+          "allowTerminate",
+          "requireSignature",
+          "requireComment"
+        ],
+        "form": [
+          "formKey",
+          "formMode",
+          "formName",
+          "providerKey",
+          "formUrl",
+          "viewKey",
+          "formRef",
+          "formFieldPermissions"
+        ],
+        "bpmn": "bpmn:UserTask"
+      }
+    },
+    {
+      "nodeType": "fillSheet",
+      "panels": [
+        "TaskBasicPanel.vue",
+        "ApproverAdvancedForm.vue",
+        "ApproverAssigneeForm.vue",
+        "ApproverPermissionForm.vue"
+      ],
+      "publishable": true,
+      "note": "氚云经办节点；与 approver 共用任务配置骨架，默认参与人为发起人",
+      "configKeys": [
+        "taskType",
+        "participantMode",
+        "assigneeSource",
+        "assignee",
+        "formParticipantField",
+        "candidateUsers",
+        "candidateGroups",
+        "spel",
+        "multiInstanceType",
+        "participateMethod",
+        "completionCondition",
+        "passRate",
+        "approveExit",
+        "approveExitMode",
+        "disapproveExit",
+        "disapproveExitMode",
+        "disapproveExitType",
+        "disapproveExitActivityCode",
+        "formKey",
+        "formFieldPermissions",
+        "actions",
+        "commentConfig",
+        "allowApprove",
+        "allowReject",
+        "allowRejectToStart",
+        "allowDelegate",
+        "allowTerminate",
+        "requireSignature",
+        "requireComment",
+        "noParticipantPolicy",
+        "notify",
+        "notifyMode",
+        "notifyTemplate",
+        "timeoutMode",
+        "overdueDays",
+        "overdueHours",
+        "overtimePolicy",
+        "remindInterval",
+        "timeoutRemindContent",
+        "printTemplatePolicy"
+      ],
+      "formItemLabels": [
+        "节点名称",
+        "经办人",
+        "参与方式",
+        "表单字段权限",
+        "操作按钮",
+        "意见配置",
+        "超时策略",
+        "打印模板策略"
+      ],
+      "semantics": {
+        "tabs": [
+          "基础设置",
+          "高级设置"
+        ],
+        "participantMode": [
+          "originator",
+          "formField",
+          "role",
+          "user"
+        ],
+        "taskType": [
+          "assignee",
+          "candidateUsers",
+          "candidateGroups"
+        ],
+        "actions": [
+          "save",
+          "submit",
+          "forward",
+          "reject",
+          "print"
+        ],
+        "bpmn": "bpmn:UserTask (FillSheet)"
+      }
+    },
+    {
+      "nodeType": "join",
+      "panels": [
+        "JoinHintPanel.vue"
+      ],
+      "publishable": true,
+      "note": "氚云汇合点；多分支汇聚后进入下一节点",
+      "configKeys": [
+        "joinType",
+        "entryCondition"
+      ],
+      "formItemLabels": [
+        "节点名称",
+        "汇合类型",
+        "入口条件"
+      ],
+      "semantics": {
+        "tabs": [
+          "基础设置"
+        ],
+        "joinType": [
+          "all"
+        ],
+        "entryCondition": [
+          1
+        ],
+        "config": [
+          "joinType: all",
+          "entryCondition: 1（全部到达）"
+        ],
+        "bpmn": "bpmn:InclusiveGateway / Connection"
+      }
+    },
+    {
+      "nodeType": "carbonCopy",
+      "panels": [
+        "CarbonCopyConfig.vue"
+      ],
+      "publishable": true,
+      "note": "",
+      "configKeys": [
+        "candidateGroups",
+        "candidateUsers",
+        "ccExpression",
+        "ccExpressionTarget",
+        "implementation",
+        "implementationType"
+      ],
+      "formItemLabels": [
+        "抄送人",
+        "抄送来源",
+        "抄送表达式",
+        "抄送角色",
+        "表达式返回内容"
+      ],
+      "semantics": {
+        "config": [
+          "users",
+          "roles",
+          "expression",
+          "expressionResult users|roles",
+          "implementation expression|delegateExpression|class"
+        ],
+        "bpmn": "bpmn:ServiceTask flowable:type=cc"
+      }
+    },
+    {
+      "nodeType": "condition",
+      "panels": [
+        "ConditionConfig.vue"
+      ],
+      "publishable": true,
+      "note": "",
+      "configKeys": [],
+      "formItemLabels": [
+        "开发者高级条件"
+      ],
+      "semantics": {
+        "config": [
+          "分支列表",
+          "条件组合 all|any",
+          "运算符 eq/ne/gt/ge/lt/le/between/contains/notContains/empty/notEmpty",
+          "默认分支",
+          "高级表达式"
+        ],
+        "bpmn": "bpmn:ExclusiveGateway"
+      }
+    },
+    {
+      "nodeType": "parallel",
+      "panels": [
+        "ConditionConfig.vue"
+      ],
+      "publishable": true,
+      "note": "与条件分支共用 ConditionConfig，只展示分支列表，不编辑 conditionExpression",
+      "configKeys": [],
+      "formItemLabels": [
+        "开发者高级条件"
+      ],
+      "semantics": {
+        "config": [
+          "分支列表，无条件表达式"
+        ],
+        "bpmn": "bpmn:ParallelGateway"
+      }
+    },
+    {
+      "nodeType": "inclusive",
+      "panels": [
+        "ConditionConfig.vue"
+      ],
+      "publishable": true,
+      "note": "与条件分支共用 ConditionConfig，只展示分支列表",
+      "configKeys": [],
+      "formItemLabels": [
+        "开发者高级条件"
+      ],
+      "semantics": {
+        "config": [
+          "分支列表，无条件表达式"
+        ],
+        "bpmn": "bpmn:InclusiveGateway"
+      }
+    },
+    {
+      "nodeType": "service",
+      "panels": [
+        "ServiceConfig.vue"
+      ],
+      "publishable": false,
+      "note": "添加菜单禁用：服务端执行白名单暂不支持发布",
+      "configKeys": [],
+      "formItemLabels": [
+        "实现值",
+        "实现类型",
+        "异步执行"
+      ],
+      "semantics": {
+        "config": [
+          "implementation class|expression|delegateExpression",
+          "async"
+        ],
+        "bpmn": "bpmn:ServiceTask",
+        "publishable": false
+      }
+    },
+    {
+      "nodeType": "script",
+      "panels": [
+        "ScriptConfig.vue"
+      ],
+      "publishable": false,
+      "note": "添加菜单禁用：服务端执行白名单暂不支持发布",
+      "configKeys": [],
+      "formItemLabels": [
+        "异步执行",
+        "脚本内容",
+        "脚本语言"
+      ],
+      "semantics": {
+        "config": [
+          "language javascript|groovy|python",
+          "script",
+          "async"
+        ],
+        "bpmn": "bpmn:ScriptTask",
+        "publishable": false
+      }
+    },
+    {
+      "nodeType": "subProcess",
+      "panels": [
+        "SubProcessConfig.vue"
+      ],
+      "publishable": false,
+      "note": "添加菜单禁用：服务端执行白名单暂不支持发布",
+      "configKeys": [],
+      "formItemLabels": [
+        "事件子流程"
+      ],
+      "semantics": {
+        "config": [
+          "事件子流程等"
+        ],
+        "bpmn": "bpmn:SubProcess",
+        "publishable": false
+      }
+    },
+    {
+      "nodeType": "callActivity",
+      "panels": [
+        "CallActivityConfig.vue"
+      ],
+      "publishable": false,
+      "note": "添加菜单禁用：服务端执行白名单暂不支持发布",
+      "configKeys": [],
+      "formItemLabels": [
+        "被调用流程 ID"
+      ],
+      "semantics": {
+        "config": [
+          "calledElement"
+        ],
+        "bpmn": "bpmn:CallActivity",
+        "publishable": false
+      }
+    },
+    {
+      "nodeType": "advanced",
+      "panels": [
+        "AdvancedConfig.vue"
+      ],
+      "publishable": true,
+      "note": "不在添加菜单，仅兼容无法识别的 BPMN 元素",
+      "configKeys": [],
+      "formItemLabels": [
+        "原始 BPMN XML"
+      ],
+      "semantics": {
+        "config": [
+          "保留原始 BPMN XML"
+        ],
+        "bpmn": "无法映射的元素",
+        "inAddMenu": false
+      }
+    }
+  ],
+  "whitelistSource": "forge-admin-ui/src/components/flow-designer/constants/node-menu.js UNSUPPORTED_EXECUTION_REASON"
+}

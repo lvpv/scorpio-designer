@@ -1,0 +1,177 @@
+{
+  "source": "forge-admin-ui/src/views/flow/composables/useFlowDesign.part1.js settingsTreeGroups + modelInfo",
+  "extractedAt": "2026-11-17",
+  "groups": [
+    {
+      "label": "基础设置",
+      "items": [
+        {
+          "key": "flow",
+          "label": "流程属性",
+          "fields": [
+            {
+              "key": "modelName",
+              "label": "流程名称"
+            },
+            {
+              "key": "modelKey",
+              "label": "流程编码"
+            },
+            {
+              "key": "category",
+              "label": "流程分类"
+            },
+            {
+              "key": "description",
+              "label": "流程说明"
+            },
+            {
+              "key": "flowType",
+              "label": "流程类型"
+            },
+            {
+              "key": "designerType",
+              "label": "设计器类型",
+              "default": "approval"
+            },
+            {
+              "key": "status",
+              "label": "状态",
+              "default": 0
+            },
+            {
+              "key": "version",
+              "label": "版本",
+              "default": 1
+            }
+          ]
+        },
+        {
+          "key": "form",
+          "label": "表单配置",
+          "fields": [
+            {
+              "key": "formType",
+              "label": "表单类型",
+              "default": "dynamic"
+            },
+            {
+              "key": "formId",
+              "label": "表单 ID"
+            },
+            {
+              "key": "formUrl",
+              "label": "表单地址"
+            },
+            {
+              "key": "formJson",
+              "label": "业务表单引用",
+              "note": "含 application/object/page/formKey/formMode/providerKey/viewKey"
+            },
+            {
+              "key": "todoDetailUrlTemplate",
+              "label": "待办详情跳转模板"
+            }
+          ]
+        },
+        {
+          "key": "approval",
+          "label": "审批与待办",
+          "only": "approval 设计器",
+          "fields": [
+            {
+              "key": "allowSubmitterWithdraw",
+              "label": "允许发起人撤回",
+              "default": true
+            },
+            {
+              "key": "allowMultiReturn",
+              "label": "允许多级退回",
+              "default": false
+            },
+            {
+              "key": "rejectStrategy",
+              "label": "驳回策略",
+              "default": "TO_INITIATOR_MODIFY"
+            },
+            {
+              "key": "autoApprovalMode",
+              "label": "自动审批",
+              "default": "none",
+              "dict": "flow_auto_approval_mode"
+            }
+          ]
+        },
+        {
+          "key": "notification",
+          "label": "通知与推送",
+          "fields": [
+            {
+              "key": "notifyType",
+              "label": "推送类型",
+              "default": "redis"
+            },
+            {
+              "key": "notifyConfig",
+              "label": "通知矩阵"
+            },
+            {
+              "key": "events.todo",
+              "label": "新待办",
+              "defaultTemplate": "FLOW_TODO_CARD"
+            },
+            {
+              "key": "events.result",
+              "label": "审批结果",
+              "defaultTemplate": "FLOW_RESULT_CARD"
+            },
+            {
+              "key": "events.cc",
+              "label": "流程通过抄送",
+              "defaultTemplate": "FLOW_CC_CARD",
+              "note": "短信不适用于抄送"
+            },
+            {
+              "key": "channels",
+              "label": "渠道",
+              "options": [
+                "WEB",
+                "EMAIL",
+                "SMS",
+                "COLLABORATION"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "description",
+          "label": "说明",
+          "fields": [
+            {
+              "key": "description",
+              "label": "业务备注"
+            },
+            {
+              "key": "startListener",
+              "label": "开始监听器"
+            },
+            {
+              "key": "endListener",
+              "label": "结束监听器"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "增强能力",
+      "items": [
+        {
+          "key": "ai",
+          "label": "AI 助手",
+          "note": "生成/修改流程，不进入 BPMN 执行语义"
+        }
+      ]
+    }
+  ]
+}

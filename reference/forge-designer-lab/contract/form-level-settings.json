@@ -1,0 +1,198 @@
+{
+  "source": [
+    "forge-admin-ui/src/views/app-center/components/designer/forge-form-designer/panels/FormPropertyTabs.vue",
+    "forge-admin-ui/src/views/app-center/components/designer/forge-form-designer/panels/FormLayoutPanel.vue",
+    "forge-admin-ui/src/views/app-center/components/designer/forge-form-designer/formLayoutConfig.js"
+  ],
+  "extractedAt": "2026-11-17",
+  "tabs": [
+    {
+      "key": "basic",
+      "label": "属性"
+    },
+    {
+      "key": "events",
+      "label": "事件"
+    },
+    {
+      "key": "style",
+      "label": "样式"
+    }
+  ],
+  "sections": [
+    {
+      "tab": "basic",
+      "name": "多表单管理",
+      "note": "同一对象下多张表单资产切换与管理"
+    },
+    {
+      "tab": "basic",
+      "name": "主子表配置",
+      "note": "主表与子表关系、子表展示字段"
+    },
+    {
+      "tab": "basic",
+      "name": "表单项配置",
+      "fields": [
+        {
+          "key": "layout.formOpenMode",
+          "label": "编辑打开方式",
+          "default": "modal",
+          "fallback": "layout.modalType"
+        },
+        {
+          "key": "layout.modalWidth",
+          "label": "弹窗宽度",
+          "default": "800px"
+        },
+        {
+          "key": "layout.drawerPlacement",
+          "label": "抽屉方向",
+          "default": "right"
+        },
+        {
+          "key": "layout.columns",
+          "label": "表单列数",
+          "min": 1,
+          "max": 12,
+          "presets": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "note": "根表单一行列数；字段跨度仍按 24 栅格"
+        },
+        {
+          "key": "layout.size",
+          "label": "表单大小",
+          "options": [
+            "small",
+            "medium",
+            "large"
+          ],
+          "default": "medium"
+        },
+        {
+          "key": "layout.labelPlacement",
+          "label": "标签位置",
+          "options": [
+            "left",
+            "top"
+          ],
+          "default": "left"
+        },
+        {
+          "key": "layout.labelAlign",
+          "label": "标签对齐"
+        },
+        {
+          "key": "layout.labelWidth",
+          "label": "标签宽度",
+          "default": "auto"
+        },
+        {
+          "key": "layout.rowGap",
+          "label": "行间距"
+        },
+        {
+          "key": "layout.columnGap",
+          "label": "列间距"
+        },
+        {
+          "key": "layout.collapseOverflow",
+          "label": "字段过多时折叠"
+        },
+        {
+          "key": "layout.visibleFieldCount",
+          "label": "默认显示字段数"
+        }
+      ]
+    },
+    {
+      "tab": "basic",
+      "name": "表单权限控制",
+      "fields": [
+        {
+          "key": "permissions.viewPermission",
+          "label": "查看权限码"
+        },
+        {
+          "key": "permissions.editPermission",
+          "label": "编辑权限码"
+        },
+        {
+          "key": "permissions.fieldRules",
+          "label": "字段权限覆盖",
+          "note": "按字段追加规则"
+        }
+      ]
+    },
+    {
+      "tab": "basic",
+      "name": "本地草稿与断网提交"
+    },
+    {
+      "tab": "basic",
+      "name": "校验反馈"
+    },
+    {
+      "tab": "basic",
+      "name": "操作按钮"
+    },
+    {
+      "tab": "events",
+      "name": "表单事件",
+      "note": "初始化、提交等事件规则，见 FieldEventRulesEditor / FormInitPanel"
+    },
+    {
+      "tab": "style",
+      "name": "位置与尺寸"
+    },
+    {
+      "tab": "style",
+      "name": "布局与边距"
+    },
+    {
+      "tab": "style",
+      "name": "文字排版"
+    },
+    {
+      "tab": "style",
+      "name": "外观与装饰"
+    },
+    {
+      "tab": "style",
+      "name": "自定义样式"
+    }
+  ],
+  "fieldShell": {
+    "note": "所有字段组件共有，不在各组件 propsSchema 里重复。来源：docs/统一组件物料清单.md 与设计器选中面板。",
+    "properties": [
+      "id",
+      "label",
+      "layout.span（/24）",
+      "visibility.hidden",
+      "fieldBinding.fieldCode",
+      "placeholder",
+      "defaultValue",
+      "required",
+      "unique",
+      "readonly",
+      "校验（长度/正则/自定义）",
+      "显隐条件",
+      "联动规则",
+      "事件规则",
+      "queryType",
+      "样式：背景、边框、圆角、内边距、自定义 class",
+      "打印：hidden、breakAvoid",
+      "数据源七类：static / dict / managed / remote / context / relation / builtin（组件 propsSchema.dataSources 声明子集）"
+    ]
+  },
+  "grid": {
+    "maxSpan": 24,
+    "formColumnMax": 12,
+    "defaultSpan": 12,
+    "containerMaxDepth": 4
+  }
+}

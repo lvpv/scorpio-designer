@@ -1,0 +1,92 @@
+/**
+ * 子表控件视觉令牌 — 对齐氚云 FormGridView button-display / inGrid
+ * 设计态 GridCellPreview、运行态 SubTableCell / 工具栏筛选共用
+ */
+.st-ctrl-scope {
+  --st-ctrl-h: 32px;
+  --st-ctrl-radius: 6px;
+  --st-ctrl-border: #dfdfdf;
+  --st-ctrl-border-hover: #2970ff;
+  --st-ctrl-border-focus: #2970ff;
+  --st-ctrl-focus-ring: 0 0 0 2px rgba(41, 112, 255, 0.1);
+  --st-ctrl-bg: #fff;
+  --st-ctrl-text: #1f1f1f;
+  --st-ctrl-placeholder: #c7c7c7;
+  --st-ctrl-icon: rgba(0, 0, 0, 0.45);
+  --st-ctrl-font: 14px;
+  --st-ctrl-line: 22px;
+  --st-ctrl-pad-x: 11px;
+  --st-ctrl-pad-y: 4px;
+  --st-ctrl-suffix-gap: 4px;
+}
+
+/* Naive 输入/选择/数字/日期 — 与 button-display 同壳 */
+.st-ctrl-scope .n-input,
+.st-ctrl-scope .n-base-selection,
+.st-ctrl-scope .n-input-number,
+.st-ctrl-scope .n-date-picker {
+  --n-height: var(--st-ctrl-h) !important;
+  --n-border-radius: var(--st-ctrl-radius) !important;
+  --n-font-size: var(--st-ctrl-font) !important;
+  --n-border: 1px solid var(--st-ctrl-border) !important;
+  --n-border-hover: 1px solid var(--st-ctrl-border-hover) !important;
+  --n-border-focus: 1px solid var(--st-ctrl-border-focus) !important;
+  --n-caret-color: var(--st-ctrl-border-focus) !important;
+  --n-box-shadow-focus: var(--st-ctrl-focus-ring) !important;
+  --n-placeholder-color: var(--st-ctrl-placeholder) !important;
+  --n-text-color: var(--st-ctrl-text) !important;
+  --n-color: var(--st-ctrl-bg) !important;
+  --n-padding-left: var(--st-ctrl-pad-x) !important;
+  --n-padding-right: var(--st-ctrl-pad-x) !important;
+  --n-icon-color: var(--st-ctrl-icon) !important;
+  --n-icon-color-hover: var(--st-ctrl-border-hover) !important;
+  --n-clear-color: var(--st-ctrl-icon) !important;
+  --n-arrow-color: var(--st-ctrl-icon) !important;
+  width: 100%;
+}
+
+.st-ctrl-scope .n-input .n-input__input-el,
+.st-ctrl-scope .n-base-selection-label,
+.st-ctrl-scope .n-base-selection-overlay {
+  height: calc(var(--st-ctrl-h) - 2px) !important;
+  min-height: calc(var(--st-ctrl-h) - 2px) !important;
+  line-height: var(--st-ctrl-line) !important;
+}
+
+.st-ctrl-scope .n-base-selection .n-base-selection-placeholder .n-base-selection-overlay__wrapper,
+.st-ctrl-scope .n-base-selection-placeholder {
+  color: var(--st-ctrl-placeholder) !important;
+  font-size: var(--st-ctrl-font) !important;
+}
+
+.st-ctrl-scope .n-input__placeholder,
+.st-ctrl-scope .n-input .n-input__input-el::placeholder {
+  color: var(--st-ctrl-placeholder) !important;
+  font-size: var(--st-ctrl-font) !important;
+}
+
+.st-ctrl-scope .n-input__suffix,
+.st-ctrl-scope .n-base-suffix,
+.st-ctrl-scope .n-base-clear,
+.st-ctrl-scope .n-base-loading {
+  color: var(--st-ctrl-icon) !important;
+}
+
+.st-ctrl-scope .n-base-suffix {
+  margin-left: var(--st-ctrl-suffix-gap);
+}
+
+.st-ctrl-scope .n-base-selection .n-base-suffix svg,
+.st-ctrl-scope .n-date-picker .n-input__suffix svg,
+.st-ctrl-scope .n-input__suffix svg {
+  width: 14px;
+  height: 14px;
+}
+
+.st-ctrl-scope .n-switch {
+  --n-rail-height: 20px;
+  --n-rail-width: 36px;
+  --n-button-height: 16px;
+  --n-button-width: 16px;
+  --n-rail-color-active: #2970ff;
+}

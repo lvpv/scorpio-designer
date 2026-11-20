@@ -1,0 +1,170 @@
+/**
+ * 渲染器状态机：values / 规则显隐 / 校验 / 小面命令式 API。
+ */
+import { computed, ref, unref, watch, type MaybeRef } from 'vue'
+import {
+  createRegistry,
+  evaluateRules,
+  type FieldPlugin,
+  type FormSchema,
+  type PluginRegistry,
+} from '@scorpio/core'
+import { createBuiltinPlugins } from '@scorpio/ui'
+import { collectDefaultValues } from './defaults'
+import { validateFields, type FieldErrors } from './validate'
+
+export interface UseFormRendererOptions {
+  /** 支持传入 ref，便于设计器 schema 变更后同步 */
+  schema: MaybeRef<FormSchema>
+  /** 初始填报值；与 defaultValue 合并，显式值优先 */
+  modelValue?: Record<string, unknown>
+  plugins?: FieldPlugin[]
+}
+
+export interface ValidateResult {
+  ok: boolean
+  errors: FieldErrors
+}
+
+export function useFormRenderer(options: UseFormRendererOptions) {
+  const schemaRef = computed(() => unref(options.schema))
+
+  const registry: PluginRegistry = createRegistry([
+    ...createBuiltinPlugins(),
+    ...(options.plugins ?? []),
+  ])
+
+  const values = ref<Record<string, unknown>>({
+    ...collectDefaultValues(schemaRef.value),
+    ...(options.modelValue ?? {}),
+  })
+
+  /** 命令式强制隐藏（覆盖规则结果） */
+  const forcedHidden = ref<Record<string, boolean>>({})
+  /** 命令式强制禁用 */
+  const forcedDisabled = ref<Record<string, boolean>>({})
+
+  const errors = ref<FieldErrors>({})
+
+  const ruleEval = computed(() => evaluateRules(schemaRef.value, values.value))
+
+  const hidden = computed<Record<string, boolean>>(() => ({
+    ...ruleEval.value.hidden,
+    ...forcedHidden.value,
+  }))
+
+  const disabled = computed<Record<string, boolean>>(() => ({
+    ...forcedDisabled.value,
+  }))
+
+  // schema 结构变化时合并默认值，尽量保留已填值
+  watch(
+    schemaRef,
+    (s) => {
+      const defaults = collectDefaultValues(s)
+      const next: Record<string, unknown> = { ...defaults }
+      for (const [k, v] of Object.entries(values.value)) {
+        if (fieldExists(s, k)) next[k] = v
+      }
+      values.value = next
+      errors.value = {}
+    },
+    { deep: true },
+  )
+
+  // linkage set：仅当值真正变化时写回，避免循环
+  let applyingPatch = false
+  watch(
+    values,
+    () => {
+      if (applyingPatch) return
+      const patch = evaluateRules(schemaRef.value, values.value).valuesPatch
+      if (!patch || !Object.keys(patch).length) return
+      let changed = false
+      const next = { ...values.value }
+      for (const [k, v] of Object.entries(patch)) {
+        if (!Object.is(next[k], v)) {
+          next[k] = v
+          changed = true
+        }
+      }
+      if (changed) {
+        applyingPatch = true
+        values.value = next
+        applyingPatch = false
+      }
+    },
+    { deep: true },
+  )
+
+  function getValues(): Record<string, unknown> {
+    return { ...values.value }
+  }
+
+  function setValues(partial: Record<string, unknown>) {
+    values.value = { ...values.value, ...partial }
+  }
+
+  function reset() {
+    values.value = {
+      ...collectDefaultValues(schemaRef.value),
+      ...(options.modelValue ?? {}),
+    }
+    errors.value = {}
+  }
+
+  function setDisabled(codes: string[], disabledFlag: boolean) {
+    const next = { ...forcedDisabled.value }
+    for (const c of codes) next[c] = disabledFlag
+    forcedDisabled.value = next
+  }
+
+  function setHidden(codes: string[], hiddenFlag: boolean) {
+    const next = { ...forcedHidden.value }
+    for (const c of codes) next[c] = hiddenFlag
+    forcedHidden.value = next
+  }
+
+  async function validate(): Promise<ValidateResult> {
+    const result = validateFields({
+      fields: schemaRef.value.fields,
+      values: values.value,
+      hidden: hidden.value,
+      getPlugin: (t) => registry.get(t),
+    })
+    errors.value = result
+    return { ok: Object.keys(result).length === 0, errors: result }
+  }
+
+  function registerPlugin(plugin: FieldPlugin) {
+    registry.register(plugin)
+  }
+
+  return {
+    schema: schemaRef,
+    values,
+    errors,
+    hidden,
+    disabled,
+    registry,
+    getValues,
+    setValues,
+    reset,
+    setDisabled,
+    setHidden,
+    validate,
+    registerPlugin,
+  }
+}
+
+function fieldExists(schema: FormSchema, code: string): boolean {
+  const stack = [...schema.fields]
+  while (stack.length) {
+    const n = stack.pop()!
+    if (n.code === code) return true
+    if (n.children?.length) stack.push(...n.children)
+  }
+  return false
+}
+
+export type FormRendererApi = ReturnType<typeof useFormRenderer>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:flowable="http://flowable.org/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <bpmn:process id="Process_R2" name="请假分支" isExecutable="true">
+    <bpmn:startEvent id="S"/>
+    <bpmn:exclusiveGateway id="GW" default="F_else"/>
+    <bpmn:userTask id="T_a" name="总监审批" flowable:assignee="${user_1001}"/>
+    <bpmn:userTask id="T_b" name="经理审批" flowable:assignee="${user_1002}"/>
+    <bpmn:serviceTask id="CC" name="抄送人事" flowable:type="cc"/>
+    <bpmn:endEvent id="E"/>
+    <bpmn:sequenceFlow id="F_in" sourceRef="S" targetRef="GW"/>
+    <bpmn:sequenceFlow id="F_a" sourceRef="GW" targetRef="T_a">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${days &gt; 3}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_else" sourceRef="GW" targetRef="T_b"/>
+    <bpmn:sequenceFlow id="F_a_cc" sourceRef="T_a" targetRef="CC"/>
+    <bpmn:sequenceFlow id="F_b_cc" sourceRef="T_b" targetRef="CC"/>
+    <bpmn:sequenceFlow id="F_cc_e" sourceRef="CC" targetRef="E"/>
+  </bpmn:process>
+</bpmn:definitions>

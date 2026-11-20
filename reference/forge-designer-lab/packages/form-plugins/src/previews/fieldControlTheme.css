@@ -1,0 +1,16 @@
+/* Naive 控件在设计器画布内的统一高度/边框（挂在 .preview 下） */
+.preview .n-input,
+.preview .n-input-number,
+.preview .n-base-selection,
+.preview .n-date-picker,
+.preview .n-color-picker {
+  width: 100%;
+  --n-height: var(--field-h) !important;
+  --n-border-radius: var(--radius-xs) !important;
+  --n-border: 1px solid var(--line) !important;
+  --n-border-hover: 1px solid var(--accent) !important;
+  --n-border-focus: 1px solid var(--accent) !important;
+  --n-box-shadow-focus: 0 0 0 2px var(--accent-ring) !important;
+  --n-font-size: 14px !important;
+  --n-placeholder-color: var(--text-tertiary) !important;
+}

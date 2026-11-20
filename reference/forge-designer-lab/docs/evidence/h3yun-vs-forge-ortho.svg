@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="768" viewBox="0 0 880 768">
+  <rect width="100%" height="100%" fill="#fff"/>
+  <text x="16" y="752" font-size="12" fill="#646a73" font-family="PingFang SC,sans-serif">
+    故障工单几何并排 · line5/line18 锚点 · PASS · all=PASS · 2026-11-19
+  </text>
+  
+  <g transform="translate(0,0)">
+    <rect x="0" y="0" width="420" height="720" fill="#f6f8fb" stroke="#e5e6eb"/>
+    <text x="16" y="28" font-size="14" font-weight="600" fill="#1f2329" font-family="PingFang SC,sans-serif">氚云 Runtime Points（抽取）</text>
+    <rect x="210" y="79.5" width="103.7" height="35.699999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="101.35" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">开始</text>
+<rect x="210" y="182.35" width="103.7" height="35.699999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="204.2" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">填写工单信息</text>
+<rect x="210" y="266.5" width="103.7" height="35.699999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="288.35" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">站长派单</text>
+<rect x="189.17499999999998" y="368.925" width="145.35" height="39.949999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.84999999999997" y="392.90000000000003" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">维护人员故障处理</text>
+<rect x="183.65" y="471.775" width="156.4" height="36.55" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="494.04999999999995" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">故障处理合格审查</text>
+<rect x="210" y="576.75" width="103.7" height="35.699999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="598.6" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">结束</text>
+    <path d="M261.85,115.2 L261.85,182.35" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+<path d="M261.85,218.04999999999998 L261.85,266.5" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+<path d="M261.85,302.2 L261.85,335.34999999999997 L261,335.34999999999997 L261,368.925" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+<path d="M261.85,408.875 L261.85,440.325 L262.7,440.325 L262.7,471.775" fill="none" stroke="#2d7bff" stroke-width="1.5" stroke-dasharray="5,3"/>
+<path d="M261.85,508.325 L261.85,576.75" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+<path d="M334.525,388.9 L351.525,388.9 L351.525,200.2 L313.7,200.2" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+  </g>
+  
+  <g transform="translate(460,0)">
+    <rect x="0" y="0" width="420" height="720" fill="#f6f8fb" stroke="#e5e6eb"/>
+    <text x="16" y="28" font-size="14" font-weight="600" fill="#1f2329" font-family="PingFang SC,sans-serif">Forge RecalculatePoints（同端点/方向）</text>
+    <rect x="210" y="79.5" width="103.7" height="35.699999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="101.35" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">开始</text>
+<rect x="210" y="182.35" width="103.7" height="35.699999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="204.2" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">填写工单信息</text>
+<rect x="210" y="266.5" width="103.7" height="35.699999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="288.35" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">站长派单</text>
+<rect x="189.17499999999998" y="368.925" width="145.35" height="39.949999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.84999999999997" y="392.90000000000003" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">维护人员故障处理</text>
+<rect x="183.65" y="471.775" width="156.4" height="36.55" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="494.04999999999995" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">故障处理合格审查</text>
+<rect x="210" y="576.75" width="103.7" height="35.699999999999996" rx="4" fill="#fff" stroke="#1f2329" stroke-width="1"/>
+      <text x="261.85" y="598.6" text-anchor="middle" font-size="11" fill="#1f2329" font-family="PingFang SC,sans-serif">结束</text>
+    <path d="M261.85,115.2 L261.85,182.35" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+<path d="M261.85,218.04999999999998 L261.85,266.5" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+<path d="M261.85,302.2 L261.85,335.5625 L261,335.5625 L261,368.925" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+<path d="M261.85,408.875 L261.85,440.325 L262.7,440.325 L262.7,471.775" fill="none" stroke="#2d7bff" stroke-width="1.5" stroke-dasharray="5,3"/>
+<path d="M261.85,508.325 L261.85,576.75" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+<path d="M334.525,388.9 L351.525,388.9 L351.525,200.2 L313.7,200.2" fill="none" stroke="#2d7bff" stroke-width="1.5"/>
+  </g>
+</svg>

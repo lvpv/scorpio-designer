@@ -1,0 +1,100 @@
+:root {
+  --bg-app: #f0f2f5;
+  --bg-chrome: #ffffff;
+  --bg-paper: #ffffff;
+  --bg-muted: #f7f8fa;
+  --bg-hover: #f2f3f5;
+  --text: #1f2329;
+  --text-secondary: #646a73;
+  --text-tertiary: #8f959e;
+  --line: #e5e6eb;
+  --line-strong: #c9cdd4;
+  --accent: #2d7bff;
+  --accent-hover: #4c8eff;
+  --accent-pressed: #1b66e5;
+  --accent-soft: #e8f1ff;
+  --accent-ring: rgba(45, 123, 255, 0.22);
+  --danger: #f54a45;
+  --danger-soft: #fff1f0;
+  --success: #34c759;
+  --warning: #ff9500;
+  --purple: #8b5cf6;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+  --control-h: 32px;
+  --field-h: 36px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --shadow-paper: 0 1px 2px rgba(31, 35, 41, 0.06), 0 0 0 1px rgba(31, 35, 41, 0.04);
+  --shadow-drag: 0 8px 24px rgba(31, 35, 41, 0.16);
+  --shadow-pop: 0 4px 14px rgba(31, 35, 41, 0.1);
+
+  --stage: var(--bg-app);
+  --paper: var(--bg-paper);
+  --chrome: var(--bg-chrome);
+  --ink: var(--text);
+  --muted: var(--text-tertiary);
+  --wire: var(--accent);
+
+  color: var(--text);
+  font: 13px/1.5 var(--font);
+  background: var(--bg-chrome);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Naive 根节点也必须吃满视口，否则 .root { height:100% } 会按内容回落 */
+.n-config-provider {
+  height: 100%;
+  min-height: 0;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font);
+}
+
+button,
+input {
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* Sortable forceFallback 拖拽中禁止划选文字（含挂到 body 的拖影） */
+body.forge-dnd-active,
+body.forge-dnd-active * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+body.forge-dnd-active ::selection {
+  background: transparent !important;
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:flowable="http://flowable.org/bpmn">
+  <bpmn:process id="P_MI" name="会签流程" isExecutable="true">
+    <bpmn:startEvent id="S"/>
+    <bpmn:userTask id="T_mi" name="会签审批" flowable:assignee="${assignee}" flowable:candidateUsers="1,2,3">
+      <bpmn:multiInstanceLoopCharacteristics isSequential="false" flowable:collection="${countersignUserList}" flowable:elementVariable="assignee">
+        <bpmn:completionCondition>${nrOfCompletedInstances/nrOfInstances &gt;= 0.6}</bpmn:completionCondition>
+      </bpmn:multiInstanceLoopCharacteristics>
+    </bpmn:userTask>
+    <bpmn:endEvent id="E"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="S" targetRef="T_mi"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="T_mi" targetRef="E"/>
+  </bpmn:process>
+</bpmn:definitions>

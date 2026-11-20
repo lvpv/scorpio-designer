@@ -1,0 +1,18 @@
+{
+  "name": "forge-designer-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run dev --prefix app",
+    "build": "npm run build:types && npm run build:app",
+    "build:types": "tsc -b packages/form-schema/tsconfig.json packages/flow-schema/tsconfig.json packages/designer-core/tsconfig.json packages/flow-geometry/tsconfig.json",
+    "build:app": "npm run build --prefix app",
+    "smoke": "node scripts/embed-smoke.mjs",
+    "check:contracts": "node scripts/check-contract-types.mjs",
+    "accept:geometry": "node scripts/geometry-accept.mjs",
+    "quality": "npm run check:contracts && npm run smoke && npm run build:types && npm run accept:geometry && npm run build:app"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

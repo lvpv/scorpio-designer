@@ -1,0 +1,33 @@
+{
+  "editor.tokenColorCustomizations": {
+    "comments": "#F138F1",
+    "textMateRules": [
+      {
+        "scope": [
+          "comment",
+          "comment.line",
+          "comment.block",
+          "comment.block.documentation",
+          "comment.line.double-slash",
+          "punctuation.definition.comment"
+        ],
+        "settings": {
+          "foreground": "#F138F1",
+          "fontStyle": "italic"
+        }
+      },
+      {
+        "scope": [
+          "variable.other.jsdoc",
+          "entity.name.type.instance.jsdoc",
+          "storage.type.class.jsdoc",
+          "punctuation.definition.block.tag.jsdoc",
+          "storage.type.tag.jsdoc"
+        ],
+        "settings": {
+          "foreground": "#51A970"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,5268 @@
+{
+  "source": "forge-admin-ui/src/components/lowcode-builder/designer-core/spec/field-components.js",
+  "extractedAt": "2026-11-17",
+  "count": 33,
+  "components": [
+    {
+      "type": "input",
+      "label": "输入框",
+      "group": "输入",
+      "desc": "单行文本录入",
+      "aliases": [
+        "text"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "varchar",
+        "componentType": "input",
+        "length": 128,
+        "precision": 2,
+        "queryType": "like"
+      },
+      "properties": [
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "maxLength",
+          "title": "最大长度",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "min": 0,
+          "desc": ""
+        },
+        {
+          "key": "showCount",
+          "title": "显示字数",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": "对应 Naive show-count（#count 默认字数统计）"
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "readonly",
+          "title": "只读",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "prefix",
+          "title": "前缀文本",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "如 http://、+86；可与前缀图标并用"
+        },
+        {
+          "key": "suffix",
+          "title": "后缀文本",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "如 .com、单位；可与后缀图标并用"
+        },
+        {
+          "key": "prefixIcon",
+          "title": "前缀图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #prefix 插槽内图标"
+        },
+        {
+          "key": "suffixIcon",
+          "title": "后缀图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #suffix 插槽内图标"
+        },
+        {
+          "key": "clearIcon",
+          "title": "清除图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #clear-icon；需开启可清空"
+        },
+        {
+          "key": "inputType",
+          "title": "输入类型",
+          "type": "select",
+          "group": "输入行为",
+          "priority": "common",
+          "default": "text",
+          "desc": "密码模式可配显隐图标",
+          "options": [
+            {
+              "label": "文本",
+              "value": "text"
+            },
+            {
+              "label": "密码",
+              "value": "password"
+            }
+          ]
+        },
+        {
+          "key": "passwordVisibleIcon",
+          "title": "密码可见图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #password-visible-icon"
+        },
+        {
+          "key": "passwordInvisibleIcon",
+          "title": "密码隐藏图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #password-invisible-icon"
+        },
+        {
+          "key": "round",
+          "title": "圆角",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "pair",
+          "title": "成对输入",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": "启用后输入框分为左右两部分；值变为 [左, 右]"
+        },
+        {
+          "key": "separator",
+          "title": "成对分隔符",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "pair=true 时生效；对应 separator 属性 / #separator"
+        },
+        {
+          "key": "passivelyTriggered",
+          "title": "被动触发",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": "只在 blur 时触发 update"
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "autofocus",
+          "title": "自动聚焦",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "inputProps",
+          "title": "原生 input 属性",
+          "type": "json",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "透传给原生 input 元素的属性"
+        }
+      ]
+    },
+    {
+      "type": "barcodeScanner",
+      "label": "扫码输入",
+      "group": "输入",
+      "desc": "移动端扫码录入文本",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "varchar",
+        "componentType": "barcodeScanner",
+        "length": 2048,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "scanFormat",
+          "title": "扫码格式",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "continuousScan",
+          "title": "连续扫码",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "textarea",
+      "label": "多行文本",
+      "group": "输入",
+      "desc": "长文本录入",
+      "aliases": [
+        "field-textarea"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 24
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "MULTILINE",
+        "businessFieldType": "MULTILINE",
+        "dataType": "text",
+        "componentType": "textarea",
+        "length": null,
+        "precision": 2,
+        "queryType": "like"
+      },
+      "properties": [
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "rows",
+          "title": "行数",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 3,
+          "min": 1,
+          "desc": ""
+        },
+        {
+          "key": "maxLength",
+          "title": "最大长度",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "min": 0,
+          "desc": ""
+        },
+        {
+          "key": "autosize",
+          "title": "自适应行高",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "showCount",
+          "title": "显示字数",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "readonly",
+          "title": "只读",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "round",
+          "title": "圆角",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "autofocus",
+          "title": "自动聚焦",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "passivelyTriggered",
+          "title": "被动触发",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "label": "数字",
+      "group": "输入",
+      "desc": "数值录入",
+      "aliases": [
+        "inputNumber",
+        "input-number",
+        "inputnumber",
+        "integer",
+        "field-number"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "NUMBER",
+        "businessFieldType": "NUMBER",
+        "dataType": "int",
+        "componentType": "number",
+        "length": 11,
+        "precision": 0,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "min",
+          "title": "最小值",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "max",
+          "title": "最大值",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "step",
+          "title": "步进",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 1,
+          "desc": ""
+        },
+        {
+          "key": "precision",
+          "title": "精度（小数位）",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "showButton",
+          "title": "显示按钮",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "buttonPlacement",
+          "title": "按钮位置",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "两侧",
+              "value": "both"
+            },
+            {
+              "label": "右侧",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "readonly",
+          "title": "只读",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "prefix",
+          "title": "前缀文本",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "如 ￥、$"
+        },
+        {
+          "key": "suffix",
+          "title": "后缀文本",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "如 %、元、kg"
+        },
+        {
+          "key": "prefixIcon",
+          "title": "前缀图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "suffixIcon",
+          "title": "后缀图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "keyboard",
+          "title": "键盘操作",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": "允许通过键盘上下键调整数值"
+        },
+        {
+          "key": "autofocus",
+          "title": "自动聚焦",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "money",
+      "label": "金额",
+      "group": "输入",
+      "desc": "金额录入（自动格式化）",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "MONEY",
+        "businessFieldType": "MONEY",
+        "dataType": "decimal",
+        "componentType": "number",
+        "length": 18,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "precision",
+          "title": "精度",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 2,
+          "desc": ""
+        },
+        {
+          "key": "currencySymbol",
+          "title": "货币符号",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "default": "¥",
+          "desc": "未单独填前缀时，作为金额前缀显示"
+        },
+        {
+          "key": "showChinese",
+          "title": "大写金额显示",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "prefix",
+          "title": "前缀文本",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "覆盖货币符号；留空则用货币符号"
+        },
+        {
+          "key": "suffix",
+          "title": "后缀文本",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "如 元"
+        },
+        {
+          "key": "prefixIcon",
+          "title": "前缀图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "suffixIcon",
+          "title": "后缀图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "showButton",
+          "title": "显示加减按钮",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "slider",
+      "label": "滑块",
+      "group": "输入",
+      "desc": "拖动选数值",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "NUMBER",
+        "businessFieldType": "NUMBER",
+        "dataType": "int",
+        "componentType": "slider",
+        "length": 11,
+        "precision": 0,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "min",
+          "title": "最小值",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 0,
+          "desc": ""
+        },
+        {
+          "key": "max",
+          "title": "最大值",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 100,
+          "desc": ""
+        },
+        {
+          "key": "step",
+          "title": "步进",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 1,
+          "desc": ""
+        },
+        {
+          "key": "range",
+          "title": "范围模式",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "vertical",
+          "title": "垂直方向",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "reverse",
+          "title": "反向",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "showTooltip",
+          "title": "显示提示",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "marks",
+          "title": "刻度标记",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "{ [value]: label }"
+        },
+        {
+          "key": "tooltip",
+          "title": "始终显示 tooltip",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "keyboard",
+          "title": "键盘操作",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "rate",
+      "label": "评分",
+      "group": "输入",
+      "desc": "星级评分",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "NUMBER",
+        "businessFieldType": "NUMBER",
+        "dataType": "decimal",
+        "componentType": "rate",
+        "length": 4,
+        "precision": 1,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "count",
+          "title": "星数",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 5,
+          "min": 1,
+          "desc": ""
+        },
+        {
+          "key": "allowHalf",
+          "title": "允许半星",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "readonly",
+          "title": "只读",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "color",
+          "title": "选中颜色",
+          "type": "color",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        },
+        {
+          "key": "texts",
+          "title": "文案映射",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "{ [value]: text }"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "label": "颜色选择",
+      "group": "输入",
+      "desc": "取色器",
+      "aliases": [
+        "colorPicker"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "varchar",
+        "componentType": "color",
+        "length": 32,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "modes",
+          "title": "色板模式",
+          "type": "select",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "RGB",
+              "value": "rgb"
+            },
+            {
+              "label": "HEX",
+              "value": "hex"
+            },
+            {
+              "label": "HSL",
+              "value": "hsl"
+            }
+          ]
+        },
+        {
+          "key": "showAlpha",
+          "title": "支持透明度",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "showPreview",
+          "title": "显示预览",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "swatches",
+          "title": "默认色板",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "预定义颜色数组"
+        },
+        {
+          "key": "renderable",
+          "title": "可渲染",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "label": "下拉选择",
+      "group": "选择",
+      "desc": "选项手动配置或远程接口获取",
+      "aliases": [
+        "field-select"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "static",
+        "dict",
+        "remote",
+        "relation"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "DICT",
+        "businessFieldType": "DICT",
+        "dataType": "varchar",
+        "componentType": "select",
+        "length": 64,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "options",
+          "title": "选项",
+          "type": "options",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "dropdownHeader",
+          "title": "菜单头部",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #header"
+        },
+        {
+          "key": "dropdownAction",
+          "title": "菜单操作区",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #action，如「管理选项」说明"
+        },
+        {
+          "key": "emptyText",
+          "title": "空数据文案",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #empty；未配时用组件默认空态"
+        },
+        {
+          "key": "arrowIcon",
+          "title": "下拉箭头图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #arrow"
+        },
+        {
+          "key": "maxTagCount",
+          "title": "最大标签数",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "min": 0,
+          "desc": "多选时最多显示的标签数量"
+        },
+        {
+          "key": "tag",
+          "title": "可创建选项",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": "允许用户创建新选项"
+        },
+        {
+          "key": "virtualScroll",
+          "title": "虚拟滚动",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": "大数据量时启用虚拟滚动"
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearFilterAfterSelect",
+          "title": "选后清空搜索",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "dictSelect",
+      "label": "字典下拉",
+      "group": "选择",
+      "desc": "选项来自数据字典，字典统一维护",
+      "aliases": [
+        "field-dict-select"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "dict"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "DICT",
+        "businessFieldType": "DICT",
+        "dataType": "varchar",
+        "componentType": "dictSelect",
+        "length": 64,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "dictType",
+          "title": "字典类型",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "maxTagCount",
+          "title": "最大标签数",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "min": 0,
+          "desc": ""
+        },
+        {
+          "key": "tag",
+          "title": "可创建选项",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "virtualScroll",
+          "title": "虚拟滚动",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "radio",
+      "label": "单选",
+      "group": "选择",
+      "desc": "平铺选项点选一项",
+      "aliases": [
+        "radioGroup",
+        "field-radio"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "static",
+        "dict",
+        "remote"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "RADIO",
+        "businessFieldType": "RADIO",
+        "dataType": "varchar",
+        "componentType": "radio",
+        "length": 64,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "options",
+          "title": "选项",
+          "type": "options",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "direction",
+          "title": "排列方向",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "水平",
+              "value": "horizontal"
+            },
+            {
+              "label": "垂直",
+              "value": "vertical"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "name",
+          "title": "name 属性",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "原生 input name，通常保持默认即可"
+        }
+      ]
+    },
+    {
+      "type": "radioButton",
+      "label": "按钮单选",
+      "group": "选择",
+      "desc": "按钮形态，适合少量选项",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [
+        "static",
+        "dict",
+        "remote"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "RADIO",
+        "businessFieldType": "RADIO",
+        "dataType": "varchar",
+        "componentType": "radioButton",
+        "length": 64,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "options",
+          "title": "选项",
+          "type": "options",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "direction",
+          "title": "排列方向",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "水平",
+              "value": "horizontal"
+            },
+            {
+              "label": "垂直",
+              "value": "vertical"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "name",
+          "title": "name 属性",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "原生 input name，通常保持默认即可"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "label": "多选",
+      "group": "选择",
+      "desc": "平铺选项勾选多项",
+      "aliases": [
+        "checkboxGroup",
+        "field-checkbox"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "static",
+        "dict",
+        "remote"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "CHECKBOX",
+        "businessFieldType": "CHECKBOX",
+        "dataType": "varchar",
+        "componentType": "checkbox",
+        "length": 255,
+        "precision": 2,
+        "queryType": "in"
+      },
+      "properties": [
+        {
+          "key": "options",
+          "title": "选项",
+          "type": "options",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "min",
+          "title": "最少选择数",
+          "type": "number",
+          "group": "选择行为",
+          "priority": "common",
+          "min": 0,
+          "desc": ""
+        },
+        {
+          "key": "max",
+          "title": "最多选择数",
+          "type": "number",
+          "group": "选择行为",
+          "priority": "common",
+          "min": 0,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "direction",
+          "title": "排列方向",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "水平",
+              "value": "horizontal"
+            },
+            {
+              "label": "垂直",
+              "value": "vertical"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "maxTagCount",
+          "title": "最大标签数",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "min": 0,
+          "desc": "超过后折叠显示"
+        }
+      ]
+    },
+    {
+      "type": "transfer",
+      "label": "穿梭框",
+      "group": "选择",
+      "desc": "双栏穿梭多选",
+      "aliases": [],
+      "scope": "F+L",
+      "dataSources": [
+        "static",
+        "remote"
+      ],
+      "layout": {
+        "defaultSpan": 24
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "MULTI_SELECT",
+        "businessFieldType": "MULTI_SELECT",
+        "dataType": "text",
+        "componentType": "transfer",
+        "length": null,
+        "precision": null,
+        "queryType": "in"
+      },
+      "properties": [
+        {
+          "key": "sourceTitle",
+          "title": "源栏标题",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "可选项",
+          "desc": ""
+        },
+        {
+          "key": "targetTitle",
+          "title": "目标栏标题",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "已选项",
+          "desc": ""
+        },
+        {
+          "key": "filterable",
+          "title": "可过滤",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "showSelected",
+          "title": "显示已选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "virtualScroll",
+          "title": "虚拟滚动",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "selectAllText",
+          "title": "全选文案",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        },
+        {
+          "key": "clearText",
+          "title": "清空文案",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "cascader",
+      "label": "级联选择",
+      "group": "选择",
+      "desc": "树形级联单选/多选",
+      "aliases": [
+        "field-cascader"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "static",
+        "dict",
+        "remote"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "DICT",
+        "businessFieldType": "DICT",
+        "dataType": "varchar",
+        "componentType": "cascader",
+        "length": 128,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "options",
+          "title": "选项树",
+          "type": "options",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "checkStrategy",
+          "title": "选择策略",
+          "type": "select",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "子节点",
+              "value": "child"
+            },
+            {
+              "label": "父节点",
+              "value": "parent"
+            },
+            {
+              "label": "任意",
+              "value": "all"
+            }
+          ]
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "separator",
+          "title": "分隔符",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "default": " / ",
+          "desc": ""
+        },
+        {
+          "key": "cascade",
+          "title": "级联勾选",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "leafOnly",
+          "title": "仅叶子节点",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "maxTagCount",
+          "title": "最大标签数",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "min": 0,
+          "desc": ""
+        },
+        {
+          "key": "virtualScroll",
+          "title": "虚拟滚动",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "expandTrigger",
+          "title": "展开方式",
+          "type": "select",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "",
+          "options": [
+            {
+              "label": "点击",
+              "value": "click"
+            },
+            {
+              "label": "悬停",
+              "value": "hover"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "treeSelect",
+      "label": "树形选择",
+      "group": "选择",
+      "desc": "树形单选/多选",
+      "aliases": [
+        "field-tree-select"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "static",
+        "remote"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "SELECT",
+        "businessFieldType": "SELECT",
+        "dataType": "bigint",
+        "componentType": "treeSelect",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "options",
+          "title": "选项树",
+          "type": "options",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "checkStrategy",
+          "title": "选择策略",
+          "type": "select",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "子节点",
+              "value": "child"
+            },
+            {
+              "label": "父节点",
+              "value": "parent"
+            },
+            {
+              "label": "任意",
+              "value": "all"
+            }
+          ]
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "defaultExpandAll",
+          "title": "默认展开",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "cascade",
+          "title": "级联勾选",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "leafOnly",
+          "title": "仅叶子节点",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "maxTagCount",
+          "title": "最大标签数",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "min": 0,
+          "desc": ""
+        },
+        {
+          "key": "virtualScroll",
+          "title": "虚拟滚动",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "checkable",
+          "title": "复选框模式",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "remote",
+          "title": "远程加载",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "customSelect",
+      "label": "远程选择",
+      "group": "选择",
+      "desc": "接口驱动的下拉",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [
+        "remote",
+        "managed"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "SELECT",
+        "businessFieldType": "SELECT",
+        "dataType": "varchar",
+        "componentType": "customSelect",
+        "length": 128,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "api",
+          "title": "接口地址",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "method",
+          "title": "请求方式",
+          "type": "select",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "get",
+          "desc": "",
+          "options": [
+            {
+              "label": "GET",
+              "value": "get"
+            },
+            {
+              "label": "POST",
+              "value": "post"
+            }
+          ]
+        },
+        {
+          "key": "labelField",
+          "title": "显示字段",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "label",
+          "desc": ""
+        },
+        {
+          "key": "valueField",
+          "title": "值字段",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "value",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "paramsText",
+          "title": "请求参数",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "JSON 格式请求参数"
+        },
+        {
+          "key": "cache",
+          "title": "缓存结果",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "maxTagCount",
+          "title": "最大标签数",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "min": 0,
+          "desc": ""
+        },
+        {
+          "key": "virtualScroll",
+          "title": "虚拟滚动",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "date",
+      "label": "日期",
+      "group": "选择",
+      "desc": "日期选择",
+      "aliases": [
+        "datePicker",
+        "field-date"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "DATE",
+        "businessFieldType": "DATE",
+        "dataType": "date",
+        "componentType": "date",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "format",
+          "title": "显示格式",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "yyyy-MM-dd",
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "dateIcon",
+          "title": "日期图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #date-icon"
+        },
+        {
+          "key": "dateFooter",
+          "title": "面板页脚",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #footer"
+        },
+        {
+          "key": "prevYearIcon",
+          "title": "上一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-year"
+        },
+        {
+          "key": "prevMonthIcon",
+          "title": "上一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-month"
+        },
+        {
+          "key": "nextMonthIcon",
+          "title": "下一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-month"
+        },
+        {
+          "key": "nextYearIcon",
+          "title": "下一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-year"
+        },
+        {
+          "key": "shortcuts",
+          "title": "快捷选项",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "{ label: string, value: () => number }"
+        },
+        {
+          "key": "firstDayOfWeek",
+          "title": "每周首日",
+          "type": "select",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "",
+          "options": [
+            {
+              "label": "周日",
+              "value": 0
+            },
+            {
+              "label": "周一",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "actions",
+          "title": "操作按钮",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "['clear','now'] 或 null 隐藏"
+        },
+        {
+          "key": "defaultTime",
+          "title": "默认时间",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "datetime",
+      "label": "日期时间",
+      "group": "选择",
+      "desc": "日期+时间选择",
+      "aliases": [
+        "field-datetime"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "DATETIME",
+        "businessFieldType": "DATETIME",
+        "dataType": "datetime",
+        "componentType": "datetime",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "format",
+          "title": "显示格式",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "yyyy-MM-dd HH:mm:ss",
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "dateIcon",
+          "title": "日期图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #date-icon"
+        },
+        {
+          "key": "dateFooter",
+          "title": "面板页脚",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #footer"
+        },
+        {
+          "key": "prevYearIcon",
+          "title": "上一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-year"
+        },
+        {
+          "key": "prevMonthIcon",
+          "title": "上一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-month"
+        },
+        {
+          "key": "nextMonthIcon",
+          "title": "下一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-month"
+        },
+        {
+          "key": "nextYearIcon",
+          "title": "下一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-year"
+        },
+        {
+          "key": "shortcuts",
+          "title": "快捷选项",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        },
+        {
+          "key": "defaultTime",
+          "title": "默认时间",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "如 12:00:00"
+        },
+        {
+          "key": "timePickerFormat",
+          "title": "时间面板格式",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "default": "HH:mm:ss",
+          "desc": ""
+        },
+        {
+          "key": "actions",
+          "title": "操作按钮",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "['clear','now','confirm'] 或 null"
+        }
+      ]
+    },
+    {
+      "type": "daterange",
+      "label": "日期范围",
+      "group": "选择",
+      "desc": "起止日期",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 16
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "text",
+        "componentType": "daterange",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "format",
+          "title": "显示格式",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "yyyy-MM-dd",
+          "desc": ""
+        },
+        {
+          "key": "startPlaceholder",
+          "title": "起始占位",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "endPlaceholder",
+          "title": "结束占位",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "dateIcon",
+          "title": "日期图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #date-icon"
+        },
+        {
+          "key": "dateFooter",
+          "title": "面板页脚",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #footer"
+        },
+        {
+          "key": "prevYearIcon",
+          "title": "上一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-year"
+        },
+        {
+          "key": "prevMonthIcon",
+          "title": "上一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-month"
+        },
+        {
+          "key": "nextMonthIcon",
+          "title": "下一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-month"
+        },
+        {
+          "key": "nextYearIcon",
+          "title": "下一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-year"
+        },
+        {
+          "key": "separator",
+          "title": "范围分隔符",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #separator，如 至、~"
+        },
+        {
+          "key": "shortcuts",
+          "title": "快捷区间",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        },
+        {
+          "key": "firstDayOfWeek",
+          "title": "每周首日",
+          "type": "select",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "",
+          "options": [
+            {
+              "label": "周日",
+              "value": 0
+            },
+            {
+              "label": "周一",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "actions",
+          "title": "操作按钮",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "datetimerange",
+      "label": "日期时间范围",
+      "group": "选择",
+      "desc": "起止日期时间",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 16
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "text",
+        "componentType": "datetimerange",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "format",
+          "title": "显示格式",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "yyyy-MM-dd HH:mm:ss",
+          "desc": ""
+        },
+        {
+          "key": "startPlaceholder",
+          "title": "起始占位",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "endPlaceholder",
+          "title": "结束占位",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "dateIcon",
+          "title": "日期图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #date-icon"
+        },
+        {
+          "key": "dateFooter",
+          "title": "面板页脚",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #footer"
+        },
+        {
+          "key": "prevYearIcon",
+          "title": "上一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-year"
+        },
+        {
+          "key": "prevMonthIcon",
+          "title": "上一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-month"
+        },
+        {
+          "key": "nextMonthIcon",
+          "title": "下一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-month"
+        },
+        {
+          "key": "nextYearIcon",
+          "title": "下一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-year"
+        },
+        {
+          "key": "separator",
+          "title": "范围分隔符",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #separator，如 至、~"
+        },
+        {
+          "key": "shortcuts",
+          "title": "快捷区间",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        },
+        {
+          "key": "defaultTime",
+          "title": "默认时间",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "如 ['00:00:00','23:59:59']"
+        },
+        {
+          "key": "actions",
+          "title": "操作按钮",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "month",
+      "label": "月份",
+      "group": "选择",
+      "desc": "年月选择",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "varchar",
+        "componentType": "month",
+        "length": 7,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "format",
+          "title": "显示格式",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "yyyy-MM",
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "dateIcon",
+          "title": "日期图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #date-icon"
+        },
+        {
+          "key": "dateFooter",
+          "title": "面板页脚",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #footer"
+        },
+        {
+          "key": "prevYearIcon",
+          "title": "上一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-year"
+        },
+        {
+          "key": "prevMonthIcon",
+          "title": "上一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-month"
+        },
+        {
+          "key": "nextMonthIcon",
+          "title": "下一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-month"
+        },
+        {
+          "key": "nextYearIcon",
+          "title": "下一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-year"
+        },
+        {
+          "key": "actions",
+          "title": "操作按钮",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "['clear','now'] 或 null"
+        }
+      ]
+    },
+    {
+      "type": "year",
+      "label": "年份",
+      "group": "选择",
+      "desc": "年份选择",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "varchar",
+        "componentType": "year",
+        "length": 4,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "format",
+          "title": "显示格式",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "yyyy",
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "dateIcon",
+          "title": "日期图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #date-icon"
+        },
+        {
+          "key": "dateFooter",
+          "title": "面板页脚",
+          "type": "string",
+          "group": "装饰",
+          "priority": "common",
+          "desc": "对应 #footer"
+        },
+        {
+          "key": "prevYearIcon",
+          "title": "上一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-year"
+        },
+        {
+          "key": "prevMonthIcon",
+          "title": "上一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #prev-month"
+        },
+        {
+          "key": "nextMonthIcon",
+          "title": "下一月图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-month"
+        },
+        {
+          "key": "nextYearIcon",
+          "title": "下一年图标",
+          "type": "icon",
+          "group": "装饰",
+          "priority": "advanced",
+          "desc": "对应 #next-year"
+        },
+        {
+          "key": "actions",
+          "title": "操作按钮",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "['clear','now'] 或 null"
+        }
+      ]
+    },
+    {
+      "type": "timerange",
+      "label": "时间范围",
+      "group": "选择",
+      "desc": "起止时间",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 16
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "text",
+        "componentType": "timerange",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "format",
+          "title": "显示格式",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "default": "HH:mm:ss",
+          "desc": ""
+        },
+        {
+          "key": "startPlaceholder",
+          "title": "起始占位",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "endPlaceholder",
+          "title": "结束占位",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "use12Hours",
+          "title": "12小时制",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "switch",
+      "label": "开关",
+      "group": "选择",
+      "desc": "布尔开关",
+      "aliases": [
+        "field-switch"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 8
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "SWITCH",
+        "businessFieldType": "SWITCH",
+        "dataType": "tinyint",
+        "componentType": "switch",
+        "length": 1,
+        "precision": 0,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "checkedText",
+          "title": "开文案",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "uncheckedText",
+          "title": "关文案",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "defaultValue",
+          "title": "默认值",
+          "type": "select",
+          "group": "选择行为",
+          "priority": "common",
+          "default": 0,
+          "desc": "",
+          "options": [
+            {
+              "label": "关闭（0）",
+              "value": 0
+            },
+            {
+              "label": "开启（1）",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "checkedValue",
+          "title": "开启值",
+          "type": "number",
+          "group": "选择行为",
+          "priority": "advanced",
+          "default": 1,
+          "desc": ""
+        },
+        {
+          "key": "uncheckedValue",
+          "title": "关闭值",
+          "type": "number",
+          "group": "选择行为",
+          "priority": "advanced",
+          "default": 0,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "round",
+          "title": "圆角",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "loading",
+          "title": "加载中",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "rubberBand",
+          "title": "橡皮筋效果",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "userSelect",
+      "label": "人员选择",
+      "group": "业务",
+      "desc": "选系统用户（支持多选）",
+      "aliases": [
+        "userPicker",
+        "userName",
+        "field-user-select"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "builtin"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "USER",
+        "businessFieldType": "USER",
+        "dataType": "bigint",
+        "componentType": "userSelect",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "deptFilter",
+          "title": "部门范围过滤",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "限定搜索的部门 ID 或路径"
+        },
+        {
+          "key": "maxTagCount",
+          "title": "最大标签数",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "min": 0,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "orgTreeSelect",
+      "label": "部门选择",
+      "group": "业务",
+      "desc": "选组织部门树",
+      "aliases": [
+        "orgSelect",
+        "departmentSelect",
+        "departmentTreeSelect",
+        "deptSelect",
+        "deptTreeSelect",
+        "elTreeSelect",
+        "orgName",
+        "deptName",
+        "field-org-tree-select"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "builtin"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "DEPT",
+        "businessFieldType": "DEPT",
+        "dataType": "bigint",
+        "componentType": "orgTreeSelect",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "maxLevel",
+          "title": "层级限制",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "限制显示的部门层级深度"
+        },
+        {
+          "key": "cascade",
+          "title": "级联勾选",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "checkStrategy",
+          "title": "选择策略",
+          "type": "select",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "",
+          "options": [
+            {
+              "label": "子节点",
+              "value": "child"
+            },
+            {
+              "label": "父节点",
+              "value": "parent"
+            },
+            {
+              "label": "任意",
+              "value": "all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "regionTreeSelect",
+      "label": "行政区划",
+      "group": "业务",
+      "desc": "省市区选择",
+      "aliases": [
+        "field-region-tree-select"
+      ],
+      "scope": "F",
+      "dataSources": [
+        "builtin"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "REGION",
+        "businessFieldType": "REGION",
+        "dataType": "varchar",
+        "componentType": "regionTreeSelect",
+        "length": 32,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "level",
+          "title": "级数",
+          "type": "select",
+          "group": "选择行为",
+          "priority": "common",
+          "default": 3,
+          "desc": "",
+          "options": [
+            {
+              "label": "省",
+              "value": 1
+            },
+            {
+              "label": "市",
+              "value": 2
+            },
+            {
+              "label": "区",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "status",
+          "title": "状态",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": ""
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "cascade",
+          "title": "级联勾选",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "leafOnly",
+          "title": "仅叶子节点",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "objectReference",
+      "label": "对象引用",
+      "group": "业务",
+      "desc": "引用另一业务对象的记录",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [
+        "builtin"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "REFERENCE",
+        "businessFieldType": "REFERENCE",
+        "dataType": "bigint",
+        "componentType": "objectReference",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "targetObject",
+          "title": "目标对象",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "displayField",
+          "title": "展示字段",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": "多选时以逗号分隔存储值，并同步保存对应名称"
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "modalColumns",
+          "title": "弹窗列配置",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "引用弹窗中表格列定义"
+        }
+      ]
+    },
+    {
+      "type": "recordSelector",
+      "label": "记录选择器",
+      "group": "业务",
+      "desc": "弹窗挑选记录（可多选、可搜索）",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [
+        "builtin"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "RECORD_SELECTOR",
+        "businessFieldType": "RECORD_SELECTOR",
+        "dataType": "bigint",
+        "componentType": "recordSelector",
+        "length": null,
+        "precision": null,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "targetObject",
+          "title": "目标对象",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "clearable",
+          "title": "可清空",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "placeholder",
+          "title": "占位提示",
+          "type": "string",
+          "group": "选择行为",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "filterable",
+          "title": "可搜索",
+          "type": "boolean",
+          "group": "选择行为",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "size",
+          "title": "尺寸",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "desc": "",
+          "options": [
+            {
+              "label": "小",
+              "value": "small"
+            },
+            {
+              "label": "中",
+              "value": "medium"
+            },
+            {
+              "label": "大",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "modalColumns",
+          "title": "弹窗列配置",
+          "type": "json",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "弹窗中表格列定义"
+        },
+        {
+          "key": "maxTagCount",
+          "title": "最大标签数",
+          "type": "number",
+          "group": "高级",
+          "priority": "advanced",
+          "min": 0,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "fileUpload",
+      "label": "文件上传",
+      "group": "业务",
+      "desc": "附件上传",
+      "aliases": [
+        "upload",
+        "field-upload",
+        "field-upload"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "FILE",
+        "businessFieldType": "FILE",
+        "dataType": "varchar",
+        "componentType": "fileUpload",
+        "length": 512,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "maxCount",
+          "title": "数量上限",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 5,
+          "desc": ""
+        },
+        {
+          "key": "maxSize",
+          "title": "大小上限（MB）",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 10,
+          "desc": ""
+        },
+        {
+          "key": "accept",
+          "title": "类型限制",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "desc": "如 .pdf,.docx"
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "listType",
+          "title": "列表类型",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "default": "text",
+          "desc": "",
+          "options": [
+            {
+              "label": "文字",
+              "value": "text"
+            },
+            {
+              "label": "图片",
+              "value": "image"
+            },
+            {
+              "label": "卡片",
+              "value": "image-card"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "showRemoveButton",
+          "title": "显示删除",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "storageType",
+          "title": "存储位置",
+          "type": "string",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "TOS / local / S3"
+        },
+        {
+          "key": "showDownloadButton",
+          "title": "显示下载",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "imageUpload",
+      "label": "图片上传",
+      "group": "业务",
+      "desc": "图片上传（可预览）",
+      "aliases": [
+        "field-image-upload"
+      ],
+      "scope": "F",
+      "dataSources": [],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "IMAGE",
+        "businessFieldType": "IMAGE",
+        "dataType": "varchar",
+        "componentType": "imageUpload",
+        "length": 512,
+        "precision": 2,
+        "queryType": "eq"
+      },
+      "properties": [
+        {
+          "key": "maxCount",
+          "title": "数量上限",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 1,
+          "desc": ""
+        },
+        {
+          "key": "maxSize",
+          "title": "大小上限（MB）",
+          "type": "number",
+          "group": "输入行为",
+          "priority": "common",
+          "default": 5,
+          "desc": ""
+        },
+        {
+          "key": "accept",
+          "title": "类型限制",
+          "type": "string",
+          "group": "输入行为",
+          "priority": "common",
+          "default": "image/*",
+          "desc": ""
+        },
+        {
+          "key": "multiple",
+          "title": "多选",
+          "type": "boolean",
+          "group": "输入行为",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "listType",
+          "title": "列表类型",
+          "type": "select",
+          "group": "外观",
+          "priority": "common",
+          "default": "image-card",
+          "desc": "",
+          "options": [
+            {
+              "label": "图片",
+              "value": "image"
+            },
+            {
+              "label": "卡片",
+              "value": "image-card"
+            }
+          ]
+        },
+        {
+          "key": "disabled",
+          "title": "禁用",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "showRemoveButton",
+          "title": "显示删除",
+          "type": "boolean",
+          "group": "外观",
+          "priority": "common",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "crop",
+          "title": "裁剪",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "watermark",
+          "title": "水印",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "showDownloadButton",
+          "title": "显示下载",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "label": "文本展示",
+      "group": "业务",
+      "desc": "只读展示字段值",
+      "aliases": [],
+      "scope": "F",
+      "dataSources": [
+        "context"
+      ],
+      "layout": {
+        "defaultSpan": 12
+      },
+      "print": {
+        "hidden": false,
+        "breakAvoid": false
+      },
+      "fieldDefaults": {
+        "fieldType": "TEXT",
+        "businessFieldType": "TEXT",
+        "dataType": "varchar",
+        "componentType": "text",
+        "length": 255,
+        "precision": 2,
+        "queryType": "like"
+      },
+      "properties": [
+        {
+          "key": "template",
+          "title": "格式化模板",
+          "type": "string",
+          "group": "外观",
+          "priority": "common",
+          "desc": "支持 {field} 占位符"
+        },
+        {
+          "key": "prefix",
+          "title": "前缀",
+          "type": "string",
+          "group": "外观",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "suffix",
+          "title": "后缀",
+          "type": "string",
+          "group": "外观",
+          "priority": "common",
+          "desc": ""
+        },
+        {
+          "key": "ellipsis",
+          "title": "文本省略",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "tooltip",
+          "title": "省略时提示",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": true,
+          "desc": ""
+        },
+        {
+          "key": "copyable",
+          "title": "可复制",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "strong",
+          "title": "加粗",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "italic",
+          "title": "斜体",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "underline",
+          "title": "下划线",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "delete",
+          "title": "删除线",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "code",
+          "title": "代码风格",
+          "type": "boolean",
+          "group": "高级",
+          "priority": "advanced",
+          "default": false,
+          "desc": ""
+        },
+        {
+          "key": "type",
+          "title": "文本类型",
+          "type": "select",
+          "group": "高级",
+          "priority": "advanced",
+          "desc": "",
+          "options": [
+            {
+              "label": "默认",
+              "value": "default"
+            },
+            {
+              "label": "主要",
+              "value": "primary"
+            },
+            {
+              "label": "成功",
+              "value": "success"
+            },
+            {
+              "label": "警告",
+              "value": "warning"
+            },
+            {
+              "label": "错误",
+              "value": "error"
+            },
+            {
+              "label": "信息",
+              "value": "info"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
