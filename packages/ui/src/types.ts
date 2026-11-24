@@ -13,4 +13,32 @@ export interface SdFieldProps {
   preview?: boolean
 }
 
-export type SelectOption = { label: string; value: string | number | boolean }
+export type SelectOption = {
+  label: string
+  value: string | number | boolean
+  /** 氚云彩色选项 */
+  color?: string
+}
+
+export type UploadFileItem = {
+  uid: string
+  name: string
+  size?: number
+  url?: string
+  /** MIME，用于文件类型图标 / 预览判定 */
+  type?: string
+  /** 附件描述（氚云铅笔编辑，非改文件名） */
+  description?: string
+  status?: 'ready' | 'uploading' | 'success' | 'error'
+}
+
+export type AddressValue = {
+  region?: string[]
+  detail?: string
+}
+
+export type LocationValue = {
+  lng?: number
+  lat?: number
+  address?: string
+}

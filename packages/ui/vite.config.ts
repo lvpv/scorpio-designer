@@ -8,6 +8,7 @@ export default defineConfig({
     vue(),
     dts({
       include: ['src'],
+      exclude: ['src/**/*.test.ts'],
       outDir: 'dist',
       rollupTypes: true,
     }),
@@ -20,7 +21,7 @@ export default defineConfig({
       fileName: 'index',
     },
     rollupOptions: {
-      external: ['vue', '@scorpio/core'],
+      external: ['vue', '@scorpio/core', 'reka-ui', '@vueuse/core'],
       output: {
         assetFileNames: 'index.[ext]',
       },

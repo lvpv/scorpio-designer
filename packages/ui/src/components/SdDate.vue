@@ -1,24 +1,134 @@
 <script setup lang="ts">
-/** 日期（type: date） */
+/**
+ * 日期 / 日期范围 · 对齐 Element Plus DatePicker
+ * - schema.type: `date` | `dateRange`（货架两项）
+ * - props.picker ≡ EP `type`
+ *   - date → date / datetime / month / year / week
+ *   - dateRange → daterange / datetimerange / monthrange / yearrange
+ * - 氚云 displayFormat / defaultToday 叠在 picker 之上
+ */
+import { computed, onMounted, watch } from 'vue'
 import type { SdFieldProps } from '../types'
+import {
+  fieldDisabled,
+  fieldReadonly,
+  fieldSubtitle,
+  fieldTooltip,
+} from '../fieldChrome'
+import {
+  defaultFormatForPicker,
+  isDateRangeKind,
+  normalizeDatePickerKind,
+  placeholderForPicker,
+  todayYmd,
+  type DatePickerKind,
+} from '../dateFormat'
+import SdFieldLabel from './SdFieldLabel.vue'
+import SdDatePrimitive from '../primitives/SdDatePrimitive.vue'
+import type { DateModel } from '../primitives/SdDatePrimitive.vue'
 
 const props = defineProps<SdFieldProps>()
-const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: DateModel] }>()
 
-const required = () => Boolean(props.node.props?.required)
+const picker = computed<DatePickerKind>(() => {
+  const fromProp = props.node.props?.picker
+  if (fromProp != null && fromProp !== '') {
+    return normalizeDatePickerKind(fromProp)
+  }
+  const t = String(props.node.type ?? 'date')
+  if (t === 'dateRange' || t === 'daterange') return 'daterange'
+  if (t === 'dateTimeRange' || t === 'datetimerange') return 'datetimerange'
+  if (t === 'monthrange' || t === 'yearrange') return t
+  if (t === 'datetime' || t === 'month' || t === 'year' || t === 'week') return t
+  return 'date'
+})
+
+const required = computed(() => Boolean(props.node.props?.required))
+const tooltip = computed(() => fieldTooltip(props.node))
+const subtitle = computed(() => fieldSubtitle(props.node))
+const isDisabled = computed(() =>
+  fieldDisabled(props.node, props.disabled, props.preview),
+)
+const readonly = computed(() => fieldReadonly(props.node))
+const clearable = computed(() => props.node.props?.clearable !== false)
+const placeholder = computed(() =>
+  String(props.node.props?.placeholder ?? placeholderForPicker(picker.value)),
+)
+const startPlaceholder = computed(() =>
+  String(props.node.props?.startPlaceholder ?? '开始日期'),
+)
+const endPlaceholder = computed(() =>
+  String(props.node.props?.endPlaceholder ?? '结束日期'),
+)
+const rangeSeparator = computed(() =>
+  String(props.node.props?.rangeSeparator ?? '至'),
+)
+const firstDayOfWeek = computed(() => {
+  const n = Number(props.node.props?.firstDayOfWeek)
+  if (!Number.isFinite(n)) return 1
+  return ((Math.floor(n) % 7) + 7) % 7
+})
+const displayFormat = computed(() => {
+  if (props.node.props?.displayFormat) {
+    return String(props.node.props.displayFormat)
+  }
+  return defaultFormatForPicker(picker.value)
+})
+const defaultToday = computed(() => Boolean(props.node.props?.defaultToday))
+const isRange = computed(() => isDateRangeKind(picker.value))
+
+const model = computed<DateModel>(() => {
+  const v = props.modelValue
+  if (isRange.value) {
+    if (Array.isArray(v) && v.length >= 2) {
+      return [String(v[0] ?? ''), String(v[1] ?? '')]
+    }
+    return null
+  }
+  if (v == null) return ''
+  if (Array.isArray(v)) return String(v[0] ?? '')
+  return String(v)
+})
+
+function applyDefaultToday() {
+  if (props.preview) return
+  if (!defaultToday.value) return
+  if (isRange.value || picker.value === 'week') return
+  const cur = props.modelValue
+  if (cur != null && String(cur).trim() !== '') return
+  const today = todayYmd()
+  if (picker.value === 'year') emit('update:modelValue', today.slice(0, 4))
+  else if (picker.value === 'month') emit('update:modelValue', today.slice(0, 7))
+  else if (picker.value === 'datetime') {
+    emit('update:modelValue', `${today} 00:00:00`)
+  } else emit('update:modelValue', today)
+}
+
+onMounted(applyDefaultToday)
+watch([defaultToday, picker], () => applyDefaultToday())
 </script>
 
 <template>
   <div class="sd-field">
-    <label class="sd-field__label" :class="{ 'is-required': required() }">
-      {{ node.label || '日期' }}
-    </label>
-    <input
-      class="sd-control"
-      type="date"
-      :value="String(modelValue ?? '')"
-      :disabled="disabled || preview"
-      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+    <SdFieldLabel
+      :label="node.label || '日期'"
+      :subtitle="subtitle"
+      :tooltip="tooltip"
+      :required="required"
+    />
+    <SdDatePrimitive
+      :model-value="model"
+      :picker="picker"
+      :disabled="isDisabled"
+      :readonly="readonly && !isDisabled"
+      :clearable="clearable"
+      :placeholder="placeholder"
+      :start-placeholder="startPlaceholder"
+      :end-placeholder="endPlaceholder"
+      :range-separator="rangeSeparator"
+      :display-format="displayFormat"
+      :first-day-of-week="firstDayOfWeek"
+      @update:model-value="emit('update:modelValue', $event)"
     />
   </div>
 </template>
