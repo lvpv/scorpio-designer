@@ -109,6 +109,15 @@ describe('createTheme · Ant ConfigProvider-style', () => {
     expect(css).toMatch(/--sd-comp-Switch-color-primary/)
     expect(css).toMatch(/--sd-comp-DatePicker-color-primary/)
   })
+
+  it('Pagination primitive reads --sd-comp-Pagination-*', () => {
+    const vue = readFileSync(
+      new URL('../../primitives/SdPagination.vue', import.meta.url),
+      'utf8',
+    )
+    expect(vue).toMatch(/--sd-comp-Pagination-color-primary/)
+    expect(vue).toMatch(/--sd-comp-Pagination-color-ring/)
+  })
 })
 
 /** node 环境假 DOM：够 applyTheme / applyComponentTheme 读写 */

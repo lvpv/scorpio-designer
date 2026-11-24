@@ -266,6 +266,11 @@ export const THEME_COMPONENT_PRESETS: {
   { name: 'Select', label: '下拉 Select', keys: ['color-primary', 'color-ring'] },
   { name: 'Switch', label: '开关 Switch', keys: ['color-primary'] },
   { name: 'DatePicker', label: '日期 DatePicker', keys: ['color-primary', 'color-ring'] },
+  {
+    name: 'Pagination',
+    label: '分页 Pagination',
+    keys: ['color-primary', 'color-primary-soft', 'color-ring'],
+  },
 ]
 
 function tokenBelongsToTab(t: ThemeTokenDef, tab: ThemeEditorTab): boolean {

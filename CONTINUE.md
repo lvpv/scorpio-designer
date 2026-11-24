@@ -17,11 +17,10 @@
 | 已拍板 | A～F → `docs/01-strategy/26-已拍板摘要.md` |
 | 表单 | M0～M4 ✅；P0/P1 大部分 ✅；布局/折叠/拖宽 ✅ |
 | 主题 | 主题编辑器 + 暗色切换 + `applyColorMode` / `SdConfigProvider` ✅ |
-| **刚落地** | **地址**：`filterable` 默认开（Cascader 面板搜索） |
-| **刚落地** | **宿主适配器**：`FormDesigner` / `FormRenderer` 支持 `:field-adapters`；playground 演示 `pickLocation` + `previewFile`（非图片新开页） |
-| **刚落地** | **`theme.components` 扩面**：Input/Select/Switch/DatePicker 读 `--sd-comp-*`；ThemeEditor 新增「组件」页（持久化） |
-| **刚自测** | 见本轮浏览器冒烟（地址可搜索 + 主题组件页 + 位置适配） |
-| **下一步** | ① 按控件继续加深（数字/日期细节、描述编辑器裁剪） ② Pagination 等再接 `--sd-comp-*` ③ 子表汇总/人员可见性（延期项） |
+| **刚落地** | **Pagination**：`--sd-comp-Pagination-*`；ThemeEditor「组件」页已列 |
+| **刚落地** | 地址 filterable 默认开；`:field-adapters`；theme.components 扩到 Input/Select/Switch/DatePicker |
+| **git** | 积压改动已按包/阶段分批提交（此前未逐步 commit；今后按步骤提交） |
+| **下一步** | ① 数字/日期细节再加深 ② 描述编辑器工具栏裁剪（待测完） ③ 子表汇总/人员可见性（延期项） |
 | playground | `http://127.0.0.1:5173/` |
 
 ## 已对齐（相对 docs/13 + lab 源码）

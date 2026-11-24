@@ -202,16 +202,19 @@ function onSizeChange(e: Event) {
 }
 .sd-pagination__btn:hover:not(:disabled),
 .sd-pagination__page:hover:not(:disabled):not(.is-active) {
-  color: var(--sd-color-primary, #107fff);
-  background: var(--sd-color-primary-soft, #f3f7ff);
+  color: var(--sd-comp-Pagination-color-primary, var(--sd-color-primary, #107fff));
+  background: var(
+    --sd-comp-Pagination-color-primary-soft,
+    var(--sd-color-primary-soft, #f3f7ff)
+  );
 }
 .sd-pagination__btn:disabled {
   color: var(--sd-color-disabled, #bfbfbf);
   cursor: not-allowed;
 }
 .sd-pagination__page.is-active {
-  border-color: var(--sd-color-primary, #107fff);
-  color: var(--sd-color-primary, #107fff);
+  border-color: var(--sd-comp-Pagination-color-primary, var(--sd-color-primary, #107fff));
+  color: var(--sd-comp-Pagination-color-primary, var(--sd-color-primary, #107fff));
   background: var(--sd-color-bg, #fff);
   font-weight: 500;
 }
@@ -248,12 +251,13 @@ function onSizeChange(e: Event) {
   line-height: 24px;
 }
 .sd-pagination__sizes:hover:not(:disabled) {
-  border-color: var(--sd-color-primary, #107fff);
+  border-color: var(--sd-comp-Pagination-color-primary, var(--sd-color-primary, #107fff));
 }
 .sd-pagination__sizes:focus {
   outline: none;
-  border-color: var(--sd-color-primary, #107fff);
-  box-shadow: 0 0 0 var(--sd-control-ring-width, 3px) var(--sd-color-ring, rgba(16, 127, 255, 0.2));
+  border-color: var(--sd-comp-Pagination-color-primary, var(--sd-color-primary, #107fff));
+  box-shadow: 0 0 0 var(--sd-control-ring-width, 3px)
+    var(--sd-comp-Pagination-color-ring, var(--sd-color-ring, rgba(16, 127, 255, 0.2)));
 }
 .sd-pagination__sizes:disabled {
   color: var(--sd-color-disabled, #bfbfbf);
