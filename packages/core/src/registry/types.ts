@@ -10,11 +10,21 @@ import type { FormFieldNode } from '../schema/types'
 /** 小核 PropEditor 可识别的属性编辑项；复杂控件改用 inspector */
 export type PropEditorKey =
   | 'label'
+  | 'subtitle'
   | 'required'
   | 'placeholder'
   | 'options'
   | 'defaultValue'
   | 'visibility'
+  | 'tooltip'
+  | 'readonly'
+  | 'disabled'
+  | 'min'
+  | 'max'
+  | 'format'
+  | 'maxlength'
+  | 'minlength'
+  | 'rows'
   | (string & {})
 
 /** 货架展示信息；缺省则不出现在左侧货架（仍可用于覆盖已有 type） */

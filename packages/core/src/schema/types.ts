@@ -12,7 +12,7 @@ export const SCHEMA_VERSION = 1 as const
 export type SchemaVersion = typeof SCHEMA_VERSION
 
 /**
- * 一期官方内置控件 type。
+ * 官方内置控件 type（基础控件 − 人员/部门 + 布局）。
  * 宿主/插件仍可注册其它 type 字符串；这里仅作文档与类型提示。
  */
 export type BuiltinFieldType =
@@ -20,10 +20,24 @@ export type BuiltinFieldType =
   | 'textarea'
   | 'number'
   | 'select'
+  /** 日期（非区间）；props.picker ≡ EP type: date/datetime/month/year/week */
   | 'date'
+  /** 日期范围；props.picker ≡ EP type: daterange/datetimerange/monthrange/yearrange */
+  | 'dateRange'
   | 'switch'
+  | 'radio'
+  | 'checkbox'
+  | 'fileUpload'
+  | 'imageUpload'
+  | 'address'
+  | 'location'
+  | 'color'
+  | 'groupTitle'
+  | 'description'
   | 'column'
   | 'tabs'
+  /** 子表：对象码为 D 族随机码；列用 F 码；列完整键 `{子表码}.F…` */
+  | 'subTable'
 
 export type FormLabelPosition = 'left' | 'right' | 'top'
 export type FormSize = 'small' | 'medium' | 'large'
@@ -33,6 +47,12 @@ export interface FormConfig {
   labelWidth?: number
   labelPosition?: FormLabelPosition
   size?: FormSize
+  /** 画布纸面内边距（px） */
+  padding?: number
+  /** 字段行间距（px） */
+  rowGap?: number
+  /** 表单描述（对齐 lab 表单属性） */
+  description?: string
 }
 
 /**
@@ -50,6 +70,16 @@ export interface FormFieldNode {
   props?: Record<string, unknown>
   /** 布局/容器子节点 */
   children?: FormFieldNode[]
+  /**
+   * 设计态放置信息（渲染器可忽略）：
+   * - col：多列布局槽位下标
+   * - tabKey：所属页签 key
+   */
+  layout?: {
+    span?: number
+    col?: number
+    tabKey?: string
+  }
   /** 设计时元数据；渲染器可忽略未知键 */
   meta?: Record<string, unknown>
 }
