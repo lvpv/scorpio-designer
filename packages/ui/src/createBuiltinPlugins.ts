@@ -206,6 +206,7 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'controls',
         'controlsPosition',
         'stepStrictly',
+        'valueOnClear',
         'tooltip',
         'readonly',
         'disabled',

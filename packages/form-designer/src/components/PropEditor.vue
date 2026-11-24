@@ -1308,6 +1308,24 @@ function moveTab(index: number, delta: number) {
               @update:model-value="setProp('defaultValue', $event)"
             />
             <SdTextControl
+              v-else-if="node.type === 'number'"
+              size="sm"
+              type="number"
+              placeholder="无"
+              :model-value="
+                node.props?.defaultValue == null ||
+                node.props?.defaultValue === ''
+                  ? ''
+                  : node.props.defaultValue
+              "
+              @update:model-value="
+                setProp(
+                  'defaultValue',
+                  $event === '' ? undefined : Number($event),
+                )
+              "
+            />
+            <SdTextControl
               v-else
               size="sm"
               :model-value="String(node.props?.defaultValue ?? '')"
@@ -1407,6 +1425,70 @@ function moveTab(index: number, delta: number) {
                 @update:model-value="setProp('stepStrictly', $event)"
               />
             </div>
+          </div>
+          <div
+            v-if="editors.includes('valueOnClear')"
+            class="inspector-skin__row inspector-skin__row--inline"
+          >
+            <SdLabel
+              class="inspector-skin__label"
+              tip="点击清除后写入的值；对齐 Element Plus value-on-clear"
+            >清除取值</SdLabel>
+            <SdSelectControl
+              size="sm"
+              :model-value="
+                node.props?.valueOnClear === 'min' ||
+                node.props?.valueOnClear === 'max'
+                  ? String(node.props.valueOnClear)
+                  : node.props?.valueOnClear != null &&
+                      node.props?.valueOnClear !== ''
+                    ? 'custom'
+                    : 'null'
+              "
+              :options="[
+                { value: 'null', label: '空（null）' },
+                { value: 'min', label: '最小值' },
+                { value: 'max', label: '最大值' },
+                { value: 'custom', label: '自定义' },
+              ]"
+              @update:model-value="
+                ($event) => {
+                  if ($event === 'null') setProp('valueOnClear', null)
+                  else if ($event === 'min' || $event === 'max')
+                    setProp('valueOnClear', $event)
+                  else
+                    setProp(
+                      'valueOnClear',
+                      typeof node.props?.valueOnClear === 'number'
+                        ? node.props.valueOnClear
+                        : 0,
+                    )
+                }
+              "
+            />
+          </div>
+          <div
+            v-if="
+              editors.includes('valueOnClear') &&
+              node.props?.valueOnClear != null &&
+              node.props?.valueOnClear !== '' &&
+              node.props?.valueOnClear !== 'min' &&
+              node.props?.valueOnClear !== 'max'
+            "
+            class="inspector-skin__row inspector-skin__row--inline"
+          >
+            <SdLabel class="inspector-skin__label">清除自定义值</SdLabel>
+            <SdTextControl
+              size="sm"
+              type="number"
+              :model-value="node.props?.valueOnClear ?? 0"
+              @update:model-value="
+                setProp(
+                  'valueOnClear',
+                  $event === '' ? 0 : Number($event),
+                )
+              "
+            />
           </div>
 
           <template v-if="editors.includes('options')">

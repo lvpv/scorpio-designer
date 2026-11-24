@@ -2439,6 +2439,54 @@ textarea.sd-control {
   border-bottom-right-radius: 0;
 }
 
+/* EP 默认两侧：左减右增 */
+.sd-number.controls-both .sd-number__wrap {
+  border-radius: 0;
+}
+.sd-number.controls-both .sd-number__side-btn--dec + .sd-number__wrap {
+  border-left: 0;
+}
+.sd-number__side-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  margin: 0;
+  padding: 0;
+  border: var(--sd-control-border-width, 1px) solid var(--sd-color-border);
+  background: var(--sd-color-surface, #f5f6f7);
+  color: var(--sd-color-icon, #1f1f1f);
+  cursor: pointer;
+  line-height: 0;
+  box-sizing: border-box;
+}
+.sd-number__side-btn--dec {
+  border-radius: var(--sd-radius-xs) 0 0 var(--sd-radius-xs);
+}
+.sd-number__side-btn--inc {
+  border-left: 0;
+  border-radius: 0 var(--sd-radius-xs) var(--sd-radius-xs) 0;
+}
+.sd-number.has-suffix.controls-both .sd-number__suffix {
+  border-left: 0;
+  border-radius: 0;
+}
+.sd-number.has-suffix.controls-both .sd-number__side-btn--inc {
+  border-radius: 0 var(--sd-radius-xs) var(--sd-radius-xs) 0;
+}
+.sd-number.is-focused .sd-number__side-btn {
+  border-color: var(--sd-comp-Input-color-primary, var(--sd-color-primary));
+}
+.sd-number__side-btn:hover:not(:disabled) {
+  color: var(--sd-color-primary);
+  background: var(--sd-color-bg);
+}
+.sd-number__side-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .sd-number__suffix {
   display: inline-flex;
   flex: none;

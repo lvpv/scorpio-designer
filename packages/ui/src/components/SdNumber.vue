@@ -55,8 +55,12 @@ const thousandSeparator = computed(() =>
   Boolean(props.node.props?.thousandSeparator),
 )
 const controls = computed(() => props.node.props?.controls !== false)
-const controlsPosition = computed(() =>
-  props.node.props?.controlsPosition === '' ? '' : 'right',
+/** EP：`right` 右侧叠放；空字符串 = 左减右增 */
+const controlsPosition = computed<'right' | ''>(() =>
+  props.node.props?.controlsPosition === '' ||
+  props.node.props?.controlsPosition === 'both'
+    ? ''
+    : 'right',
 )
 const stepStrictly = computed(() => Boolean(props.node.props?.stepStrictly))
 const numberFormat = computed(() =>
@@ -65,6 +69,22 @@ const numberFormat = computed(() =>
 const suffix = computed(() =>
   numberFormat.value === 'percent' ? '%' : '',
 )
+/**
+ * EP value-on-clear：null | number | 'min' | 'max'
+ * 清除后落到该值（min/max 取字段边界）
+ */
+const valueOnClear = computed<number | null>(() => {
+  const raw = props.node.props?.valueOnClear
+  if (raw === 'min') {
+    return min.value != null && Number.isFinite(min.value) ? min.value : null
+  }
+  if (raw === 'max') {
+    return max.value != null && Number.isFinite(max.value) ? max.value : null
+  }
+  if (raw == null || raw === '') return null
+  const n = Number(raw)
+  return Number.isFinite(n) ? n : null
+})
 
 /** schema / 画布可能传入 ""；原语只接受 number | null */
 const numberValue = computed<number | null>(() => {
@@ -95,6 +115,7 @@ const numberValue = computed<number | null>(() => {
       :thousand-separator="thousandSeparator"
       :controls="controls"
       :controls-position="controlsPosition"
+      :value-on-clear="valueOnClear"
       :suffix="suffix"
       :disabled="isDisabled"
       :readonly="readonly && !isDisabled"

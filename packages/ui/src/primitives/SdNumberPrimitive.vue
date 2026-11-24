@@ -235,12 +235,26 @@ function onKeydown(e: KeyboardEvent) {
         'is-focused': focused,
         'has-controls': controls,
         'controls-right': controls && controlsPosition === 'right',
+        'controls-both': controls && controlsPosition !== 'right',
         'has-suffix': hasSuffix,
       },
     ]"
     @mouseenter="hovered = true"
     @mouseleave="hovered = false"
   >
+    <!-- EP 默认：左减右增 -->
+    <button
+      v-if="controls && controlsPosition !== 'right'"
+      type="button"
+      class="sd-number__side-btn sd-number__side-btn--dec"
+      tabindex="-1"
+      :disabled="disabled || readonly || atMin"
+      aria-label="减少"
+      @mousedown.prevent="stepBy(-1)"
+    >
+      <SdIcon name="minus" :size="12" />
+    </button>
+
     <div
       class="sd-input-wrap sd-number__wrap"
       :class="{
@@ -280,13 +294,32 @@ function onKeydown(e: KeyboardEvent) {
         <SdIcon name="circleX" :size="14" />
       </button>
     </div>
+
     <span
       v-if="hasSuffix"
       class="sd-number__suffix"
       :class="{ 'is-disabled': disabled }"
       aria-hidden="true"
     >{{ suffix }}</span>
-    <div v-if="controls" class="sd-number__controls" aria-hidden="false">
+
+    <button
+      v-if="controls && controlsPosition !== 'right'"
+      type="button"
+      class="sd-number__side-btn sd-number__side-btn--inc"
+      tabindex="-1"
+      :disabled="disabled || readonly || atMax"
+      aria-label="增加"
+      @mousedown.prevent="stepBy(1)"
+    >
+      <SdIcon name="plus" :size="12" />
+    </button>
+
+    <!-- EP controls-position=right：右侧上下叠放 -->
+    <div
+      v-if="controls && controlsPosition === 'right'"
+      class="sd-number__controls"
+      aria-hidden="false"
+    >
       <button
         type="button"
         class="sd-number__btn sd-number__btn--up"

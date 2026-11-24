@@ -21,9 +21,17 @@ describe('SdNumberPrimitive · EP InputNumber + 氚云深对齐', () => {
     expect(primitive).toMatch(/stepStrictly/)
     expect(primitive).toMatch(/precision/)
     expect(primitive).toMatch(/controls/)
+    expect(primitive).toMatch(/valueOnClear/)
     expect(primitive).toMatch(/min/)
     expect(primitive).toMatch(/max/)
     expect(primitive).toMatch(/clearable/)
+  })
+
+  it('supports EP controls-position both (left − / right +)', () => {
+    expect(primitive).toMatch(/controls-both/)
+    expect(primitive).toMatch(/sd-number__side-btn--dec/)
+    expect(primitive).toMatch(/sd-number__side-btn--inc/)
+    expect(tokens).toMatch(/\.sd-number__side-btn/)
   })
 
   it('covers 氚云 thousandSeparator + precision', () => {
@@ -37,6 +45,8 @@ describe('SdNumberPrimitive · EP InputNumber + 氚云深对齐', () => {
     expect(field).toMatch(/:step/)
     expect(field).toMatch(/thousand-separator/)
     expect(field).toMatch(/step-strictly/)
+    expect(field).toMatch(/value-on-clear/)
+    expect(field).toMatch(/valueOnClear/)
   })
 
   it('builtin number plugin exposes editors', () => {
@@ -44,6 +54,7 @@ describe('SdNumberPrimitive · EP InputNumber + 氚云深对齐', () => {
     expect(plugins).toMatch(/thousandSeparator/)
     expect(plugins).toMatch(/precision/)
     expect(plugins).toMatch(/stepStrictly/)
+    expect(plugins).toMatch(/valueOnClear/)
   })
 
   it('number chrome styles exist', () => {

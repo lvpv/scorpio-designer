@@ -17,10 +17,9 @@
 | 已拍板 | A～F → `docs/01-strategy/26-已拍板摘要.md` |
 | 表单 | M0～M4 ✅；P0/P1 大部分 ✅；布局/折叠/拖宽 ✅ |
 | 主题 | 主题编辑器 + 暗色切换 + `applyColorMode` / `SdConfigProvider` ✅ |
-| **刚落地** | **Pagination**：`--sd-comp-Pagination-*`；ThemeEditor「组件」页已列 |
-| **刚落地** | 地址 filterable 默认开；`:field-adapters`；theme.components 扩到 Input/Select/Switch/DatePicker |
-| **git** | 积压改动已按包/阶段分批提交（此前未逐步 commit；今后按步骤提交） |
-| **下一步** | ① 数字/日期细节再加深 ② 描述编辑器工具栏裁剪（待测完） ③ 子表汇总/人员可见性（延期项） |
+| **刚落地** | **数字加深**：`valueOnClear`（空/min/max/自定义）进属性面板；`controlsPosition` 两侧=左减右增 |
+| **刚落地** | Pagination `--sd-comp-*`；地址 filterable；`:field-adapters`；theme.components 扩面 |
+| **下一步** | ① 日期 shortcuts/disabledDate（later）或其它控件皮肤 ② 描述编辑器工具栏裁剪（待测完） ③ 子表汇总（延期） |
 | playground | `http://127.0.0.1:5173/` |
 
 ## 已对齐（相对 docs/13 + lab 源码）
