@@ -41,14 +41,16 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(primitive).toMatch(/applyShortcut/)
   })
 
-  it('datetime spinner columns stay capped (no full 00–59 expand)', () => {
-    expect(tokens).toMatch(/\.sd-date__spinner\s*\{[^}]*max-height:\s*224px/s)
+  it('datetime spinner follows calendar height and columns scroll', () => {
+    expect(tokens).toMatch(/\.sd-date__panel\.has-time \.sd-date__time-panel\s*\{[^}]*position:\s*absolute/s)
+    expect(tokens).toMatch(/\.sd-date__panel\.has-time \.sd-date__body-row\s*\{[^}]*padding-right:\s*var\(--sd-date-time-w/s)
+    expect(tokens).toMatch(/\.sd-date__spinner\s*\{[^}]*height:\s*100%/s)
     expect(tokens).toMatch(/\.sd-date__spinner-col\s*\{[^}]*overflow-y:\s*auto/s)
   })
 
-  it('spinner scrollbar reserves gutter (no hover layout shift)', () => {
-    expect(tokens).toMatch(/\.sd-date__spinner-col\s*\{[^}]*scrollbar-gutter:\s*stable/s)
-    expect(tokens).toMatch(/\.sd-date__spinner-col::-webkit-scrollbar\s*\{[^}]*width:\s*5px/s)
+  it('spinner scrollbar stays thin, symmetric gutter, no hover jitter', () => {
+    expect(tokens).toMatch(/scrollbar-gutter:\s*stable both-edges/)
+    expect(tokens).toMatch(/\.sd-date__spinner-col::-webkit-scrollbar\s*\{[^}]*width:\s*3px/s)
     expect(tokens).not.toMatch(/\.sd-date__spinner-col::-webkit-scrollbar\s*\{[^}]*width:\s*0/s)
   })
 

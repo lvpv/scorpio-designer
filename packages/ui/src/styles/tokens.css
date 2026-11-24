@@ -2693,50 +2693,52 @@ textarea.sd-control {
   padding: 0;
 }
 .sd-date__time-panel {
+  --sd-date-time-w: 88px;
   display: flex;
   flex-direction: column;
-  width: 88px;
+  width: var(--sd-date-time-w);
   flex: none;
   border-left: 1px solid var(--sd-color-border);
   padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 .sd-date__time-panel.is-with-seconds {
-  width: 126px;
+  --sd-date-time-w: 150px;
+  width: var(--sd-date-time-w);
 }
 .sd-date__time-panel--range {
-  width: 176px;
+  --sd-date-time-w: 200px;
+  width: var(--sd-date-time-w);
   flex-direction: column;
 }
 .sd-date__time-panel--range.is-with-seconds {
-  width: 252px;
+  --sd-date-time-w: 300px;
+  width: var(--sd-date-time-w);
 }
 .sd-date__time-block {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   border-bottom: 1px solid var(--sd-color-border);
 }
 .sd-date__time-block:last-of-type {
   border-bottom: 0;
 }
-.sd-date__time-panel--range .sd-date__spinner {
-  min-height: 132px;
-  height: 132px;
-  max-height: 132px;
-}
 .sd-date__time-label {
   display: none;
 }
-/* 时分秒滚轮：固定高度，列内滚动；禁止把整面板撑成 00–59 全高 */
+/* 时分秒滚轮：跟齐日历高度，列内滚动；禁止 00–59 全展开 */
 .sd-date__spinner {
   display: flex;
   flex: 1 1 auto;
   box-sizing: border-box;
   width: 100%;
-  height: 224px;
-  min-height: 224px;
-  max-height: 224px;
+  min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
 .sd-date__spinner-col {
@@ -2751,29 +2753,30 @@ textarea.sd-control {
   scroll-snap-type: y proximity;
   border-right: 1px solid var(--sd-color-border);
   padding: 6px 0;
-  /* 始终预留薄滚动条槽位，悬停只改透明度，避免内容左右抖动 */
+  /* 两侧对称预留槽；悬停只改颜色 → 数字居中且不抖 */
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
-  scrollbar-gutter: stable;
+  scrollbar-gutter: stable both-edges;
 }
 .sd-date__spinner-col:last-child {
   border-right: 0;
 }
 .sd-date__spinner-col.is-scrolling,
 .sd-date__spinner-col:hover {
-  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.28) transparent;
 }
+/* WebKit：细条 3px，始终占位（透明→悬停显色），避免宽度切换抖动 */
 .sd-date__spinner-col::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 3px;
+  height: 3px;
 }
 .sd-date__spinner-col::-webkit-scrollbar-thumb {
   background: transparent;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 .sd-date__spinner-col.is-scrolling::-webkit-scrollbar-thumb,
 .sd-date__spinner-col:hover::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(0, 0, 0, 0.28);
 }
 .sd-date__spinner-col::-webkit-scrollbar-track {
   background: transparent;
@@ -2782,7 +2785,9 @@ textarea.sd-control {
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 100%;
+  min-width: 100%;
   height: 28px;
   margin: 0;
   padding: 0;
@@ -2792,6 +2797,7 @@ textarea.sd-control {
   font: inherit;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  text-align: center;
   cursor: pointer;
   scroll-snap-align: center;
 }
@@ -2847,13 +2853,39 @@ textarea.sd-control {
   max-width: min(900px, 98vw);
 }
 .sd-date__panel.has-time .sd-date__body-row {
+  /* 日历定高；时分秒绝对铺满，避免 00–59 撑破行高 */
+  --sd-date-time-w: 88px;
+  position: relative;
   display: flex;
   align-items: flex-start;
   width: max-content;
+  box-sizing: border-box;
+  /* 为绝对定位的时分秒预留宽度 */
+  padding-right: var(--sd-date-time-w);
+}
+.sd-date__panel.has-time .sd-date__body-row:has(.sd-date__time-panel.is-with-seconds) {
+  --sd-date-time-w: 150px;
+}
+.sd-date__panel.has-time .sd-date__body-row:has(.sd-date__time-panel--range) {
+  --sd-date-time-w: 200px;
+}
+.sd-date__panel.has-time .sd-date__body-row:has(.sd-date__time-panel--range.is-with-seconds) {
+  --sd-date-time-w: 300px;
+}
+.sd-date__panel.has-time .sd-date__calendar {
+  flex: none;
 }
 .sd-date__panel.has-time .sd-date__time-panel {
-  align-self: stretch;
-  max-height: 280px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--sd-date-time-w, 126px);
+  display: flex;
+  flex-direction: column;
+  max-height: none;
+  height: auto;
+  min-height: 0;
 }
 .sd-date__panel.has-shortcuts.has-time {
   align-items: flex-start;
