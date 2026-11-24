@@ -56,10 +56,11 @@ export const EP_PARITY: EpParityItem[] = [
     note: '布尔约束映射 min/max；自定义函数 later',
   },
   {
-    control: 'date',
+    control: 'dateRange',
     ep: 'DatePicker',
     attr: 'unlink-panels',
-    status: 'later',
+    status: 'done',
+    note: 'props.unlinkPanels；默认联动右=左+1',
   },
   // Switch
   { control: 'switch', ep: 'Switch', attr: 'inline-prompt / active-text', status: 'done' },

@@ -177,6 +177,7 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'shortcuts',
         'disablePast',
         'disableFuture',
+        'unlinkPanels',
         'startPlaceholder',
         'endPlaceholder',
         'rangeSeparator',

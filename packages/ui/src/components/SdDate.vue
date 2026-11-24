@@ -78,6 +78,8 @@ const defaultToday = computed(() => Boolean(props.node.props?.defaultToday))
 const isRange = computed(() => isDateRangeKind(picker.value))
 /** EP shortcuts：属性面板开关，默认关 */
 const showShortcuts = computed(() => Boolean(props.node.props?.shortcuts))
+/** EP unlink-panels：区间双日历独立翻页（仅 range） */
+const unlinkPanels = computed(() => Boolean(props.node.props?.unlinkPanels))
 /** 禁用今天之前 / 之后（映射到 primitive min/max） */
 const boundMin = computed(() => {
   if (props.node.props?.min) return String(props.node.props.min)
@@ -142,6 +144,7 @@ watch([defaultToday, picker], () => applyDefaultToday())
       :display-format="displayFormat"
       :first-day-of-week="firstDayOfWeek"
       :show-shortcuts="showShortcuts"
+      :unlink-panels="isRange && unlinkPanels"
       :min="boundMin"
       :max="boundMax"
       @update:model-value="emit('update:modelValue', $event)"

@@ -1013,7 +1013,8 @@ function moveTab(index: number, delta: number) {
             v-if="
               editors.includes('shortcuts') ||
               editors.includes('disablePast') ||
-              editors.includes('disableFuture')
+              editors.includes('disableFuture') ||
+              editors.includes('unlinkPanels')
             "
             class="inspector-skin__row"
           >
@@ -1036,6 +1037,12 @@ function moveTab(index: number, delta: number) {
                 :model-value="Boolean(node.props?.disableFuture)"
                 label="禁用未来"
                 @update:model-value="setProp('disableFuture', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('unlinkPanels') && isRangeField"
+                :model-value="Boolean(node.props?.unlinkPanels)"
+                label="面板独立翻页"
+                @update:model-value="setProp('unlinkPanels', $event)"
               />
             </div>
           </div>

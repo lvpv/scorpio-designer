@@ -39,6 +39,8 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(primitive).toMatch(/showShortcuts/)
     expect(primitive).toMatch(/sd-date__shortcuts/)
     expect(primitive).toMatch(/applyShortcut/)
+    expect(primitive).toMatch(/unlinkPanels/)
+    expect(primitive).toMatch(/linkRightToLeft|afterLeftNav/)
   })
 
   it('datetime spinner follows calendar height and columns scroll', () => {
@@ -62,6 +64,7 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(field).toMatch(/showShortcuts|shortcuts/)
     expect(field).toMatch(/disablePast/)
     expect(field).toMatch(/disableFuture/)
+    expect(field).toMatch(/unlinkPanels/)
   })
 
   it('builtins register date + dateRange shelves', () => {
@@ -69,6 +72,7 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(plugins).toMatch(/type: 'dateRange'/)
     expect(plugins).toMatch(/picker: 'date'/)
     expect(plugins).toMatch(/picker: 'daterange'/)
+    expect(plugins).toMatch(/'unlinkPanels'/)
     for (const t of ['datetime', 'month', 'year', 'week', 'dateTimeRange']) {
       expect(plugins).not.toMatch(new RegExp(`type: '${t}'`))
     }

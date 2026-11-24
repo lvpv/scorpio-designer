@@ -63,6 +63,8 @@ const props = withDefaults(
     firstDayOfWeek?: number
     /** 显示左侧快捷选项（EP shortcuts） */
     showShortcuts?: boolean
+    /** 区间双面板解除联动（EP unlink-panels）；默认联动，右面板=左+1 */
+    unlinkPanels?: boolean
   }>(),
   {
     modelValue: null,
@@ -78,6 +80,7 @@ const props = withDefaults(
     displayFormat: '',
     firstDayOfWeek: 1,
     showShortcuts: false,
+    unlinkPanels: false,
   },
 )
 
@@ -509,6 +512,15 @@ function bumpMonth(src: { y: number; m: number }, delta: number) {
   return { y, m }
 }
 
+/** 联动：右面板始终紧挨左面板下一月 */
+function linkRightToLeft() {
+  viewRight.value = bumpMonth(view.value, 1)
+}
+/** 联动：左面板始终紧挨右面板上一月 */
+function linkLeftToRight() {
+  view.value = bumpMonth(viewRight.value, -1)
+}
+/** 解除联动时仅防止左右月份重叠/倒置 */
 function syncRightAfterLeft() {
   const leftKey = view.value.y * 12 + view.value.m
   const rightKey = viewRight.value.y * 12 + viewRight.value.m
@@ -516,23 +528,70 @@ function syncRightAfterLeft() {
     viewRight.value = bumpMonth(view.value, 1)
   }
 }
+function syncLeftBeforeRight() {
+  const leftKey = view.value.y * 12 + view.value.m
+  const rightKey = viewRight.value.y * 12 + viewRight.value.m
+  if (leftKey >= rightKey) {
+    view.value = bumpMonth(viewRight.value, -1)
+  }
+}
+function afterLeftNav() {
+  if (props.unlinkPanels) syncRightAfterLeft()
+  else linkRightToLeft()
+}
+function afterRightNav() {
+  if (props.unlinkPanels) syncLeftBeforeRight()
+  else linkLeftToRight()
+}
+function linkDecadeRightToLeft() {
+  yearStartRight.value = yearStart.value + 10
+}
+function linkDecadeLeftToRight() {
+  yearStart.value = yearStartRight.value - 10
+}
+function afterLeftDecadeNav() {
+  if (props.unlinkPanels) {
+    if (yearStartRight.value <= yearStart.value) {
+      yearStartRight.value = yearStart.value + 10
+    }
+  } else linkDecadeRightToLeft()
+}
+function afterRightDecadeNav() {
+  if (props.unlinkPanels) {
+    if (yearStart.value >= yearStartRight.value) {
+      yearStart.value = yearStartRight.value - 10
+    }
+  } else linkDecadeLeftToRight()
+}
 
-/** « » / ‹ › 导航，对齐 EP */
+/** « » / ‹ › 导航，对齐 EP（unlinkPanels 控制双面板是否联动） */
 function navPrev(kind: 'decade' | 'year' | 'month', side: 'left' | 'right' | 'single' = 'single') {
   if (kind === 'decade') {
-    if (side === 'right') yearStartRight.value -= 10
-    else yearStart.value -= 10
+    if (side === 'right') {
+      yearStartRight.value -= 10
+      afterRightDecadeNav()
+    } else {
+      yearStart.value -= 10
+      if (side === 'left') afterLeftDecadeNav()
+    }
     return
   }
   if (kind === 'year') {
     if (side === 'right') {
-      if (picker.value === 'yearrange') yearStartRight.value -= 10
-      else viewRight.value = { y: viewRight.value.y - 1, m: viewRight.value.m }
+      if (picker.value === 'yearrange') {
+        yearStartRight.value -= 10
+        afterRightDecadeNav()
+      } else {
+        viewRight.value = { y: viewRight.value.y - 1, m: viewRight.value.m }
+        afterRightNav()
+      }
     } else if (side === 'left') {
-      if (picker.value === 'yearrange') yearStart.value -= 10
-      else {
+      if (picker.value === 'yearrange') {
+        yearStart.value -= 10
+        afterLeftDecadeNav()
+      } else {
         view.value = { y: view.value.y - 1, m: view.value.m }
-        syncRightAfterLeft()
+        afterLeftNav()
       }
     } else {
       view.value = { y: view.value.y - 1, m: view.value.m }
@@ -540,28 +599,42 @@ function navPrev(kind: 'decade' | 'year' | 'month', side: 'left' | 'right' | 'si
     }
     return
   }
-  if (side === 'right') viewRight.value = bumpMonth(viewRight.value, -1)
-  else if (side === 'left') {
+  if (side === 'right') {
+    viewRight.value = bumpMonth(viewRight.value, -1)
+    afterRightNav()
+  } else if (side === 'left') {
     view.value = bumpMonth(view.value, -1)
-    syncRightAfterLeft()
+    afterLeftNav()
   } else view.value = bumpMonth(view.value, -1)
 }
 
 function navNext(kind: 'decade' | 'year' | 'month', side: 'left' | 'right' | 'single' = 'single') {
   if (kind === 'decade') {
-    if (side === 'right') yearStartRight.value += 10
-    else yearStart.value += 10
+    if (side === 'right') {
+      yearStartRight.value += 10
+      afterRightDecadeNav()
+    } else {
+      yearStart.value += 10
+      if (side === 'left') afterLeftDecadeNav()
+    }
     return
   }
   if (kind === 'year') {
     if (side === 'right') {
-      if (picker.value === 'yearrange') yearStartRight.value += 10
-      else viewRight.value = { y: viewRight.value.y + 1, m: viewRight.value.m }
+      if (picker.value === 'yearrange') {
+        yearStartRight.value += 10
+        afterRightDecadeNav()
+      } else {
+        viewRight.value = { y: viewRight.value.y + 1, m: viewRight.value.m }
+        afterRightNav()
+      }
     } else if (side === 'left') {
-      if (picker.value === 'yearrange') yearStart.value += 10
-      else {
+      if (picker.value === 'yearrange') {
+        yearStart.value += 10
+        afterLeftDecadeNav()
+      } else {
         view.value = { y: view.value.y + 1, m: view.value.m }
-        syncRightAfterLeft()
+        afterLeftNav()
       }
     } else {
       view.value = { y: view.value.y + 1, m: view.value.m }
@@ -569,10 +642,12 @@ function navNext(kind: 'decade' | 'year' | 'month', side: 'left' | 'right' | 'si
     }
     return
   }
-  if (side === 'right') viewRight.value = bumpMonth(viewRight.value, 1)
-  else if (side === 'left') {
+  if (side === 'right') {
+    viewRight.value = bumpMonth(viewRight.value, 1)
+    afterRightNav()
+  } else if (side === 'left') {
     view.value = bumpMonth(view.value, 1)
-    syncRightAfterLeft()
+    afterLeftNav()
   } else view.value = bumpMonth(view.value, 1)
 }
 
