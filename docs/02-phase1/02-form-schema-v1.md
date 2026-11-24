@@ -40,14 +40,25 @@ interface FormFieldNode {
 }
 ```
 
-## 一期官方 type（B3 已确认）
+## 官方 type（B3 起步 6+2；2026-11-23 扩基础控件）
 
-| type | 角色 |
-|---|---|
-| `input` `textarea` `number` `select` `date` `switch` | 录入 |
-| `column` `tabs` | 布局 |
+对标氚云「基础控件 / 布局控件」通用项 + Element Plus 对应组件；**人员 / 部门永不进核心**（宿主 Plugin）。
 
-其余通用组件：宿主 Plugin，或后续版本再增加官方内置。业务控件不进核心。子表不在这一批 8 个里，作为后续官方内置。
+| type | 角色 | EP 对照 |
+|---|---|---|
+| `input` `textarea` `number` `switch` | 录入 | Input / InputNumber / Switch |
+| `date`（`props.picker` ≡ EP `type`：date/datetime/month/year/week） | 日期 | DatePicker |
+| `dateRange`（`props.picker`：daterange/datetimerange/monthrange/yearrange） | 日期范围 | DatePicker |
+| `radio` `checkbox` `select` | 选项 | Radio / Checkbox / Select |
+| `fileUpload` `imageUpload` | 上传 | Upload |
+| `address` | 省市区(+详细) | Cascader |
+| `location` | 位置（最小选点；地图宿主接） | — |
+| `color` | 颜色 | — |
+| `subTable` | 子表（对象码 D 族；值 = 行对象数组） | — |
+| `groupTitle` `description` `column` `tabs` | 布局 | — |
+
+**不进核心**：人员/部门（`userSelect` / `orgTreeSelect` 等）→ 宿主 Plugin。  
+系统控件、关联表单等 → [25-后续计划](../01-strategy/25-后续计划与延期项.md)。子表见上表 `subTable`；EP 宿主映射见 [11-组件库适配-element-plus](./11-组件库适配-element-plus.md)。
 
 ## 表单编码 vs 控件编码（2026-11-20 已确认）
 
