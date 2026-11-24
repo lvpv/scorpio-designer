@@ -1,94 +1,242 @@
 <script setup lang="ts">
 /**
- * 画布上的单个字段：选中框 + 插件 preview/component。
- * 布局容器额外作为拖放目标，可接收子字段。
+ * 画布字段壳：选中浮层 + 叶子控件预览 / 容器自渲染
+ * 视觉样式见 styles/canvasField.css（全局，对标氚云截图）
  */
-import { computed } from 'vue'
-import type { FieldPlugin, FormFieldNode, PluginRegistry } from '@scorpio/core'
+import { computed, defineAsyncComponent, inject } from 'vue'
+import type { FieldPlugin, FormFieldNode } from '@scorpio/core'
 import { isContainerType } from '../composables/tree'
+import { designerRuntimeKey } from '../runtime'
+import { SdIcon } from '@scorpio/ui'
+
+const ColumnSlots = defineAsyncComponent(() => import('./ColumnSlots.vue'))
+const TabsLayout = defineAsyncComponent(() => import('./TabsLayout.vue'))
+const SubTableLayout = defineAsyncComponent(() => import('./SubTableLayout.vue'))
 
 const props = defineProps<{
   node: FormFieldNode
-  registry: PluginRegistry
-  selectedCode: string | null
+  designing?: boolean
+  dragging?: boolean
+  /** 分组标题折叠态（仅 groupTitle） */
+  collapsed?: boolean
 }>()
 
 const emit = defineEmits<{
   select: [code: string]
-  dropType: [payload: { type: string; containerCode: string }]
+  remove: [code: string]
+  duplicate: [code: string]
+  'toggle-collapse': []
 }>()
 
+const runtime = inject(designerRuntimeKey, null)
+const designing = computed(() => props.designing !== false)
+
 const plugin = computed<FieldPlugin | undefined>(() =>
-  props.registry.get(props.node.type),
+  runtime?.registry.value.get(props.node.type),
 )
 
 const Comp = computed(() => plugin.value?.preview ?? plugin.value?.component)
-
-const selected = computed(() => props.selectedCode === props.node.code)
+const selected = computed(
+  () => runtime?.selectedCode.value === props.node.code,
+)
 const container = computed(() => isContainerType(props.node.type))
 
-function onDrop(e: DragEvent) {
-  if (!container.value) return
-  e.preventDefault()
-  e.stopPropagation()
-  const type = e.dataTransfer?.getData('application/x-scorpio-type')
-  if (type) emit('dropType', { type, containerCode: props.node.code })
+/** 预览态：空多列/空页签不占位（对标氚云渲染） */
+const visibleInPreview = computed(() => {
+  if (designing.value) return true
+  if (
+    props.node.type === 'column' ||
+    props.node.type === 'tabs' ||
+    props.node.type === 'subTable'
+  ) {
+    /* 子表设计态始终可见；预览态即使无列也显示运行空态 */
+    if (props.node.type === 'subTable') return true
+    return (props.node.children?.length ?? 0) > 0
+  }
+  return true
+})
+
+/** 各类型空值形态（避免 number 收到 "" 触发 Vue prop 告警） */
+function emptyValueForType(type: string): unknown {
+  switch (type) {
+    case 'number':
+      return null
+    case 'switch':
+      return false
+    case 'checkbox':
+    case 'fileUpload':
+    case 'imageUpload':
+      return []
+    case 'select':
+      return props.node.props?.multiple ? [] : ''
+    case 'dateRange':
+      return null
+    case 'address':
+      return { province: '', city: '', district: '', detail: '' }
+    case 'location':
+      return null
+    default:
+      return ''
+  }
 }
 
-function onDragOver(e: DragEvent) {
-  if (!container.value) return
-  e.preventDefault()
-  e.stopPropagation()
+/**
+ * 设计态展示默认值；预览态优先读 previewValues（可清除/可输入）
+ */
+const fieldValue = computed(() => {
+  const code = props.node.code
+  const store = runtime?.previewValues
+  if (!designing.value && store && code in store) {
+    return store[code]
+  }
+  const raw = props.node.props?.defaultValue
+  if (raw === undefined || raw === '') {
+    return emptyValueForType(props.node.type)
+  }
+  if (props.node.type === 'number') {
+    if (raw == null || raw === '') return null
+    const n = typeof raw === 'number' ? raw : Number(raw)
+    return Number.isFinite(n) ? n : null
+  }
+  if (props.node.type === 'select' && props.node.props?.multiple) {
+    if (Array.isArray(raw)) return raw.map(String)
+    return raw == null || raw === '' ? [] : [String(raw)]
+  }
+  return raw
+})
+
+function onPreviewUpdate(value: unknown) {
+  if (designing.value || !runtime) return
+  runtime.setPreviewValue(props.node.code, value)
+  /* 输入中先清掉本字段错误；失焦再校验（对标氚云） */
+  const errs = runtime.previewErrors.value
+  if (errs[props.node.code]) {
+    const next = { ...errs }
+    delete next[props.node.code]
+    runtime.previewErrors.value = next
+  }
+}
+
+function runPreviewBlurValidate() {
+  if (designing.value || !runtime || container.value) return
+  /* nextTick：等 input 的 update:modelValue 落盘后再验（对标氚云失焦校验） */
+  queueMicrotask(() => {
+    runtime?.validatePreviewField(props.node.code)
+  })
+}
+
+function onPreviewFocusOut(e: FocusEvent) {
+  if (designing.value || !runtime || container.value) return
+  const box = e.currentTarget as HTMLElement
+  const next = e.relatedTarget as Node | null
+  if (next && box.contains(next)) return
+  runPreviewBlurValidate()
+}
+
+/** 控件显式 blur（如 SdInput）；与 focusout 互补 */
+function onPreviewControlBlur() {
+  runPreviewBlurValidate()
+}
+
+const previewError = computed(() => {
+  if (designing.value || !runtime) return ''
+  return runtime.previewErrors.value[props.node.code] || ''
+})
+
+function onSelect() {
+  if (!designing.value) return
+  runtime?.select(props.node.code)
 }
 </script>
 
 <template>
-  <div
+  <article
+    v-if="visibleInPreview"
     class="sd-canvas-field"
-    :class="{ 'is-selected': selected, 'is-container': container }"
-    @click.stop="emit('select', node.code)"
-    @dragover="onDragOver"
-    @drop="onDrop"
+    :class="{
+      'is-selected': designing && selected,
+      'is-container': container,
+      'is-group-title': node.type === 'groupTitle',
+      'is-designing': designing,
+      'is-dragging': dragging,
+      'is-error': Boolean(previewError),
+    }"
+    :data-field-id="node.code"
+    :data-field-type="node.type"
+    @click.stop="onSelect"
   >
-    <component
-      :is="Comp"
-      v-if="Comp"
-      :node="node"
-      :preview="true"
-      :model-value="node.props?.defaultValue"
-    >
-      <CanvasField
-        v-for="child in node.children || []"
-        :key="child.code"
-        :node="child"
-        :registry="registry"
-        :selected-code="selectedCode"
-        @select="emit('select', $event)"
-        @drop-type="emit('dropType', $event)"
-      />
-    </component>
-    <div v-else class="sd-canvas-field__missing">未知类型：{{ node.type }}</div>
-  </div>
-</template>
+    <div v-if="designing && selected" class="sd-canvas-field__tools">
+      <button
+        type="button"
+        title="复制"
+        aria-label="复制"
+        @click.stop="runtime?.duplicateField(node.code)"
+        @mousedown.stop
+        @pointerdown.stop
+      >
+        <SdIcon name="copy" :size="13" />
+      </button>
+      <button
+        type="button"
+        class="is-danger"
+        title="删除"
+        aria-label="删除"
+        @click.stop="runtime?.removeField(node.code)"
+        @mousedown.stop
+        @pointerdown.stop
+      >
+        <SdIcon name="trash" :size="13" />
+      </button>
+    </div>
 
-<style scoped>
-.sd-canvas-field {
-  position: relative;
-  margin-bottom: 8px;
-  padding: 8px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.sd-canvas-field.is-selected {
-  border-color: var(--sd-color-primary, #0969da);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sd-color-primary, #0969da) 25%, transparent);
-}
-.sd-canvas-field.is-container {
-  min-height: 64px;
-}
-.sd-canvas-field__missing {
-  color: var(--sd-color-danger, #cf222e);
-  font-size: 12px;
-}
-</style>
+    <div class="sd-canvas-field__box" @focusout="onPreviewFocusOut">
+      <ColumnSlots
+        v-if="node.type === 'column'"
+        :node="node"
+        :designing="designing"
+      />
+      <TabsLayout
+        v-else-if="node.type === 'tabs'"
+        :node="node"
+        :designing="designing"
+        @select="onSelect"
+      />
+      <SubTableLayout
+        v-else-if="node.type === 'subTable'"
+        :node="node"
+        :designing="designing"
+        @select="onSelect"
+      />
+      <template v-else-if="node.type === 'groupTitle'">
+        <component
+          :is="Comp"
+          v-if="Comp"
+          :node="node"
+          :preview="designing"
+          :designing="designing"
+          :collapsed="collapsed"
+          @toggle-collapse="emit('toggle-collapse')"
+        />
+        <div v-else class="sd-canvas-field__missing">未知类型：{{ node.type }}</div>
+      </template>
+      <template v-else>
+        <component
+          :is="Comp"
+          v-if="Comp"
+          :node="node"
+          :preview="designing"
+          :model-value="fieldValue"
+          @update:model-value="onPreviewUpdate"
+          @blur="onPreviewControlBlur"
+        />
+        <div v-else class="sd-canvas-field__missing">未知类型：{{ node.type }}</div>
+        <p v-if="previewError" class="sd-canvas-field__error">{{ previewError }}</p>
+        <div
+          v-if="designing"
+          class="sd-canvas-field__mask"
+          aria-hidden="true"
+        />
+      </template>
+    </div>
+  </article>
+</template>

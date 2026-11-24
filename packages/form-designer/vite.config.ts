@@ -1,7 +1,11 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import dts from 'vite-plugin-dts'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
+
+const require = createRequire(import.meta.url)
+const vuedraggableSrc = require.resolve('vuedraggable/src/vuedraggable.js')
 
 export default defineConfig({
   plugins: [
@@ -13,6 +17,11 @@ export default defineConfig({
       rollupTypes: true,
     }),
   ],
+  resolve: {
+    alias: {
+      vuedraggable: vuedraggableSrc,
+    },
+  },
   build: {
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
@@ -24,6 +33,7 @@ export default defineConfig({
       external: ['vue', '@scorpio/core', '@scorpio/ui'],
       output: {
         assetFileNames: 'index.[ext]',
+        inlineDynamicImports: true,
       },
     },
     cssCodeSplit: false,

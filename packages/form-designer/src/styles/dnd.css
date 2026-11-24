@@ -1,0 +1,191 @@
+/**
+ * Sortable / vuedraggable 视觉：对标验证仓。
+ * 原则：货架跟手磁贴只做外观，绝不锁宽高（锁了就跟手偏）。
+ * 画布落点 ghost 用 CSS 拉成占位条即可，不在 JS 里改货架拖影。
+ */
+
+.control__ghost {
+  position: relative;
+  width: 100%;
+  min-height: 72px;
+  padding: 16px 0;
+  margin: 0;
+  background-color: var(--sd-color-primary-soft, #e8f1ff);
+  opacity: 1;
+  cursor: grabbing;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 2px;
+}
+
+.control__ghost .sd-canvas-field__box,
+.control__ghost .sd-canvas-field__tools,
+.control__ghost .box,
+.control__ghost .tools {
+  visibility: hidden;
+}
+
+/**
+ * 货架 → 画布：落点列表里的 ghost 仍是磁贴 DOM，
+ * 用 CSS 拉成字段占位条（不动 body 上的跟手节点）。
+ */
+.control-container__draggable > .panel__ghost,
+.control-container__draggable > .control__ghost,
+.control-layout__draggable > .panel__ghost,
+.control-layout__draggable > .control__ghost,
+.tabs-pane__draggable > .panel__ghost,
+.tabs-pane__draggable > .control__ghost,
+.control-container__draggable > .sortable-ghost,
+.control-layout__draggable > .sortable-ghost,
+.tabs-pane__draggable > .sortable-ghost {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 72px !important;
+  margin: 0 !important;
+  padding: 16px 12px !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  background: var(--sd-color-primary-soft, #e8f1ff) !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  overflow: hidden !important;
+}
+
+.control-container__draggable > .panel__ghost > *,
+.control-container__draggable > .control__ghost > *,
+.control-layout__draggable > .panel__ghost > *,
+.control-layout__draggable > .control__ghost > *,
+.tabs-pane__draggable > .panel__ghost > *,
+.tabs-pane__draggable > .control__ghost > *,
+.control-container__draggable > .sortable-ghost > *,
+.control-layout__draggable > .sortable-ghost > *,
+.tabs-pane__draggable > .sortable-ghost > * {
+  visibility: hidden !important;
+}
+
+.control__drag {
+  height: auto !important;
+  box-sizing: border-box !important;
+  background-color: var(--sd-color-bg, #fff);
+  border: 1px dotted var(--sd-color-primary, #107fff) !important;
+  box-shadow:
+    -1px 3px 6px -4px rgba(0, 0, 0, 0.12),
+    0 6px 16px 0 rgba(0, 0, 0, 0.08),
+    0 9px 28px 8px rgba(0, 0, 0, 0.05) !important;
+  /* 宽可过渡；坐标必须瞬时跟手，勿对 left/top 做 transition */
+  transition: width 120ms var(--sd-ease, ease);
+  z-index: 10000 !important;
+}
+
+/* forceFallback 挂到 body 上的跟手节点 */
+body > .control__drag,
+body > .sortable-drag {
+  background-color: var(--sd-color-bg, #fff) !important;
+  pointer-events: none !important;
+  transition: width 120ms var(--sd-ease, ease) !important;
+}
+
+.control__drag.sd-canvas-field.is-selected,
+.control__drag.sd-canvas-field.is-selected::before {
+  background-color: var(--sd-color-bg, #fff) !important;
+}
+
+.control__fallback {
+  cursor: grabbing;
+}
+
+.control__chosen {
+  opacity: 1;
+}
+
+/* 货架 ghost / chosen / drag：只做外观，对标 lab，不锁宽高 */
+.panel__ghost {
+  background: rgba(213, 232, 255, 0.9) !important;
+  border-radius: 2px;
+  opacity: 0.8;
+}
+
+.panel__chosen {
+  cursor: grabbing;
+}
+
+.panel__drag,
+.panel__fallback {
+  background: var(--sd-color-bg, #fff) !important;
+  box-shadow: 0 0 14px 0 rgba(76, 107, 173, 0.2);
+  border: 1px dotted var(--sd-color-primary, #107fff);
+  border-radius: 6px;
+  color: var(--sd-color-primary, #107fff);
+  z-index: 10000;
+  cursor: grabbing;
+}
+
+.panel__drag .sd-shelf__label,
+.panel__drag .sd-shelf__glyph,
+.panel__fallback .sd-shelf__label,
+.panel__fallback .sd-shelf__glyph {
+  color: var(--sd-color-primary, #107fff);
+}
+
+body.sd-dnd-active,
+body.sd-dnd-active * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.control-container__draggable {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  /* border-box：min-height 含 padding，避免 100% + padding-bottom 撑出假滚动 */
+  min-height: 100%;
+  padding-bottom: 80px;
+  row-gap: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.control-container__draggable > * {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.control-layout__draggable,
+.tabs-pane__draggable {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  gap: var(--sd-space-2, 8px);
+  user-select: none;
+  border: 0;
+  background: transparent;
+}
+
+.control-layout__draggable.empty {
+  min-height: 78px;
+  height: 78px;
+  align-items: center;
+  justify-content: center;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tabs-pane__draggable.empty {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}

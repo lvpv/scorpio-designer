@@ -1,0 +1,389 @@
+/**
+ * 画布字段壳 · 对标氚云 / 验证仓 docs/06
+ *
+ * | 状态     | 氚云 / lab                        | 本文件 |
+ * |---------|-----------------------------------|--------|
+ * | 悬停未选 | 整块 #E8F3FF，无边框、无工具条      | ::before + is-field-hover |
+ * | 选中     | 1px 虚线 + #f3f7ff 淡底 + 顶栏工具 | border + ::before |
+ * | 设计态控件 | 白底可用外观（非灰显）             | .sd-control 覆盖 |
+ */
+
+.sd-canvas-field {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px dashed transparent;
+  /* 氚云选中框 radius 6 */
+  border-radius: 6px;
+  background-color: transparent;
+  overflow: visible;
+  transition:
+    border-color 120ms var(--sd-ease, ease),
+    background-color 120ms var(--sd-ease, ease);
+}
+
+.sd-canvas-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-color: transparent;
+  pointer-events: none;
+  transition: background-color 120ms var(--sd-ease, ease);
+}
+
+.sd-canvas-field > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sd-canvas-field.is-designing {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/**
+ * 悬停未选：整块 #E8F3FF，无边框。
+ * 类名由 canvasFieldHover.ts 标在「指针下最内层」字段上，
+ * 避免页签/多列等祖先跟着 :hover 冒泡高亮。
+ */
+.sd-canvas-field.is-designing.is-field-hover:not(.is-selected) {
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+
+.sd-canvas-field.is-designing.is-field-hover:not(.is-selected)::before {
+  background-color: var(--sd-color-field-hover, #e8f3ff) !important;
+}
+
+/* 选中：蓝虚线 + #f3f7ff 淡底（对标 docs/06「蓝虚线 + #f3f7ff」） */
+.sd-canvas-field.is-designing.is-selected {
+  border: 1px dashed var(--sd-color-field-border, var(--sd-color-primary, #107fff)) !important;
+  background-color: transparent !important;
+  z-index: 2;
+}
+
+.sd-canvas-field.is-designing.is-selected::before {
+  background-color: var(--sd-color-field-selected, #f3f7ff) !important;
+}
+
+.sd-canvas-field.is-designing.is-selected:hover {
+  cursor: grab;
+}
+
+.sd-canvas-field.is-dragging,
+.sd-canvas-field.is-dragging:hover,
+.sd-canvas-field:active {
+  cursor: grabbing;
+}
+
+/**
+ * 容器字段：
+ * - 设计态保留 10×12 外壳边距（对标 lab `.field`），才能点选「一行多列/页签」本身，
+ *   并在页签内留出把子字段拖到容器上方/下方的落点缝。
+ * - 预览/渲染态去 padding，避免运行时多一截空白。
+ */
+.sd-canvas-field.is-container {
+  overflow: visible;
+}
+.sd-canvas-field.is-container:not(.is-designing) {
+  padding: 0;
+}
+
+/* 分组标题：少内边距，折叠箭头可点 */
+.sd-canvas-field.is-group-title {
+  padding: 4px 4px 2px;
+}
+.sd-canvas-field.is-group-title.is-designing .sd-group-title__toggle {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* 描述说明：设计态禁止点进链接，避免打断选中 */
+.sd-canvas-field.is-designing .sd-description a {
+  pointer-events: none;
+}
+
+/* 设计态预览：控件保持「可用」外观，交互由 mask 挡住 */
+.sd-canvas-field.is-designing .sd-control:disabled,
+.sd-canvas-field.is-designing .sd-control[readonly],
+.sd-canvas-field.is-designing input:disabled,
+.sd-canvas-field.is-designing input:read-only,
+.sd-canvas-field.is-designing textarea:disabled,
+.sd-canvas-field.is-designing textarea:read-only,
+.sd-canvas-field.is-designing select:disabled,
+.sd-canvas-field.is-designing .sd-select.is-disabled .sd-select__trigger,
+.sd-canvas-field.is-designing .sd-date.is-disabled .sd-date__trigger,
+.sd-canvas-field.is-designing .sd-input-wrap.is-disabled,
+.sd-canvas-field.is-designing .sd-input-group.is-disabled .sd-input-wrap,
+.sd-canvas-field.is-designing .sd-input-group.is-disabled .sd-input-group__addon {
+  opacity: 1 !important;
+  background: var(--sd-color-bg, #fff) !important;
+  background-color: var(--sd-color-bg, #fff) !important;
+  color: var(--sd-color-fg, #1f2329) !important;
+  -webkit-text-fill-color: var(--sd-color-fg, #1f2329);
+  border-color: var(--sd-color-border, #dfdfdf) !important;
+  cursor: grab;
+}
+
+/**
+ * 边框在 .sd-input-wrap / .sd-textarea-wrap 上；内层 input 必须透明。
+ * 若设计态给 input 刷白底，方形白底会盖住外层圆角描边 → 四角「断裂」。
+ */
+.sd-canvas-field.is-designing .sd-input-wrap > .sd-input,
+.sd-canvas-field.is-designing .sd-input-wrap > .sd-control,
+.sd-canvas-field.is-designing .sd-input-wrap input,
+.sd-canvas-field.is-designing .sd-input-wrap input:disabled,
+.sd-canvas-field.is-designing .sd-input-wrap input:read-only,
+.sd-canvas-field.is-designing .sd-textarea-wrap > .sd-textarea,
+.sd-canvas-field.is-designing .sd-textarea-wrap textarea,
+.sd-canvas-field.is-designing .sd-textarea-wrap textarea:disabled,
+.sd-canvas-field.is-designing .sd-textarea-wrap textarea:read-only {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.sd-canvas-field.is-designing .sd-control::placeholder,
+.sd-canvas-field.is-designing input::placeholder,
+.sd-canvas-field.is-designing textarea::placeholder {
+  color: var(--sd-color-placeholder, #c0c4cc) !important;
+  -webkit-text-fill-color: var(--sd-color-placeholder, #c0c4cc);
+  opacity: 1;
+}
+
+/* 设计态占位/空值不要被上面的 fg 填色盖住 */
+.sd-canvas-field.is-designing .sd-date__value.is-placeholder,
+.sd-canvas-field.is-designing .sd-select__value.is-placeholder,
+.sd-canvas-field.is-designing .sd-date__range-part.is-placeholder {
+  color: var(--sd-color-placeholder, #c0c4cc) !important;
+  -webkit-text-fill-color: var(--sd-color-placeholder, #c0c4cc);
+}
+
+.sd-canvas-field.is-designing .sd-field__label {
+  color: var(--sd-color-label, #1f1f1f);
+  font-weight: 400;
+}
+
+/* 设计态：挡住控件编辑，但放行标题 ⓘ 的悬停气泡 */
+.sd-canvas-field.is-designing .sd-control,
+.sd-canvas-field.is-designing .sd-input-wrap,
+.sd-canvas-field.is-designing .sd-input-group,
+.sd-canvas-field.is-designing .sd-switch,
+.sd-canvas-field.is-designing .sd-select,
+.sd-canvas-field.is-designing .sd-select-wrap,
+.sd-canvas-field.is-designing .sd-date,
+.sd-canvas-field.is-designing .sd-radio-group,
+.sd-canvas-field.is-designing .sd-check-group,
+.sd-canvas-field.is-designing .sd-upload,
+.sd-canvas-field.is-designing .sd-cascader,
+.sd-canvas-field.is-designing .sd-location__row {
+  pointer-events: none;
+}
+
+/* 仅 tip 可点；label 保持穿透，避免抢 Sortable 拖拽起手 */
+.sd-canvas-field.is-designing .sd-field__tip {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+  cursor: pointer !important;
+}
+
+.sd-canvas-field.is-designing .sd-switch,
+.sd-canvas-field.is-designing .sd-switch.is-disabled {
+  opacity: 1 !important;
+}
+
+/* 设计态：单选/多选不要因 preview=disabled 变浅（对标氚云选项文字） */
+.sd-canvas-field.is-designing .sd-radio-group.is-disabled,
+.sd-canvas-field.is-designing .sd-check-group.is-disabled,
+.sd-canvas-field.is-designing .sd-radio.is-disabled,
+.sd-canvas-field.is-designing .sd-checkbox.is-disabled,
+.sd-canvas-field.is-designing .sd-radio[data-disabled],
+.sd-canvas-field.is-designing .sd-checkbox[data-disabled] {
+  opacity: 1 !important;
+}
+
+/* 设计态：氚云拖放条保持可见（交互仍被 pointer-events:none 挡住） */
+.sd-canvas-field.is-designing .sd-upload.is-disabled {
+  opacity: 1 !important;
+}
+.sd-canvas-field.is-designing .sd-upload__strip {
+  opacity: 1 !important;
+  background: var(--sd-color-surface, #f7f8fa) !important;
+  border-color: var(--sd-color-border, #dee0e3) !important;
+  color: var(--sd-color-label, #333) !important;
+  -webkit-text-fill-color: var(--sd-color-label, #333);
+}
+.sd-canvas-field.is-designing .sd-upload__strip-plus {
+  background: var(--sd-color-bg, #fff) !important;
+  border-color: var(--sd-color-border, #dee0e3) !important;
+  color: var(--sd-color-label, #333) !important;
+  -webkit-text-fill-color: var(--sd-color-label, #333);
+}
+.sd-canvas-field.is-designing .sd-upload__strip-main {
+  color: var(--sd-color-label, #333) !important;
+  -webkit-text-fill-color: var(--sd-color-label, #333);
+}
+.sd-canvas-field.is-designing .sd-upload__strip-hint {
+  color: var(--sd-color-muted, #8f959e) !important;
+  -webkit-text-fill-color: var(--sd-color-muted, #8f959e);
+}
+
+.sd-canvas-field.is-designing .sd-radio,
+.sd-canvas-field.is-designing .sd-checkbox,
+.sd-canvas-field.is-designing .sd-radio__label,
+.sd-canvas-field.is-designing .sd-checkbox__label,
+.sd-canvas-field.is-designing .sd-choice-opt {
+  color: var(--sd-color-fg, #1f2329) !important;
+  -webkit-text-fill-color: var(--sd-color-fg, #1f2329);
+}
+
+/* 彩色色块字色由 optionTagTextColor 注入，勿用 !important 盖成纯黑 */
+.sd-canvas-field.is-designing .sd-select__tag:not(.is-colorful),
+.sd-canvas-field.is-designing .sd-select__tag:not(.is-colorful) .sd-select__tag-text {
+  color: #1f1f1f !important;
+  -webkit-text-fill-color: #1f1f1f;
+}
+
+/* 未选：保持清晰描边；已选：勿盖掉主色（默认值需同步可见） */
+.sd-canvas-field.is-designing .sd-radio__control,
+.sd-canvas-field.is-designing .sd-checkbox__control {
+  opacity: 1 !important;
+}
+
+.sd-canvas-field.is-designing
+  .sd-radio:not([data-state='checked'])
+  .sd-radio__control,
+.sd-canvas-field.is-designing
+  .sd-checkbox:not([data-state='checked'])
+  .sd-checkbox__control {
+  border-color: var(--sd-color-border-strong, #c0c4cc) !important;
+  background: var(--sd-color-bg, #fff) !important;
+}
+
+.sd-canvas-field.is-designing .sd-radio[data-state='checked'] .sd-radio__control,
+.sd-canvas-field.is-designing
+  .sd-checkbox[data-state='checked']
+  .sd-checkbox__control {
+  border-color: var(--sd-color-primary, #107fff) !important;
+  background: var(--sd-color-primary, #107fff) !important;
+  color: #fff !important;
+}
+
+.sd-canvas-field.is-designing .sd-number__wrap.is-disabled,
+.sd-canvas-field.is-designing .sd-number.is-disabled {
+  opacity: 1 !important;
+}
+
+/* 氚云：圆角胶囊工具条，复制灰 / 删除红 #ff5f5f，无左右分割线 */
+.sd-canvas-field__tools {
+  position: absolute;
+  z-index: 14;
+  top: 0;
+  right: 8px;
+  display: flex;
+  gap: 2px;
+  transform: translateY(-50%);
+  overflow: hidden;
+  padding: 2px;
+  border: 1px solid var(--sd-color-border, #dfdfdf);
+  border-radius: 8px;
+  background: var(--sd-color-bg, #fff);
+  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.08);
+}
+
+.sd-canvas-field__tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sd-color-icon, #1f1f1f);
+  cursor: pointer;
+}
+
+.sd-canvas-field__tools button:first-child {
+  border-left: 0;
+}
+
+.sd-canvas-field__tools button:hover {
+  background: var(--sd-color-field-hover, #e8f3ff);
+  color: var(--sd-color-field-border, #107fff);
+}
+
+.sd-canvas-field__tools button.is-danger {
+  color: #ff5f5f;
+}
+
+.sd-canvas-field__tools button.is-danger:hover {
+  background: #fff1f0;
+  color: #ff5f5f;
+}
+
+.sd-canvas-field__box {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  background: transparent;
+}
+
+.sd-canvas-field__box .sd-field {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: transparent;
+}
+
+.sd-canvas-field__box .sd-date,
+.sd-canvas-field__box .sd-date__control,
+.sd-canvas-field__box .sd-date__trigger {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.sd-canvas-field__mask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+  background: transparent;
+  /* 不拦截标题区；控件本身已 pointer-events:none */
+  pointer-events: none;
+}
+
+.sd-canvas-field__missing {
+  color: #f54a45;
+  font-size: 12px;
+}
+
+.sd-canvas-field__error {
+  margin: 4px 0 0;
+  color: var(--sd-color-danger, #f54a45);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* 氚云：校验失败时控件描边变红 */
+.sd-canvas-field.is-error .sd-control,
+.sd-canvas-field.is-error .sd-input-wrap,
+.sd-canvas-field.is-error .sd-textarea,
+.sd-canvas-field.is-error .sd-number__wrap,
+.sd-canvas-field.is-error .sd-select__trigger,
+.sd-canvas-field.is-error .sd-date__trigger,
+.sd-canvas-field.is-error .sd-upload__strip {
+  border-color: var(--sd-color-danger, #f54a45) !important;
+}

@@ -1,0 +1,61 @@
+/**
+ * 子表控件视觉令牌 — 对齐氚云 FormGridView button-display / inGrid
+ * 设计态 GridCellPreview、运行态 SubTableCell 共用；跟 --sd-* 主题
+ */
+.st-ctrl-scope {
+  --st-ctrl-h: 32px;
+  --st-ctrl-radius: var(--sd-radius-xs, 6px);
+  --st-ctrl-border: var(--sd-color-border, #dfdfdf);
+  --st-ctrl-border-hover: var(--sd-color-primary, #107fff);
+  --st-ctrl-border-focus: var(--sd-color-primary, #107fff);
+  --st-ctrl-focus-ring: var(--sd-color-ring, rgba(16, 127, 255, 0.22));
+  --st-ctrl-bg: var(--sd-color-bg, #fff);
+  --st-ctrl-text: var(--sd-color-fg, #1f1f1f);
+  --st-ctrl-placeholder: var(--sd-color-placeholder, #c7c7c7);
+  --st-ctrl-icon: var(--sd-color-muted, rgba(0, 0, 0, 0.45));
+  --st-ctrl-font: 14px;
+  --st-ctrl-line: 22px;
+  --st-ctrl-pad-x: 11px;
+  --st-ctrl-pad-y: 4px;
+  --st-ctrl-suffix-gap: 4px;
+}
+
+.st-ctrl-scope .sd-input,
+.st-ctrl-scope .sd-input-wrap,
+.st-ctrl-scope .sd-input-group,
+.st-ctrl-scope .sd-select,
+.st-ctrl-scope .sd-select-wrap,
+.st-ctrl-scope .sd-select__trigger,
+.st-ctrl-scope .sd-number,
+.st-ctrl-scope .sd-number__wrap,
+.st-ctrl-scope .sd-date,
+.st-ctrl-scope .sd-date__trigger,
+.st-ctrl-scope .sd-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.st-ctrl-scope .st-native-input,
+.st-ctrl-scope .st-native-select {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--st-ctrl-h);
+  padding: 0 var(--st-ctrl-pad-x);
+  border: 1px solid var(--st-ctrl-border);
+  border-radius: var(--st-ctrl-radius);
+  background: var(--st-ctrl-bg);
+  color: var(--st-ctrl-text);
+  font-size: var(--st-ctrl-font);
+  line-height: var(--st-ctrl-line);
+  outline: none;
+}
+
+.st-ctrl-scope .st-native-input:focus,
+.st-ctrl-scope .st-native-select:focus {
+  border-color: var(--st-ctrl-border-focus);
+  box-shadow: 0 0 0 2px var(--st-ctrl-focus-ring);
+}
+
+.st-ctrl-scope .st-native-input::placeholder {
+  color: var(--st-ctrl-placeholder);
+}
