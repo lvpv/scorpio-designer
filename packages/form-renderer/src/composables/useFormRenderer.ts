@@ -11,7 +11,11 @@ import {
 } from '@scorpio/core'
 import { createBuiltinPlugins } from '@scorpio/ui'
 import { collectDefaultValues } from './defaults'
-import { validateFields, type FieldErrors } from './validate'
+import {
+  validateFields,
+  validateOneField,
+  type FieldErrors,
+} from './validate'
 
 export interface UseFormRendererOptions {
   /** 支持传入 ref，便于设计器 schema 变更后同步 */
@@ -136,6 +140,23 @@ export function useFormRenderer(options: UseFormRendererOptions) {
     return { ok: Object.keys(result).length === 0, errors: result }
   }
 
+  /** 失焦校验单字段（对标氚云） */
+  function validateField(code: string) {
+    if (!code || hidden.value[code]) return
+    const node = findNode(schemaRef.value.fields, code)
+    if (!node) return
+    const msg = validateOneField({
+      node,
+      value: values.value[code],
+      values: values.value,
+      getPlugin: (t) => registry.get(t),
+    })
+    const next = { ...errors.value }
+    if (msg) next[code] = msg
+    else delete next[code]
+    errors.value = next
+  }
+
   function registerPlugin(plugin: FieldPlugin) {
     registry.register(plugin)
   }
@@ -153,8 +174,23 @@ export function useFormRenderer(options: UseFormRendererOptions) {
     setDisabled,
     setHidden,
     validate,
+    validateField,
     registerPlugin,
   }
+}
+
+function findNode(
+  fields: FormSchema['fields'],
+  code: string,
+): FormSchema['fields'][number] | null {
+  for (const node of fields) {
+    if (node.code === code) return node
+    if (node.children?.length) {
+      const hit = findNode(node.children, code)
+      if (hit) return hit
+    }
+  }
+  return null
 }
 
 function fieldExists(schema: FormSchema, code: string): boolean {

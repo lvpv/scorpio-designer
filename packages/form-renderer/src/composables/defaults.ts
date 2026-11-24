@@ -5,11 +5,19 @@ import type { FormFieldNode, FormSchema } from '@scorpio/core'
 
 function walk(nodes: FormFieldNode[], out: Record<string, unknown>) {
   for (const n of nodes) {
+    if (n.type === 'subTable') {
+      out[n.code] =
+        n.props && 'defaultValue' in n.props && Array.isArray(n.props.defaultValue)
+          ? n.props.defaultValue
+          : []
+      continue
+    }
     if (n.type !== 'column' && n.type !== 'tabs') {
       if (n.props && 'defaultValue' in n.props) {
         out[n.code] = n.props.defaultValue
       }
     }
+    /* 子表列值在行数组里，不并入主表 values */
     if (n.children?.length) walk(n.children, out)
   }
 }

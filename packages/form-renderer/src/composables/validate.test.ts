@@ -41,7 +41,7 @@ describe('validateFields', () => {
       hidden: {},
       getPlugin: () => undefined,
     })
-    expect(errors.F0000001).toBeTruthy()
+    expect(errors.F0000001).toBe('请完善必填信息')
   })
 
   it('skips hidden required fields', () => {

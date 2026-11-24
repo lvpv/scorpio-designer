@@ -17,25 +17,66 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:value': [code: string, value: unknown]
+  'blur-field': [code: string]
 }>()
+
+function emitBlurValidate() {
+  if (layout.value) return
+  queueMicrotask(() => emit('blur-field', props.node.code))
+}
+
+function onFocusOut(e: FocusEvent) {
+  if (layout.value) return
+  const root = e.currentTarget as HTMLElement
+  const next = e.relatedTarget as Node | null
+  if (next && root.contains(next)) return
+  emitBlurValidate()
+}
 
 const plugin = computed(() => props.registry.get(props.node.type))
 const Comp = computed(() => plugin.value?.component)
 const isHidden = computed(() => Boolean(props.hidden[props.node.code]))
 const isDisabled = computed(() => Boolean(props.disabled[props.node.code]))
 const layout = computed(() => isLayoutType(props.node.type))
+/** 空布局容器运行态不占位 */
+const show = computed(() => {
+  if (isHidden.value) return false
+  if (
+    layout.value &&
+    (props.node.type === 'column' || props.node.type === 'tabs') &&
+    !(props.node.children?.length)
+  ) {
+    return false
+  }
+  return true
+})
+
+/** 页签：按当前激活 key 过滤子字段（layout.tabKey） */
+function layoutChildren(slotProps?: { active?: string }): FormFieldNode[] {
+  const kids = props.node.children || []
+  if (props.node.type !== 'tabs') return kids
+  const active = String(slotProps?.active || '')
+  if (!active) return kids
+  return kids.filter((child) => String(child.layout?.tabKey || '') === active)
+}
 </script>
 
 <template>
-  <div v-if="!isHidden" class="sd-render-field" :class="{ 'has-error': !!errors[node.code] }">
+  <div
+    v-if="show"
+    class="sd-render-field"
+    :class="{ 'has-error': !!errors[node.code] }"
+    @focusout="onFocusOut"
+  >
     <component
       :is="Comp"
       v-if="Comp && layout"
       :node="node"
       :preview="false"
+      v-slot="slotProps"
     >
       <RenderField
-        v-for="child in node.children || []"
+        v-for="child in layoutChildren(slotProps)"
         :key="child.code"
         :node="child"
         :registry="registry"
@@ -44,6 +85,7 @@ const layout = computed(() => isLayoutType(props.node.type))
         :disabled="disabled"
         :errors="errors"
         @update:value="(c, v) => emit('update:value', c, v)"
+        @blur-field="(c) => emit('blur-field', c)"
       />
     </component>
 
@@ -55,6 +97,7 @@ const layout = computed(() => isLayoutType(props.node.type))
       :disabled="isDisabled"
       :preview="false"
       @update:model-value="emit('update:value', node.code, $event)"
+      @blur="emitBlurValidate"
     />
 
     <div v-else class="sd-render-field__missing">未知类型：{{ node.type }}</div>
