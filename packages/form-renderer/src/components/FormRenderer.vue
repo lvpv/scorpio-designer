@@ -32,6 +32,9 @@ provide(fieldAdaptersKey, {
   get previewFile() {
     return props.fieldAdapters?.previewFile
   },
+  get disabledDate() {
+    return props.fieldAdapters?.disabledDate
+  },
 } as FieldAdapters)
 
 const emit = defineEmits<{
