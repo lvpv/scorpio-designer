@@ -16,6 +16,7 @@ const dir = dirname(fileURLToPath(import.meta.url))
 const primitive = readFileSync(join(dir, '../SdDatePrimitive.vue'), 'utf8')
 const field = readFileSync(join(dir, '../../components/SdDate.vue'), 'utf8')
 const plugins = readFileSync(join(dir, '../../createBuiltinPlugins.ts'), 'utf8')
+const tokens = readFileSync(join(dir, '../../styles/tokens.css'), 'utf8')
 
 describe('SdDate · date + dateRange 货架 + EP 面板', () => {
   it('primitive supports EP drill / spinner / week row / range trigger', () => {
@@ -38,6 +39,11 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(primitive).toMatch(/showShortcuts/)
     expect(primitive).toMatch(/sd-date__shortcuts/)
     expect(primitive).toMatch(/applyShortcut/)
+  })
+
+  it('datetime spinner columns stay capped (no full 00–59 expand)', () => {
+    expect(tokens).toMatch(/\.sd-date__spinner\s*\{[^}]*max-height:\s*224px/s)
+    expect(tokens).toMatch(/\.sd-date__spinner-col\s*\{[^}]*overflow-y:\s*auto/s)
   })
 
   it('SdDate reads props.picker and supports dateRange type', () => {
