@@ -39,8 +39,8 @@ export type FieldAdapters = {
   /**
    * 自定义禁用日期（对齐 EP disabled-date）
    * - 入参为 `yyyy-MM-dd`；返回 true 表示不可选
-   * - 与 props.disablePast / disableFuture / min / max 叠加（任一命中即禁用）
-   * - 函数不可进 schema，由宿主 provide 注入
+   * - 与 props.disablePast / disableFuture / disableWeekends / min / max 叠加
+   * - 函数不可进 schema；周末请用属性「禁用周末」，复杂规则再 provide 本钩子
    */
   disabledDate?: (ymd: string) => boolean
 }

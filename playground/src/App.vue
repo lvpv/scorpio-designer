@@ -76,8 +76,9 @@ function toggleColorModeUi() {
 }
 
 /**
- * 宿主适配器演示：地图选点 / 非图片附件预览 / 禁用周末。
+ * 宿主适配器演示：地图选点 / 非图片附件预览。
  * 正式宿主可对接在线预览服务；此处 PDF/Office 用新窗口打开 url。
+ * 禁用周末请用日期属性「禁用周末」；更复杂规则再 provide disabledDate。
  */
 const demoFieldAdapters: FieldAdapters = {
   pickLocation: async () => ({
@@ -89,12 +90,6 @@ const demoFieldAdapters: FieldAdapters = {
     if (!file.url) return 'fallback'
     window.open(file.url, '_blank', 'noopener,noreferrer')
     return 'handled'
-  },
-  /** 演示：周六日不可选（对齐 EP disabled-date 宿主注入） */
-  disabledDate: (ymd) => {
-    const d = new Date(`${ymd}T00:00:00`)
-    const w = d.getDay()
-    return w === 0 || w === 6
   },
 }
 

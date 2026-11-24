@@ -65,6 +65,7 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(field).toMatch(/showShortcuts|shortcuts/)
     expect(field).toMatch(/disablePast/)
     expect(field).toMatch(/disableFuture/)
+    expect(field).toMatch(/disableWeekends/)
     expect(field).toMatch(/unlinkPanels/)
     expect(field).toMatch(/fieldAdaptersKey/)
     expect(field).toMatch(/disabledDate/)
@@ -81,6 +82,7 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(plugins).toMatch(/picker: 'date'/)
     expect(plugins).toMatch(/picker: 'daterange'/)
     expect(plugins).toMatch(/'unlinkPanels'/)
+    expect(plugins).toMatch(/'disableWeekends'/)
     for (const t of ['datetime', 'month', 'year', 'week', 'dateTimeRange']) {
       expect(plugins).not.toMatch(new RegExp(`type: '${t}'`))
     }

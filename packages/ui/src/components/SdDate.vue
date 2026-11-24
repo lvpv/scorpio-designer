@@ -82,6 +82,10 @@ const isRange = computed(() => isDateRangeKind(picker.value))
 const showShortcuts = computed(() => Boolean(props.node.props?.shortcuts))
 /** EP unlink-panels：区间双日历独立翻页（仅 range） */
 const unlinkPanels = computed(() => Boolean(props.node.props?.unlinkPanels))
+/** 属性面板：禁用周六日（默认关） */
+const disableWeekends = computed(() =>
+  Boolean(props.node.props?.disableWeekends),
+)
 /** 禁用今天之前 / 之后（映射到 primitive min/max） */
 const boundMin = computed(() => {
   if (props.node.props?.min) return String(props.node.props.min)
@@ -92,6 +96,20 @@ const boundMax = computed(() => {
   if (props.node.props?.max) return String(props.node.props.max)
   if (props.node.props?.disableFuture) return todayYmd()
   return undefined
+})
+
+/** 属性「禁用周末」+ 宿主 adapters.disabledDate 叠加 */
+const disabledDateFn = computed(() => {
+  const host = adapters?.disabledDate
+  const weekends = disableWeekends.value
+  if (!host && !weekends) return undefined
+  return (ymd: string) => {
+    if (weekends) {
+      const w = new Date(`${ymd.slice(0, 10)}T00:00:00`).getDay()
+      if (w === 0 || w === 6) return true
+    }
+    return Boolean(host?.(ymd))
+  }
 })
 
 const model = computed<DateModel>(() => {
@@ -149,7 +167,7 @@ watch([defaultToday, picker], () => applyDefaultToday())
       :unlink-panels="isRange && unlinkPanels"
       :min="boundMin"
       :max="boundMax"
-      :disabled-date="adapters?.disabledDate"
+      :disabled-date="disabledDateFn"
       @update:model-value="emit('update:modelValue', $event)"
     />
   </div>
