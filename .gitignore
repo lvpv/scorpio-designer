@@ -16,6 +16,10 @@ coverage
 .env
 .env.*
 !.env.example
+.idea/
+.pnpm-store/
+.tmp-img/
+*.iml
 
 # 开源对照：各自带嵌套 .git，本地保留、不纳入本仓（见 reference/opensource/README.md）
 reference/opensource/form-create/
