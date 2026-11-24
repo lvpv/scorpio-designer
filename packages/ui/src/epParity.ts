@@ -31,7 +31,13 @@ export const EP_PARITY: EpParityItem[] = [
   { control: 'select', ep: 'Select', attr: 'clearable/filterable', status: 'done' },
   { control: 'select', ep: 'Select', attr: 'multiple/collapse-tags', status: 'done' },
   { control: 'select', ep: 'Select', attr: 'allow-create', status: 'done' },
-  { control: 'select', ep: 'Select', attr: 'remote/remote-method', status: 'later', note: '宿主数据源' },
+  {
+    control: 'select',
+    ep: 'Select',
+    attr: 'remote/remote-method',
+    status: 'done',
+    note: 'props.remote + fieldAdapters.remoteOptions',
+  },
   // DatePicker — 货架 date + dateRange；props.picker ≡ type
   { control: 'date', ep: 'DatePicker', attr: 'type=date/datetime/month/year/week', status: 'done' },
   { control: 'date', ep: 'DatePicker', attr: 'header year/month drill + «» nav', status: 'done' },
@@ -40,7 +46,13 @@ export const EP_PARITY: EpParityItem[] = [
   { control: 'dateRange', ep: 'DatePicker', attr: 'type=daterange/datetimerange', status: 'done' },
   { control: 'dateRange', ep: 'DatePicker', attr: 'type=monthrange/yearrange', status: 'done' },
   { control: 'dateRange', ep: 'DatePicker', attr: 'start/end-placeholder/range-separator', status: 'done' },
-  { control: 'date', ep: 'DatePicker', attr: 'type=dates/years/months/quarter*', status: 'later', note: '多选/季度二期' },
+  {
+    control: 'date',
+    ep: 'DatePicker',
+    attr: 'type=dates/years/months/quarter*',
+    status: 'done',
+    note: 'dates/months/years 多选；quarter/quarterrange',
+  },
   {
     control: 'date',
     ep: 'DatePicker',
@@ -71,18 +83,36 @@ export const EP_PARITY: EpParityItem[] = [
   },
   // Switch
   { control: 'switch', ep: 'Switch', attr: 'inline-prompt / active-text', status: 'done' },
-  { control: 'switch', ep: 'Switch', attr: 'active-value/inactive-value 非布尔', status: 'partial' },
+  {
+    control: 'switch',
+    ep: 'Switch',
+    attr: 'active-value/inactive-value 非布尔',
+    status: 'done',
+    note: 'props.activeValue/inactiveValue；默认 true/false',
+  },
   // Radio / Checkbox
   { control: 'radio', ep: 'RadioGroup', attr: 'direction / options', status: 'done' },
   { control: 'checkbox', ep: 'CheckboxGroup', attr: 'direction / options', status: 'done' },
-  { control: 'radio', ep: 'Radio', attr: 'button/border', status: 'later' },
+  {
+    control: 'radio',
+    ep: 'Radio',
+    attr: 'button/border',
+    status: 'done',
+    note: 'props.optionStyle=default|button|border',
+  },
   // Cascader (address)
   { control: 'address', ep: 'Cascader', attr: 'filterable/clearable/level', status: 'done' },
   { control: 'address', ep: 'Cascader', attr: 'separator/show-all-levels/check-strictly', status: 'done' },
   // Upload
   { control: 'fileUpload', ep: 'Upload', attr: 'limit/accept/multiple', status: 'done' },
   { control: 'imageUpload', ep: 'Upload', attr: 'list-type=picture-card/preview + 氚云上传多张', status: 'done' },
-  { control: 'fileUpload', ep: 'Upload', attr: 'drag/auto-upload/http-request', status: 'partial', note: '钩子注入' },
+  {
+    control: 'fileUpload',
+    ep: 'Upload',
+    attr: 'drag/auto-upload/http-request',
+    status: 'done',
+    note: 'drag/autoUpload 属性；http-request≡adapters.upload',
+  },
 ]
 
 export function epParitySummary() {

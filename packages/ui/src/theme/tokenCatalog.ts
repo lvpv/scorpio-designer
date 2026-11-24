@@ -266,6 +266,9 @@ export const THEME_COMPONENT_PRESETS: {
   { name: 'Select', label: '下拉 Select', keys: ['color-primary', 'color-ring'] },
   { name: 'Switch', label: '开关 Switch', keys: ['color-primary'] },
   { name: 'DatePicker', label: '日期 DatePicker', keys: ['color-primary', 'color-ring'] },
+  { name: 'Radio', label: '单选 Radio', keys: ['color-primary'] },
+  { name: 'Checkbox', label: '复选 Checkbox', keys: ['color-primary'] },
+  { name: 'Upload', label: '上传 Upload', keys: ['color-primary'] },
   {
     name: 'Pagination',
     label: '分页 Pagination',

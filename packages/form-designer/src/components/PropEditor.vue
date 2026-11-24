@@ -57,6 +57,7 @@ import {
   ratioPresetsOf,
 } from '../layout/columnLayout'
 import { normalizeTabs, type TabItem } from '../layout/tabsLayout'
+import { COLUMN_SUMMARY_OPTIONS } from '../subtable/columnSummary'
 import OptionsEditor, { type OptionRow } from './OptionsEditor.vue'
 
 const props = defineProps<{
@@ -158,6 +159,31 @@ function setProps(partial: Record<string, unknown>) {
   emit('patch', { props: { ...partial } })
 }
 
+/** 开关 active/inactive 字面量：true/false / 数字 / 字符串 */
+function parseSwitchLiteral(raw: string): unknown {
+  const t = raw.trim()
+  if (t === '') return undefined
+  if (t === 'true') return true
+  if (t === 'false') return false
+  if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t)
+  return t
+}
+function formatSwitchLiteral(v: unknown, fallback: string): string {
+  if (v === undefined || v === null) return fallback
+  return String(v)
+}
+function switchActiveValue(): unknown {
+  const v = props.node?.props?.activeValue ?? props.node?.props?.checkedValue
+  return v === undefined ? true : v
+}
+function switchInactiveValue(): unknown {
+  const v = props.node?.props?.inactiveValue ?? props.node?.props?.uncheckedValue
+  return v === undefined ? false : v
+}
+function onSwitchDefaultChange(on: boolean) {
+  setProp('defaultValue', on ? switchActiveValue() : switchInactiveValue())
+}
+
 /** 下拉等多选开关：同步 defaultValue 形态 string ↔ string[] */
 function onMultipleChange(v: boolean) {
   if (!props.node) return
@@ -198,10 +224,15 @@ function onDatePickerChange(picker: string) {
     month: 'yyyy-MM',
     year: 'yyyy',
     week: 'yyyy-MM-dd',
+    dates: 'yyyy-MM-dd',
+    months: 'yyyy-MM',
+    years: 'yyyy',
+    quarter: 'yyyy-[Q]Q',
     daterange: 'yyyy-MM-dd',
     datetimerange: 'yyyy-MM-dd HH:mm:ss',
     monthrange: 'yyyy-MM',
     yearrange: 'yyyy',
+    quarterrange: 'yyyy-[Q]Q',
   }
   next.displayFormat = formatByPicker[picker] ?? 'yyyy-MM-dd'
   const rangeKinds = new Set([
@@ -209,8 +240,10 @@ function onDatePickerChange(picker: string) {
     'datetimerange',
     'monthrange',
     'yearrange',
+    'quarterrange',
   ])
-  if (rangeKinds.has(picker)) {
+  const multiKinds = new Set(['dates', 'months', 'years'])
+  if (rangeKinds.has(picker) || multiKinds.has(picker)) {
     if (!Array.isArray(next.defaultValue)) next.defaultValue = []
   } else if (Array.isArray(next.defaultValue)) {
     next.defaultValue = ''
@@ -631,6 +664,7 @@ function moveTab(index: number, delta: number) {
               editors.includes('scanEditable') ||
               editors.includes('aiVoice') ||
               editors.includes('filterable') ||
+              editors.includes('remote') ||
               editors.includes('multiple') ||
               editors.includes('collapseTags') ||
               editors.includes('allowCreate') ||
@@ -700,10 +734,22 @@ function moveTab(index: number, delta: number) {
                 :model-value="
                   node.type === 'address'
                     ? node.props?.filterable !== false
-                    : Boolean(node.props?.filterable)
+                    : Boolean(node.props?.filterable) ||
+                      Boolean(node.props?.remote)
                 "
                 label="可搜索"
                 @update:model-value="setProp('filterable', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('remote')"
+                :model-value="Boolean(node.props?.remote)"
+                label="远程搜索"
+                @update:model-value="
+                  setProps({
+                    remote: $event,
+                    filterable: $event ? true : node.props?.filterable,
+                  })
+                "
               />
               <SdCheckbox
                 v-if="editors.includes('multiple')"
@@ -1132,6 +1178,19 @@ function moveTab(index: number, delta: number) {
               @update:model-value="setProp('direction', $event)"
             />
           </div>
+          <div v-if="editors.includes('optionStyle')" class="inspector-skin__row">
+            <SdLabel class="inspector-skin__label">选项样式</SdLabel>
+            <SdSelectControl
+              size="sm"
+              :model-value="String(node.props?.optionStyle ?? 'default')"
+              :options="[
+                { value: 'default', label: '默认圆点' },
+                { value: 'button', label: '按钮组' },
+                { value: 'border', label: '描边块' },
+              ]"
+              @update:model-value="setProp('optionStyle', $event)"
+            />
+          </div>
           <div
             v-if="
               editors.includes('maxCount') &&
@@ -1205,6 +1264,26 @@ function moveTab(index: number, delta: number) {
             />
           </div>
           <div
+            v-if="editors.includes('drag') || editors.includes('autoUpload')"
+            class="inspector-skin__row"
+          >
+            <SdLabel class="inspector-skin__label">上传行为</SdLabel>
+            <div class="inspector-skin__checks">
+              <SdCheckbox
+                v-if="editors.includes('drag')"
+                :model-value="node.props?.drag !== false"
+                label="拖放上传"
+                @update:model-value="setProp('drag', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('autoUpload')"
+                :model-value="node.props?.autoUpload !== false"
+                label="自动上传"
+                @update:model-value="setProp('autoUpload', $event)"
+              />
+            </div>
+          </div>
+          <div
             v-if="
               editors.includes('checkedText') || editors.includes('uncheckedText')
             "
@@ -1238,6 +1317,116 @@ function moveTab(index: number, delta: number) {
               label="同时显示开/关文案"
               @update:model-value="setProp('inlinePrompt', $event)"
             />
+          </div>
+          <div
+            v-if="editors.includes('columnSummary')"
+            class="inspector-skin__row"
+          >
+            <SdLabel
+              class="inspector-skin__label"
+              tip="子表预览页脚对该列全部行聚合"
+            >列汇总</SdLabel>
+            <SdSelectControl
+              size="sm"
+              :model-value="String(node.props?.columnSummary ?? 'none')"
+              :options="COLUMN_SUMMARY_OPTIONS"
+              @update:model-value="setProp('columnSummary', $event)"
+            />
+          </div>
+          <div v-if="editors.includes('expression')" class="inspector-skin__row">
+            <SdLabel
+              class="inspector-skin__label"
+              tip="如 SUM({D码.F码}) 或 {price}*{qty}"
+            >公式</SdLabel>
+            <SdTextControl
+              size="sm"
+              placeholder="SUM({sub.amount})"
+              :model-value="String(node.props?.expression ?? '')"
+              @update:model-value="setProp('expression', $event)"
+            />
+          </div>
+          <div v-if="editors.includes('dictType')" class="inspector-skin__row">
+            <SdLabel class="inspector-skin__label">字典类型</SdLabel>
+            <SdTextControl
+              size="sm"
+              placeholder="leave_type"
+              :model-value="String(node.props?.dictType ?? '')"
+              @update:model-value="setProp('dictType', $event)"
+            />
+          </div>
+          <div v-if="editors.includes('systemKey')" class="inspector-skin__row">
+            <SdLabel class="inspector-skin__label">系统键</SdLabel>
+            <SdSelectControl
+              size="sm"
+              :model-value="String(node.props?.systemKey ?? 'createdAt')"
+              :options="[
+                { value: 'createdAt', label: '创建时间' },
+                { value: 'updatedAt', label: '更新时间' },
+                { value: 'createdBy', label: '创建人' },
+                { value: 'updatedBy', label: '更新人' },
+                { value: 'seqNo', label: '序号' },
+              ]"
+              @update:model-value="setProp('systemKey', $event)"
+            />
+          </div>
+          <div
+            v-if="editors.includes('currencySymbol')"
+            class="inspector-skin__row"
+          >
+            <SdLabel class="inspector-skin__label">货币符号</SdLabel>
+            <SdTextControl
+              size="sm"
+              placeholder="¥"
+              :model-value="String(node.props?.currencySymbol ?? '¥')"
+              @update:model-value="setProp('currencySymbol', $event)"
+            />
+          </div>
+          <div
+            v-if="
+              editors.includes('activeValue') || editors.includes('inactiveValue')
+            "
+            class="inspector-skin__row"
+          >
+            <SdLabel
+              class="inspector-skin__label"
+              tip="可填 true/false、数字或字符串；与表单值对齐 Element Plus active-value"
+            >开关取值</SdLabel>
+            <div class="inspector-skin__actions">
+              <SdTextControl
+                v-if="editors.includes('activeValue')"
+                size="sm"
+                placeholder="开启值 true"
+                :model-value="
+                  formatSwitchLiteral(
+                    node.props?.activeValue ?? node.props?.checkedValue,
+                    'true',
+                  )
+                "
+                @update:model-value="
+                  setProp(
+                    'activeValue',
+                    parseSwitchLiteral(String($event ?? '')) ?? true,
+                  )
+                "
+              />
+              <SdTextControl
+                v-if="editors.includes('inactiveValue')"
+                size="sm"
+                placeholder="关闭值 false"
+                :model-value="
+                  formatSwitchLiteral(
+                    node.props?.inactiveValue ?? node.props?.uncheckedValue,
+                    'false',
+                  )
+                "
+                @update:model-value="
+                  setProp(
+                    'inactiveValue',
+                    parseSwitchLiteral(String($event ?? '')) ?? false,
+                  )
+                "
+              />
+            </div>
           </div>
           <div v-if="editors.includes('content')" class="inspector-skin__row">
             <SdLabel class="inspector-skin__label">说明内容</SdLabel>
@@ -1337,9 +1526,12 @@ function moveTab(index: number, delta: number) {
             <SdLabel class="inspector-skin__label">默认值</SdLabel>
             <SdCheckbox
               v-if="node.type === 'switch'"
-              :model-value="Boolean(node.props?.defaultValue)"
+              :model-value="
+                Object.is(node.props?.defaultValue, switchActiveValue()) ||
+                String(node.props?.defaultValue) === String(switchActiveValue())
+              "
               label="默认开启"
-              @update:model-value="setProp('defaultValue', $event)"
+              @update:model-value="onSwitchDefaultChange"
             />
             <SdColorPicker
               v-else-if="node.type === 'color'"

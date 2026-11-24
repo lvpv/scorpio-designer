@@ -53,6 +53,10 @@ const props = withDefaults(
     collapseTags?: boolean
     /** EP allow-create（需配合 filterable） */
     allowCreate?: boolean
+    /** EP remote：本地不过滤，向外抛 remote-method */
+    remote?: boolean
+    /** 远程加载中 */
+    remoteLoading?: boolean
   }>(),
   {
     modelValue: '',
@@ -67,6 +71,8 @@ const props = withDefaults(
     multiple: false,
     collapseTags: false,
     allowCreate: false,
+    remote: false,
+    remoteLoading: false,
   },
 )
 
@@ -76,6 +82,8 @@ const emit = defineEmits<{
   clear: []
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
+  /** EP remote-method */
+  'remote-method': [query: string]
 }>()
 
 const open = ref(false)
@@ -85,6 +93,11 @@ const filterText = ref('')
 
 watch(open, (v) => {
   if (!v) filterText.value = ''
+  else if (props.remote) emit('remote-method', '')
+})
+
+watch(filterText, (q) => {
+  if (props.remote) emit('remote-method', q)
 })
 
 const locked = computed(() => props.disabled || props.readonly)
@@ -125,6 +138,7 @@ const clearVisible = computed(
 )
 
 const filteredOptions = computed(() => {
+  if (props.remote) return props.options
   const q = filterText.value.trim().toLowerCase()
   if (!props.filterable || !q) return props.options
   return props.options.filter((o) => {
@@ -416,7 +430,7 @@ const itemOptions = computed(() =>
         :side-offset="4"
         :avoid-collisions="true"
       >
-        <div v-if="filterable" class="sd-select__filter" @mousedown.stop>
+        <div v-if="filterable || remote" class="sd-select__filter" @mousedown.stop>
           <input
             v-model="filterText"
             type="text"
@@ -427,6 +441,13 @@ const itemOptions = computed(() =>
           />
         </div>
         <SelectViewport class="sd-select__viewport">
+          <div v-if="remote && remoteLoading" class="sd-select__empty">加载中…</div>
+          <div
+            v-else-if="remote && !itemOptions.length"
+            class="sd-select__empty"
+          >
+            无匹配选项
+          </div>
           <button
             v-if="canCreate"
             type="button"

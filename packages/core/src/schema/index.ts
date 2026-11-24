@@ -28,3 +28,11 @@ export type { SchemaIssue, ValidateSchemaResult } from './validate'
 
 export { evalSimpleExpr, evaluateRules } from './evaluateRules'
 export type { RuleEvalResult } from './evaluateRules'
+
+export {
+  aggregateColumn,
+  evaluateFormula,
+  normalizeAggregateKind,
+  toFiniteNumber,
+} from './formula'
+export type { AggregateKind, FormulaContext } from './formula'

@@ -37,6 +37,10 @@ const props = withDefaults(
     buttonText?: string
     enableCamera?: boolean
     tip?: string
+    /** EP drag：是否显示拖放区（默认开） */
+    drag?: boolean
+    /** EP auto-upload：选文件后是否走宿主 upload 钩子（关则仅本地条目） */
+    autoUpload?: boolean
   }>(),
   {
     modelValue: () => [],
@@ -50,6 +54,8 @@ const props = withDefaults(
     buttonText: '',
     enableCamera: false,
     tip: '',
+    drag: true,
+    autoUpload: true,
   },
 )
 
@@ -100,8 +106,13 @@ const canAdd = computed(
   () => !locked.value && !busy.value && underLimit.value,
 )
 
-/** 单/多图空态相同；满员后单图不再显示顶条 */
-const showDropStrip = computed(() => underLimit.value && !busy.value)
+/** 单/多图空态相同；满员后单图不再显示顶条；drag=false 时改点选按钮 */
+const showDropStrip = computed(
+  () => props.drag !== false && underLimit.value && !busy.value,
+)
+const showPickButton = computed(
+  () => props.drag === false && underLimit.value && !busy.value && !locked.value,
+)
 
 /** 灯箱可预览的图片条目（图片控件全部；附件控件仅图片后缀） */
 const imageFiles = computed(() =>
@@ -238,8 +249,9 @@ async function ingestFiles(picked: File[]) {
   const take = valid.slice(0, remain)
   if (!take.length) return
 
-  const uploadFn = adapters?.upload
-  if (!uploadFn) {
+  const uploadFn =
+    props.autoUpload === false ? undefined : adapters?.upload
+  if (props.autoUpload !== false && !uploadFn) {
     console.info(`[SdUpload] ${missingAdapterHint('upload')}`)
   }
 
@@ -308,7 +320,7 @@ function onDrop(e: DragEvent) {
   e.preventDefault()
   e.stopPropagation()
   dragOver.value = false
-  if (!canAdd.value) return
+  if (props.drag === false || !canAdd.value) return
   const dt = e.dataTransfer
   if (!dt?.files?.length) return
   void ingestFiles(Array.from(dt.files))
@@ -317,7 +329,7 @@ function onDrop(e: DragEvent) {
 function onDragOver(e: DragEvent) {
   e.preventDefault()
   e.stopPropagation()
-  if (!canAdd.value) return
+  if (props.drag === false || !canAdd.value) return
   dragOver.value = true
   if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
 }
@@ -552,6 +564,16 @@ onBeforeUnmount(() => {
       :capture="enableCamera && listType === 'image' ? 'environment' : undefined"
       @change="onPick"
     />
+
+    <button
+      v-if="showPickButton"
+      type="button"
+      class="sd-upload__pick"
+      :disabled="!canAdd"
+      @click="openPicker"
+    >
+      {{ buttonText || (listType === 'image' ? '选择图片' : '选择文件') }}
+    </button>
 
     <!-- 氚云拖放条：+ 选文件；其余区域进入粘贴就绪态 -->
     <div

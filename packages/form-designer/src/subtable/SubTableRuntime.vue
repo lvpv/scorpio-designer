@@ -11,6 +11,10 @@ import SubTableCell from './SubTableCell.vue'
 import SubTableRowDrawer from './SubTableRowDrawer.vue'
 import type { SubTableRow } from './SubTableRowDrawer.vue'
 import { gridColStyle, gridColWidthPx } from './subTableColWidth'
+import {
+  anyColumnHasSummary,
+  summarizeColumn,
+} from './columnSummary'
 import './subTableControl.css'
 
 const props = withDefaults(
@@ -188,6 +192,15 @@ const canPrev = computed(() => drawerIndex.value > 0)
 const canNext = computed(
   () => drawerIndex.value >= 0 && drawerIndex.value < filteredRows.value.length - 1,
 )
+
+/** 列汇总：对全部行（筛选后）聚合，不按页 */
+const showSummaryRow = computed(() =>
+  anyColumnHasSummary(props.columns || []),
+)
+const summaryCells = computed(() => {
+  const model = modelFromRows(rows.value)
+  return (props.columns || []).map((col) => summarizeColumn(model, col))
+})
 
 watch(total, () => {
   if (page.value > pageCount.value) page.value = pageCount.value
@@ -637,6 +650,20 @@ const displayIndex = (row: SubTableRow) => {
                 </tr>
               </template>
             </draggable>
+            <tfoot v-if="showSummaryRow && rows.length">
+              <tr class="st-summary">
+                <td v-if="showIndexCol" class="st-index st-summary__label">合计</td>
+                <td
+                  v-for="(cell, i) in summaryCells"
+                  :key="columns[i]?.code || i"
+                  class="st-td st-summary__cell"
+                  :style="columns[i] ? colStyle(columns[i]) : undefined"
+                >
+                  <span v-if="cell.text" :title="cell.kind">{{ cell.text }}</span>
+                </td>
+                <td class="st-ops" />
+              </tr>
+            </tfoot>
           </table>
         </div>
         <button type="button" class="st-quick-add" title="添加一行" @click="addRow()">
@@ -1083,6 +1110,17 @@ const displayIndex = (row: SubTableRow) => {
 .st-table tbody tr.is-selected > td.st-index,
 .st-table tbody tr.is-selected > td.st-ops {
   background: var(--sd-color-hover, #fafafa);
+}
+.st-table tfoot .st-summary td {
+  background: var(--sd-color-surface, #f7f8fa);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--sd-color-divider, #eff0f1);
+}
+.st-summary__label {
+  color: var(--sd-color-muted, #8f959e);
+  font-size: 12px;
+  text-align: center;
 }
 .st-ops__inner {
   position: absolute;

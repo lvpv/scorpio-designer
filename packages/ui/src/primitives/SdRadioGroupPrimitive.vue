@@ -19,6 +19,8 @@ const props = withDefaults(
     direction?: 'horizontal' | 'vertical'
     /** 氚云：选项标签彩色底 */
     colorful?: boolean
+    /** EP：default 圆点 | button 按钮组 | border 描边块 */
+    optionStyle?: 'default' | 'button' | 'border'
     name?: string
   }>(),
   {
@@ -28,6 +30,7 @@ const props = withDefaults(
     readonly: false,
     direction: 'horizontal',
     colorful: false,
+    optionStyle: 'default',
   },
 )
 
@@ -70,7 +73,11 @@ function badgeStyle(opt: SelectOption) {
     :disabled="nativeDisabled"
     :name="name"
     :orientation="orientation"
-    :class="{ 'is-readonly': readonly && !disabled }"
+    :class="{
+      'is-readonly': readonly && !disabled,
+      'is-button': optionStyle === 'button',
+      'is-border': optionStyle === 'border',
+    }"
     @update:model-value="onUpdate"
   >
     <label

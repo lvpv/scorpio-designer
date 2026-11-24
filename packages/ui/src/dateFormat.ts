@@ -1,16 +1,21 @@
 /** 氚云 / EP DatePicker · 类型、格式、周次 */
 
-/** 对齐 Element Plus DatePicker `type`（一期落地常用全集；dates/years 等多选后续迭代） */
+/** 对齐 Element Plus DatePicker `type` */
 export type DatePickerKind =
   | 'date'
   | 'datetime'
   | 'month'
   | 'year'
   | 'week'
+  | 'dates'
+  | 'months'
+  | 'years'
+  | 'quarter'
   | 'daterange'
   | 'datetimerange'
   | 'monthrange'
   | 'yearrange'
+  | 'quarterrange'
 
 /** 日期控件可选 type（非区间）· 对齐 EP DatePicker */
 export const DATE_SINGLE_OPTIONS: {
@@ -23,6 +28,10 @@ export const DATE_SINGLE_OPTIONS: {
   { value: 'month', label: '月份', defaultFormat: 'yyyy-MM' },
   { value: 'year', label: '年份', defaultFormat: 'yyyy' },
   { value: 'week', label: '周', defaultFormat: 'yyyy-[W]ww' },
+  { value: 'dates', label: '多个日期', defaultFormat: 'yyyy-MM-dd' },
+  { value: 'months', label: '多个月份', defaultFormat: 'yyyy-MM' },
+  { value: 'years', label: '多个年份', defaultFormat: 'yyyy' },
+  { value: 'quarter', label: '季度', defaultFormat: 'yyyy-[Q]Q' },
 ]
 
 /** 日期范围控件可选 type · 对齐 EP DatePicker range */
@@ -39,6 +48,7 @@ export const DATE_RANGE_OPTIONS: {
   },
   { value: 'monthrange', label: '月份范围', defaultFormat: 'yyyy-MM' },
   { value: 'yearrange', label: '年份范围', defaultFormat: 'yyyy' },
+  { value: 'quarterrange', label: '季度范围', defaultFormat: 'yyyy-[Q]Q' },
 ]
 
 /** 全集（适配层 / 兼容） */
@@ -52,10 +62,37 @@ export const DATE_RANGE_KINDS = new Set<DatePickerKind>([
   'datetimerange',
   'monthrange',
   'yearrange',
+  'quarterrange',
+])
+
+/** EP dates / months / years · 多选值为 string[] */
+export const DATE_MULTI_KINDS = new Set<DatePickerKind>([
+  'dates',
+  'months',
+  'years',
 ])
 
 export function isDateRangeKind(kind: DatePickerKind): boolean {
   return DATE_RANGE_KINDS.has(kind)
+}
+
+export function isDateMultiKind(kind: DatePickerKind): boolean {
+  return DATE_MULTI_KINDS.has(kind)
+}
+
+export function isQuarterKind(kind: DatePickerKind): boolean {
+  return kind === 'quarter' || kind === 'quarterrange'
+}
+
+/** `2026-Q1` */
+export function toQuarterString(y: number, q: number): string {
+  return `${y}-Q${q}`
+}
+
+export function parseQuarter(raw: string): { y: number; q: number } | null {
+  const m = /^(\d{4})-Q([1-4])$/i.exec(String(raw).trim())
+  if (!m) return null
+  return { y: Number(m[1]), q: Number(m[2]) }
 }
 
 export const DATE_DISPLAY_FORMAT_OPTIONS = [
@@ -110,18 +147,25 @@ export function defaultFormatForPicker(picker: DatePickerKind): DateDisplayForma
 export function panelModeForPicker(picker: DatePickerKind): DatePanelMode {
   switch (picker) {
     case 'year':
+    case 'years':
       return 'year'
     case 'month':
+    case 'months':
       return 'month'
     case 'week':
       return 'week'
     case 'datetime':
       return 'datetime'
+    case 'quarter':
+    case 'quarterrange':
+      return 'month'
     case 'daterange':
     case 'datetimerange':
     case 'monthrange':
     case 'yearrange':
       return 'range'
+    case 'dates':
+      return 'date'
     default:
       return 'date'
   }

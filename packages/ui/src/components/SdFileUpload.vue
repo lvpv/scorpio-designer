@@ -30,6 +30,8 @@ const maxSize = computed(
 const accept = computed(() =>
   String(props.node.props?.acceptTypes ?? props.node.props?.accept ?? ''),
 )
+const drag = computed(() => props.node.props?.drag !== false)
+const autoUpload = computed(() => props.node.props?.autoUpload !== false)
 const files = computed(() =>
   Array.isArray(props.modelValue) ? (props.modelValue as UploadFileItem[]) : [],
 )
@@ -49,6 +51,8 @@ const files = computed(() =>
       :limit="limit"
       :max-size="maxSize"
       :accept="accept"
+      :drag="drag"
+      :auto-upload="autoUpload"
       :disabled="isDisabled"
       :readonly="readonly && !isDisabled"
       @update:model-value="emit('update:modelValue', $event)"

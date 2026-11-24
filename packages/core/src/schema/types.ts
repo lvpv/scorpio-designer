@@ -32,6 +32,15 @@ export type BuiltinFieldType =
   | 'address'
   | 'location'
   | 'color'
+  | 'money'
+  | 'dictSelect'
+  | 'richText'
+  /** 系统只读字段：createdAt / updatedAt / createdBy 等，值由宿主注入 */
+  | 'system'
+  /** 公式计算结果（只读） */
+  | 'formula'
+  /** 子表列汇总到主表（只读） */
+  | 'summary'
   | 'groupTitle'
   | 'description'
   | 'column'

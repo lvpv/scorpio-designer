@@ -23,6 +23,11 @@ import SdDescription from './components/SdDescription.vue'
 import SdColumn from './components/SdColumn.vue'
 import SdTabs from './components/SdTabs.vue'
 import SdSubTable from './components/SdSubTable.vue'
+import SdMoney from './components/SdMoney.vue'
+import SdDictSelect from './components/SdDictSelect.vue'
+import SdSystem from './components/SdSystem.vue'
+import SdRichText from './components/SdRichText.vue'
+import SdFormula from './components/SdFormula.vue'
 
 const DEFAULT_OPTIONS = [
   { label: '选项1', value: '选项1' },
@@ -216,6 +221,7 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'controlsPosition',
         'stepStrictly',
         'valueOnClear',
+        'columnSummary',
         'tooltip',
         'readonly',
         'disabled',
@@ -233,12 +239,14 @@ export function createBuiltinPlugins(): FieldPlugin[] {
           required: false,
           direction: 'horizontal',
           colorful: false,
+          /** default | button | border · 对齐 EP Radio */
+          optionStyle: 'default',
           optionsLabelEqualsValue: true,
           options: [...DEFAULT_OPTIONS],
         },
       }),
       component: SdRadio,
-      propEditors: [...optionEditors, 'colorful'],
+      propEditors: [...optionEditors, 'colorful', 'optionStyle'],
     },
     {
       type: 'checkbox',
@@ -273,6 +281,8 @@ export function createBuiltinPlugins(): FieldPlugin[] {
           multiple: false,
           collapseTags: false,
           allowCreate: false,
+          /** EP remote：搜索走 fieldAdapters.remoteOptions */
+          remote: false,
         },
       }),
       component: SdSelect,
@@ -283,6 +293,7 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'options',
         'colorful',
         'filterable',
+        'remote',
         'multiple',
         'collapseTags',
         'allowCreate',
@@ -315,6 +326,8 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'checkedText',
         'uncheckedText',
         'inlinePrompt',
+        'activeValue',
+        'inactiveValue',
         'tooltip',
         'readonly',
         'disabled',
@@ -350,7 +363,14 @@ export function createBuiltinPlugins(): FieldPlugin[] {
       createDefault: () => ({
         type: 'fileUpload',
         label: '附件',
-        props: { required: false, maxCount: 9, maxSize: 10, defaultValue: [] },
+        props: {
+          required: false,
+          maxCount: 9,
+          maxSize: 10,
+          drag: true,
+          autoUpload: true,
+          defaultValue: [],
+        },
       }),
       component: SdFileUpload,
       propEditors: [
@@ -360,6 +380,8 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'maxCount',
         'maxSize',
         'accept',
+        'drag',
+        'autoUpload',
         'tooltip',
         'readonly',
         'disabled',
@@ -379,6 +401,8 @@ export function createBuiltinPlugins(): FieldPlugin[] {
           maxCount: 9,
           maxSize: 20,
           acceptTypes: '.jpg,.jpeg,.png,.gif,.webp',
+          drag: true,
+          autoUpload: true,
           defaultValue: [],
         },
       }),
@@ -391,6 +415,8 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'maxCount',
         'maxSize',
         'accept',
+        'drag',
+        'autoUpload',
         'enableCamera',
         'tooltip',
         'readonly',
@@ -509,6 +535,123 @@ export function createBuiltinPlugins(): FieldPlugin[] {
       }),
       component: SdTabs,
       propEditors: ['label'],
+    },
+    {
+      type: 'money',
+      shelf: { menu: 'main', title: '金额', order: 45, icon: 'number' },
+      createDefault: () => ({
+        type: 'money',
+        label: '金额',
+        props: {
+          required: false,
+          currencySymbol: '¥',
+          precision: 2,
+          thousandSeparator: true,
+          defaultValue: null,
+          columnSummary: 'none',
+        },
+      }),
+      component: SdMoney,
+      propEditors: [
+        'label',
+        'subtitle',
+        'required',
+        'currencySymbol',
+        'precision',
+        'thousandSeparator',
+        'defaultValue',
+        'columnSummary',
+        'tooltip',
+        'readonly',
+        'disabled',
+        'visibility',
+      ],
+    },
+    {
+      type: 'dictSelect',
+      shelf: { menu: 'main', title: '字典下拉', order: 75, icon: 'select' },
+      createDefault: () => ({
+        type: 'dictSelect',
+        label: '字典下拉',
+        props: {
+          required: false,
+          dictType: '',
+          filterable: true,
+          multiple: false,
+        },
+      }),
+      component: SdDictSelect,
+      propEditors: [
+        'label',
+        'subtitle',
+        'required',
+        'dictType',
+        'filterable',
+        'multiple',
+        'placeholder',
+        'defaultValue',
+        'tooltip',
+        'readonly',
+        'disabled',
+        'clearable',
+        'visibility',
+      ],
+    },
+    {
+      type: 'richText',
+      shelf: { menu: 'main', title: '富文本', order: 25, icon: 'description' },
+      createDefault: () => ({
+        type: 'richText',
+        label: '富文本',
+        props: { required: false, defaultValue: '' },
+      }),
+      component: SdRichText,
+      propEditors: [
+        'label',
+        'subtitle',
+        'required',
+        'defaultValue',
+        'tooltip',
+        'readonly',
+        'disabled',
+        'visibility',
+      ],
+    },
+    {
+      type: 'system',
+      shelf: { menu: 'main', title: '系统字段', order: 130, icon: 'info' },
+      createDefault: () => ({
+        type: 'system',
+        label: '创建时间',
+        props: { systemKey: 'createdAt' },
+      }),
+      component: SdSystem,
+      propEditors: ['label', 'subtitle', 'systemKey', 'tooltip'],
+    },
+    {
+      type: 'formula',
+      shelf: { menu: 'main', title: '公式', order: 140, icon: 'number' },
+      createDefault: () => ({
+        type: 'formula',
+        label: '公式',
+        props: { expression: '', resultType: 'number' },
+      }),
+      component: SdFormula,
+      propEditors: ['label', 'subtitle', 'expression', 'tooltip'],
+    },
+    {
+      type: 'summary',
+      shelf: { menu: 'main', title: '汇总', order: 150, icon: 'number' },
+      createDefault: () => ({
+        type: 'summary',
+        label: '汇总',
+        props: {
+          expression: 'SUM({sub.amount})',
+          resultType: 'number',
+        },
+      }),
+      component: SdFormula,
+      propEditors: ['label', 'subtitle', 'expression', 'tooltip'],
     },
     {
       type: 'subTable',

@@ -42,6 +42,8 @@ const accept = computed(() =>
   ),
 )
 const enableCamera = computed(() => Boolean(props.node.props?.enableCamera))
+const drag = computed(() => props.node.props?.drag !== false)
+const autoUpload = computed(() => props.node.props?.autoUpload !== false)
 const files = computed(() =>
   Array.isArray(props.modelValue) ? (props.modelValue as UploadFileItem[]) : [],
 )
@@ -68,6 +70,8 @@ watch(multiple, (on) => {
       :multiple="multiple"
       :max-size="maxSize"
       :accept="accept"
+      :drag="drag"
+      :auto-upload="autoUpload"
       :enable-camera="enableCamera"
       :disabled="isDisabled"
       :readonly="readonly && !isDisabled"

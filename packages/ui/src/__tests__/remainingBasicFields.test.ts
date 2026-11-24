@@ -10,35 +10,49 @@ function read(rel: string) {
 }
 
 describe('剩余基础控件深对齐 · Switch/Radio/Checkbox', () => {
-  it('Switch：Reka + 氚云文案 + readonly', () => {
+  it('Switch：Reka + 氚云文案 + readonly + 非布尔取值', () => {
     expect(read('primitives/SdSwitchPrimitive.vue')).toMatch(/from '\.\.\/shadcn'/)
     expect(read('primitives/SdSwitchPrimitive.vue')).toMatch(/onText/)
     expect(read('primitives/SdSwitchPrimitive.vue')).toMatch(/readonly/)
     expect(read('components/SdSwitch.vue')).toMatch(/checkedText/)
     expect(read('components/SdSwitch.vue')).toMatch(/activeText/)
+    expect(read('components/SdSwitch.vue')).toMatch(/activeValue/)
+    expect(read('components/SdSwitch.vue')).toMatch(/inactiveValue/)
     expect(read('createBuiltinPlugins.ts')).toMatch(/checkedText: '是'/)
+    expect(read('createBuiltinPlugins.ts')).toMatch(/'activeValue'/)
+    expect(read('createBuiltinPlugins.ts')).toMatch(/'inactiveValue'/)
   })
 
-  it('Radio/Checkbox：direction + colorful + Reka', () => {
+  it('Radio/Checkbox：direction + colorful + optionStyle + Reka', () => {
     expect(read('primitives/SdRadioGroupPrimitive.vue')).toMatch(/colorful/)
     expect(read('primitives/SdRadioGroupPrimitive.vue')).toMatch(/direction/)
-    expect(read('primitives/SdCheckboxGroupPrimitive.vue')).toMatch(/colorful/)
+    expect(read('primitives/SdRadioGroupPrimitive.vue')).toMatch(/optionStyle/)
     expect(read('components/SdRadio.vue')).toMatch(/SdRadioGroupPrimitive/)
+    expect(read('components/SdRadio.vue')).toMatch(/optionStyle/)
     expect(read('components/SdCheckboxField.vue')).toMatch(/SdCheckboxGroupPrimitive/)
     expect(read('createBuiltinPlugins.ts')).toMatch(/colorful: false/)
+    expect(read('createBuiltinPlugins.ts')).toMatch(/optionStyle: 'default'/)
+    expect(read('styles/tokens.css')).toMatch(/\.sd-radio-group\.is-button/)
+    expect(read('styles/tokens.css')).toMatch(/\.sd-radio-group\.is-border/)
   })
 })
 
 describe('剩余基础控件深对齐 · Upload', () => {
-  it('maxCount/maxSize/accept + 宿主 upload 钩子 + 拖拽', () => {
+  it('maxCount/maxSize/accept + drag/autoUpload + 宿主 upload 钩子', () => {
     const p = read('primitives/SdUploadPrimitive.vue')
     expect(p).toMatch(/fieldAdaptersKey/)
     expect(p).toMatch(/missingAdapterHint\('upload'\)/)
     expect(p).toMatch(/onDrop/)
     expect(p).toMatch(/size-reject|maxSize/)
     expect(p).toMatch(/enableCamera/)
+    expect(p).toMatch(/autoUpload/)
+    expect(p).toMatch(/drag\?:/)
     expect(read('components/SdFileUpload.vue')).toMatch(/maxCount/)
+    expect(read('components/SdFileUpload.vue')).toMatch(/autoUpload/)
     expect(read('components/SdImageUpload.vue')).toMatch(/enableCamera/)
+    expect(read('components/SdImageUpload.vue')).toMatch(/:drag="drag"/)
+    expect(read('createBuiltinPlugins.ts')).toMatch(/'drag'/)
+    expect(read('createBuiltinPlugins.ts')).toMatch(/'autoUpload'/)
   })
 })
 

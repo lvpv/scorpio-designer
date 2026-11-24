@@ -20,11 +20,15 @@ import {
   formatRangeDisplay,
   formatWeekDisplay,
   normalizeDateDisplayFormat,
+  isDateMultiKind,
   isDateRangeKind,
+  isQuarterKind,
   normalizeDatePickerKind,
   panelModeForPicker,
   parseDateTime,
+  parseQuarter,
   toIsoWeekString,
+  toQuarterString,
   toYmd,
   type DateDisplayFormat,
   type DatePickerKind,
@@ -39,8 +43,8 @@ import SdIcon from '../icons/SdIcon.vue'
 
 defineOptions({ inheritAttrs: false })
 
-export type DateModel = string | [string, string] | null
-type PanelView = 'date' | 'month' | 'year'
+export type DateModel = string | string[] | [string, string] | null
+type PanelView = 'date' | 'month' | 'year' | 'quarter'
 
 const props = withDefaults(
   defineProps<{
@@ -119,6 +123,8 @@ const weekLabels = computed(() => {
 
 const picker = computed(() => normalizeDatePickerKind(props.picker))
 const isRange = computed(() => isDateRangeKind(picker.value))
+const isMulti = computed(() => isDateMultiKind(picker.value))
+const isQuarter = computed(() => isQuarterKind(picker.value))
 const format = computed(() => {
   if (props.displayFormat) return normalizeDateDisplayFormat(props.displayFormat)
   return defaultFormatForPicker(picker.value)
@@ -126,8 +132,16 @@ const format = computed(() => {
 const mode = computed(() => panelModeForPicker(picker.value))
 
 function baseViewForPicker(): PanelView {
-  if (picker.value === 'year' || picker.value === 'yearrange') return 'year'
-  if (picker.value === 'month' || picker.value === 'monthrange') return 'month'
+  if (picker.value === 'year' || picker.value === 'yearrange' || picker.value === 'years')
+    return 'year'
+  if (
+    picker.value === 'month' ||
+    picker.value === 'monthrange' ||
+    picker.value === 'months'
+  )
+    return 'month'
+  if (picker.value === 'quarter' || picker.value === 'quarterrange')
+    return 'quarter'
   return 'date'
 }
 
@@ -138,12 +152,19 @@ function asSingle(v: DateModel): string {
 }
 
 function asRange(v: DateModel): [string, string] {
-  if (Array.isArray(v)) return [v[0] || '', v[1] || '']
+  if (Array.isArray(v) && v.length === 2) return [v[0] || '', v[1] || '']
   return ['', '']
+}
+
+function asMulti(v: DateModel): string[] {
+  if (Array.isArray(v)) return v.map(String).filter(Boolean)
+  if (v == null || v === '') return []
+  return [String(v)]
 }
 
 const draftSingle = ref(asSingle(props.modelValue ?? null))
 const draftRange = ref<[string, string]>(asRange(props.modelValue ?? null))
+const draftMulti = ref<string[]>(asMulti(props.modelValue ?? null))
 const rangePicking = ref<string | null>(null)
 /** 选区间时悬停预览结束日（对齐 EP） */
 const hoverDay = ref('')
@@ -153,6 +174,7 @@ watch(
   (v) => {
     draftSingle.value = asSingle(v ?? null)
     draftRange.value = asRange(v ?? null)
+    draftMulti.value = asMulti(v ?? null)
     rangePicking.value = null
     hoverDay.value = ''
   },
@@ -191,6 +213,7 @@ watch(picker, () => {
 
 const locked = computed(() => props.disabled || props.readonly)
 const hasValue = computed(() => {
+  if (isMulti.value) return draftMulti.value.length > 0
   if (isRange.value) return Boolean(draftRange.value[0] && draftRange.value[1])
   return draftSingle.value !== ''
 })
@@ -202,9 +225,15 @@ const clearVisible = computed(
 )
 
 const displayText = computed(() => {
+  if (isMulti.value) {
+    return draftMulti.value.join('、')
+  }
   if (isRange.value) {
     if (!draftRange.value[0] || !draftRange.value[1]) {
       return `${props.startPlaceholder} ${props.rangeSeparator} ${props.endPlaceholder}`
+    }
+    if (picker.value === 'quarterrange') {
+      return `${draftRange.value[0]} ${props.rangeSeparator} ${draftRange.value[1]}`
     }
     return formatRangeDisplay(
       draftRange.value,
@@ -215,8 +244,44 @@ const displayText = computed(() => {
   if (picker.value === 'week') {
     return draftSingle.value ? formatWeekDisplay(draftSingle.value) : ''
   }
+  if (picker.value === 'quarter') return draftSingle.value
   return formatDateDisplay(draftSingle.value, format.value as DateDisplayFormat)
 })
+
+function toggleMulti(token: string) {
+  const cur = [...draftMulti.value]
+  const i = cur.indexOf(token)
+  if (i >= 0) cur.splice(i, 1)
+  else cur.push(token)
+  cur.sort()
+  draftMulti.value = cur
+  emit('update:modelValue', cur)
+  emit('change', cur)
+}
+
+function pickQuarter(q: number) {
+  if (locked.value) return
+  const token = toQuarterString(view.value.y, q)
+  if (picker.value === 'quarterrange') {
+    if (!rangePicking.value) {
+      rangePicking.value = token
+      return
+    }
+    let a = rangePicking.value
+    let b = token
+    if (a > b) [a, b] = [b, a]
+    draftRange.value = [a, b]
+    rangePicking.value = null
+    emit('update:modelValue', [a, b])
+    emit('change', [a, b])
+    open.value = false
+    return
+  }
+  draftSingle.value = token
+  emit('update:modelValue', token)
+  emit('change', token)
+  open.value = false
+}
 
 const titleYearLabel = computed(() => `${view.value.y}年`)
 const titleMonthLabel = computed(() => `${view.value.m}月`)
@@ -667,6 +732,10 @@ function enterMonthView() {
 
 function pickDay(cell: DayCell) {
   if (cell.disabled) return
+  if (picker.value === 'dates') {
+    toggleMulti(cell.ymd)
+    return
+  }
   if (isRange.value) {
     const day = cell.ymd
     if (!rangePicking.value) {
@@ -693,6 +762,11 @@ function pickDay(cell: DayCell) {
 }
 
 function pickMonth(m: number, side: 'left' | 'right' | 'single' = 'single') {
+  if (picker.value === 'months') {
+    const key = `${view.value.y}-${String(m).padStart(2, '0')}`
+    toggleMulti(key)
+    return
+  }
   if (picker.value === 'monthrange') {
     const y = side === 'right' ? viewRight.value.y : view.value.y
     const key = `${y}-${String(m).padStart(2, '0')}`
@@ -716,6 +790,10 @@ function pickYear(y: number, side: 'left' | 'right' | 'single' = 'single') {
   if (side === 'single' && (y < yearStart.value || y > yearStart.value + 9)) {
     return
   }
+  if (picker.value === 'years') {
+    toggleMulti(String(y))
+    return
+  }
   if (picker.value === 'yearrange') {
     const key = String(y)
     if (!rangePicking.value) {
@@ -731,8 +809,11 @@ function pickYear(y: number, side: 'left' | 'right' | 'single' = 'single') {
   }
   view.value = { y, m: view.value.m }
   yearStart.value = Math.floor(y / 10) * 10
-  // EP：从年表选年后进入月表
-  panelView.value = 'month'
+  // EP：从年表选年后进入月表；季度面板留在季度
+  panelView.value =
+    picker.value === 'quarter' || picker.value === 'quarterrange'
+      ? 'quarter'
+      : 'month'
 }
 
 function setTimePart(which: 'hh' | 'mm' | 'ss', n: number) {
@@ -811,10 +892,30 @@ function onClear(e: MouseEvent) {
   e.stopPropagation()
   draftSingle.value = ''
   draftRange.value = ['', '']
+  draftMulti.value = []
   rangePicking.value = null
-  emit('update:modelValue', isRange.value ? null : '')
-  emit('change', isRange.value ? null : '')
+  const empty: DateModel = isMulti.value ? [] : isRange.value ? null : ''
+  emit('update:modelValue', empty)
+  emit('change', empty)
   emit('clear')
+}
+
+function isMultiSelected(token: string) {
+  return draftMulti.value.includes(token)
+}
+
+function isQuarterSelected(q: number) {
+  const token = toQuarterString(view.value.y, q)
+  if (picker.value === 'quarterrange') {
+    const start = rangePicking.value || draftRange.value[0]
+    const end = rangePicking.value ? rangePicking.value : draftRange.value[1]
+    if (!start) return false
+    if (!end || start === end) return token === start
+    const lo = start <= end ? start : end
+    const hi = start <= end ? end : start
+    return token >= lo && token <= hi
+  }
+  return draftSingle.value === token
 }
 
 function onFocus(e: FocusEvent) {
@@ -839,16 +940,35 @@ const showDateBody = computed(
   () =>
     !isRange.value &&
     panelView.value === 'date' &&
-    (mode.value === 'date' || mode.value === 'datetime' || mode.value === 'week'),
+    (mode.value === 'date' ||
+      mode.value === 'datetime' ||
+      mode.value === 'week' ||
+      picker.value === 'dates'),
 )
 const showMonthBody = computed(
   () =>
     !isRange.value &&
+    picker.value !== 'quarter' &&
     (panelView.value === 'month' ||
-      (picker.value === 'month' && panelView.value !== 'year')),
+      (picker.value === 'month' && panelView.value !== 'year') ||
+      (picker.value === 'months' && panelView.value !== 'year')),
 )
-const showYearBody = computed(
-  () => !isRange.value && panelView.value === 'year',
+const showYearBody = computed(() => {
+  if (panelView.value !== 'year') return false
+  if (
+    picker.value === 'years' ||
+    picker.value === 'year' ||
+    picker.value === 'quarter' ||
+    picker.value === 'quarterrange'
+  ) {
+    return true
+  }
+  return !isRange.value
+})
+const showQuarterBody = computed(
+  () =>
+    (picker.value === 'quarter' || picker.value === 'quarterrange') &&
+    panelView.value === 'quarter',
 )
 
 function pad2(n: number) {
@@ -892,9 +1012,13 @@ function pad2(n: number) {
             >
               {{
                 draftRange[0]
-                  ? formatDateDisplay(draftRange[0], format)
+                  ? picker === 'quarterrange'
+                    ? draftRange[0]
+                    : formatDateDisplay(draftRange[0], format)
                   : rangePicking
-                    ? formatDateDisplay(rangePicking, format)
+                    ? picker === 'quarterrange'
+                      ? rangePicking
+                      : formatDateDisplay(rangePicking, format)
                     : startPlaceholder
               }}
             </span>
@@ -905,7 +1029,9 @@ function pad2(n: number) {
             >
               {{
                 draftRange[1]
-                  ? formatDateDisplay(draftRange[1], format)
+                  ? picker === 'quarterrange'
+                    ? draftRange[1]
+                    : formatDateDisplay(draftRange[1], format)
                   : endPlaceholder
               }}
             </span>
@@ -972,8 +1098,38 @@ function pad2(n: number) {
             </button>
           </aside>
           <div class="sd-date__main">
-          <!-- ===== 区间 ===== -->
-          <template v-if="isRange">
+          <!-- ===== 季度 / 季度范围 ===== -->
+          <template v-if="showQuarterBody">
+            <div class="sd-date__head">
+              <button type="button" class="sd-date__nav" aria-label="上一年" @mousedown.prevent="navPrev('year')">«</button>
+              <button
+                type="button"
+                class="sd-date__title-btn"
+                @mousedown.prevent="enterYearView"
+              >
+                {{ titleYearLabel }}
+              </button>
+              <button type="button" class="sd-date__nav" aria-label="下一年" @mousedown.prevent="navNext('year')">»</button>
+            </div>
+            <div class="sd-date__month-grid sd-date__quarter-grid">
+              <button
+                v-for="q in 4"
+                :key="q"
+                type="button"
+                class="sd-date__month"
+                :class="{ 'is-selected': isQuarterSelected(q) }"
+                @mousedown.prevent="pickQuarter(q)"
+              >
+                Q{{ q }}
+              </button>
+            </div>
+            <p v-if="picker === 'quarterrange' && rangePicking" class="sd-date__hint">
+              已选开始季度，请再选结束
+            </p>
+          </template>
+
+          <!-- ===== 区间（季度范围走 showQuarterBody） ===== -->
+          <template v-else-if="isRange && picker !== 'quarterrange'">
             <!-- monthrange -->
             <div v-if="picker === 'monthrange'" class="sd-date__range">
               <div class="sd-date__range-col">
@@ -1282,7 +1438,10 @@ function pad2(n: number) {
                 class="sd-date__year"
                 :class="{
                   'is-out': y < yearStart || y > yearStart + 9,
-                  'is-selected': parseDateTime(draftSingle)?.y === y,
+                  'is-selected':
+                    picker === 'years'
+                      ? isMultiSelected(String(y))
+                      : parseDateTime(draftSingle)?.y === y,
                   'is-today': y === now.getFullYear(),
                 }"
                 @mousedown.prevent="pickYear(y)"
@@ -1290,6 +1449,7 @@ function pad2(n: number) {
                 {{ y }}
               </button>
             </div>
+            <p v-if="picker === 'years'" class="sd-date__hint">可多选年份，点清除或关闭结束</p>
           </template>
 
           <!-- ===== 单选：月面板 ===== -->
@@ -1313,8 +1473,10 @@ function pad2(n: number) {
                 class="sd-date__month"
                 :class="{
                   'is-selected':
-                    parseDateTime(draftSingle)?.y === view.y &&
-                    parseDateTime(draftSingle)?.m === m,
+                    picker === 'months'
+                      ? isMultiSelected(`${view.y}-${pad2(m)}`)
+                      : parseDateTime(draftSingle)?.y === view.y &&
+                        parseDateTime(draftSingle)?.m === m,
                   'is-today':
                     view.y === now.getFullYear() && m === now.getMonth() + 1,
                 }"
@@ -1323,6 +1485,7 @@ function pad2(n: number) {
                 {{ m }} 月
               </button>
             </div>
+            <p v-if="picker === 'months'" class="sd-date__hint">可多选月份</p>
           </template>
 
           <!-- ===== 日 / 周 / 日期时间 ===== -->
@@ -1366,7 +1529,9 @@ function pad2(n: number) {
                       'is-selected':
                         picker === 'week'
                           ? cellWeekKey(cell) === selectedWeek
-                          : cell.ymd === selectedYmd,
+                          : picker === 'dates'
+                            ? isMultiSelected(cell.ymd)
+                            : cell.ymd === selectedYmd,
                       'is-in-week':
                         picker === 'week' &&
                         (cellWeekKey(cell) === selectedWeek ||

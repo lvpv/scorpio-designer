@@ -32,6 +32,12 @@ const direction = computed(() =>
   props.node.props?.direction === 'vertical' ? 'vertical' : 'horizontal',
 )
 const colorful = computed(() => Boolean(props.node.props?.colorful))
+/** EP：default | button | border */
+const optionStyle = computed(() => {
+  const s = String(props.node.props?.optionStyle ?? 'default')
+  if (s === 'button' || s === 'border') return s
+  return 'default'
+})
 </script>
 
 <template>
@@ -47,6 +53,7 @@ const colorful = computed(() => Boolean(props.node.props?.colorful))
       :options="options"
       :direction="direction"
       :colorful="colorful"
+      :option-style="optionStyle"
       :disabled="isDisabled"
       :readonly="readonly"
       :name="node.code"

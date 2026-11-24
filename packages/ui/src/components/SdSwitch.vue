@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 是/否 · 氚云开关文案 + EP Switch（可选 inline-prompt）· shadcn/Reka */
+/** 是/否 · 氚云开关文案 + EP Switch（active/inactive 值可非布尔）· shadcn/Reka */
 import { computed } from 'vue'
 import type { SdFieldProps } from '../types'
 import {
@@ -12,7 +12,7 @@ import SdFieldLabel from './SdFieldLabel.vue'
 import SdSwitchPrimitive from '../primitives/SdSwitchPrimitive.vue'
 
 const props = defineProps<SdFieldProps>()
-const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>()
 
 const tooltip = computed(() => fieldTooltip(props.node))
 const subtitle = computed(() => fieldSubtitle(props.node))
@@ -37,7 +37,28 @@ const offText = computed(() =>
   ),
 )
 const inlinePrompt = computed(() => Boolean(props.node.props?.inlinePrompt))
-const value = computed(() => Boolean(props.modelValue))
+
+/** EP active-value / inactive-value；默认 true / false */
+const activeValue = computed(() => {
+  const v = props.node.props?.activeValue ?? props.node.props?.checkedValue
+  return v === undefined ? true : v
+})
+const inactiveValue = computed(() => {
+  const v = props.node.props?.inactiveValue ?? props.node.props?.uncheckedValue
+  return v === undefined ? false : v
+})
+
+function sameValue(a: unknown, b: unknown) {
+  if (Object.is(a, b)) return true
+  if (a == null || b == null) return a === b
+  return String(a) === String(b)
+}
+
+const checked = computed(() => sameValue(props.modelValue, activeValue.value))
+
+function onUpdate(on: boolean) {
+  emit('update:modelValue', on ? activeValue.value : inactiveValue.value)
+}
 </script>
 
 <template>
@@ -48,13 +69,13 @@ const value = computed(() => Boolean(props.modelValue))
       :tooltip="tooltip"
     />
     <SdSwitchPrimitive
-      :model-value="value"
+      :model-value="checked"
       :disabled="isDisabled"
       :readonly="readonly && !isDisabled"
       :on-text="onText"
       :off-text="offText"
       :inline-prompt="inlinePrompt"
-      @update:model-value="emit('update:modelValue', $event)"
+      @update:model-value="onUpdate"
     />
   </div>
 </template>

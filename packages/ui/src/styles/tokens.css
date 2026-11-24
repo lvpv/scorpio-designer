@@ -1465,9 +1465,72 @@ textarea.sd-control {
 
 .sd-radio[data-state='checked'] .sd-radio__control,
 .sd-checkbox[data-state='checked'] .sd-checkbox__control {
-  border-color: var(--sd-color-primary);
-  background: var(--sd-color-primary);
+  border-color: var(--sd-comp-Radio-color-primary, var(--sd-comp-Checkbox-color-primary, var(--sd-color-primary)));
+  background: var(--sd-comp-Radio-color-primary, var(--sd-comp-Checkbox-color-primary, var(--sd-color-primary)));
   color: #fff;
+}
+
+/* EP Radio button / border */
+.sd-radio-group.is-button,
+.sd-radio-group.is-border {
+  gap: 0;
+}
+.sd-radio-group.is-button .sd-choice-opt,
+.sd-radio-group.is-border .sd-choice-opt {
+  height: auto;
+  min-height: 0;
+}
+.sd-radio-group.is-button .sd-radio,
+.sd-radio-group.is-border .sd-radio {
+  height: auto;
+  min-height: 32px;
+  max-height: none;
+  padding: 0 14px;
+  border: 1px solid var(--sd-color-border, #d0d3d6);
+  background: var(--sd-color-bg, #fff);
+  color: var(--sd-color-fg, #1f1f1f);
+}
+.sd-radio-group.is-button .sd-radio {
+  border-radius: 0;
+}
+.sd-radio-group.is-button.is-horizontal .sd-choice-opt:first-child .sd-radio {
+  border-radius: var(--sd-radius-sm, 4px) 0 0 var(--sd-radius-sm, 4px);
+}
+.sd-radio-group.is-button.is-horizontal .sd-choice-opt:last-child .sd-radio {
+  border-radius: 0 var(--sd-radius-sm, 4px) var(--sd-radius-sm, 4px) 0;
+}
+.sd-radio-group.is-button.is-horizontal .sd-choice-opt + .sd-choice-opt .sd-radio {
+  margin-left: -1px;
+}
+.sd-radio-group.is-button.is-vertical .sd-choice-opt:first-child .sd-radio {
+  border-radius: var(--sd-radius-sm, 4px) var(--sd-radius-sm, 4px) 0 0;
+}
+.sd-radio-group.is-button.is-vertical .sd-choice-opt:last-child .sd-radio {
+  border-radius: 0 0 var(--sd-radius-sm, 4px) var(--sd-radius-sm, 4px);
+}
+.sd-radio-group.is-button.is-vertical .sd-choice-opt + .sd-choice-opt .sd-radio {
+  margin-top: -1px;
+}
+.sd-radio-group.is-border {
+  gap: 8px;
+}
+.sd-radio-group.is-border .sd-radio {
+  border-radius: var(--sd-radius-sm, 4px);
+}
+.sd-radio-group.is-button .sd-radio__control,
+.sd-radio-group.is-border .sd-radio__control {
+  display: none;
+}
+.sd-radio-group.is-button .sd-radio[data-state='checked'],
+.sd-radio-group.is-border .sd-radio[data-state='checked'] {
+  z-index: 1;
+  border-color: var(--sd-comp-Radio-color-primary, var(--sd-color-primary));
+  background: var(--sd-comp-Radio-color-primary, var(--sd-color-primary));
+  color: var(--sd-color-primary-fg, #fff);
+}
+.sd-radio-group.is-button .sd-radio[data-state='checked'] .sd-radio__label,
+.sd-radio-group.is-border .sd-radio[data-state='checked'] .sd-radio__label {
+  color: inherit;
 }
 
 .sd-radio__indicator {
@@ -1501,7 +1564,73 @@ textarea.sd-control {
   font-weight: 400;
 }
 
+/* ========== Money / System / Formula ========== */
+.sd-money {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.sd-money__prefix {
+  flex: none;
+  color: var(--sd-color-muted, #8f959e);
+  font-size: 14px;
+}
+.sd-money .sd-number {
+  flex: 1;
+  min-width: 0;
+}
+.sd-system,
+.sd-formula {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--sd-color-border, #d0d3d6);
+  border-radius: var(--sd-radius-sm, 4px);
+  background: var(--sd-color-surface, #f7f8fa);
+  color: var(--sd-color-fg, #1f1f1f);
+  font-variant-numeric: tabular-nums;
+}
+.sd-formula__mark {
+  color: var(--sd-color-primary, #107fff);
+  font-weight: 600;
+}
+.sd-richtext-preview {
+  min-height: 80px;
+  padding: 8px 10px;
+  border: 1px solid var(--sd-color-border, #d0d3d6);
+  border-radius: var(--sd-radius-sm, 4px);
+  background: var(--sd-color-bg, #fff);
+}
+.sd-select__empty {
+  padding: 10px 12px;
+  color: var(--sd-color-muted, #8f959e);
+  font-size: 13px;
+}
+
 /* ========== Upload · 氚云横向虚线拖放条 ========== */
+.sd-upload__pick {
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--sd-comp-Upload-color-primary, var(--sd-color-primary, #107fff));
+  border-radius: var(--sd-radius-sm, 4px);
+  background: var(--sd-color-bg, #fff);
+  color: var(--sd-comp-Upload-color-primary, var(--sd-color-primary, #107fff));
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sd-upload__pick:hover:not(:disabled) {
+  background: var(--sd-color-primary-soft, #f3f7ff);
+}
+.sd-upload__pick:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .sd-upload {
   width: 100%;
   min-width: 0;
@@ -1544,14 +1673,14 @@ textarea.sd-control {
 
 .sd-upload__strip:hover:not(.is-locked):not(.is-paste-ready),
 .sd-upload.is-dragover .sd-upload__strip {
-  border-color: var(--sd-color-primary, #3370ff);
+  border-color: var(--sd-comp-Upload-color-primary, var(--sd-color-primary, #3370ff));
   background: var(--sd-color-primary-soft, #eef3ff);
 }
 
 /* 粘贴就绪：蓝虚线 + 浅蓝底 + 居中 ⌘/Ctrl+V */
 .sd-upload__strip.is-paste-ready {
   justify-content: center;
-  border-color: var(--sd-color-primary, #3370ff);
+  border-color: var(--sd-comp-Upload-color-primary, var(--sd-color-primary, #3370ff));
   background: var(--sd-color-primary-soft, #eef3ff);
   cursor: text;
 }
@@ -1564,7 +1693,7 @@ textarea.sd-control {
 .sd-upload__strip-paste {
   font-size: var(--sd-font-size-sm, 13px);
   font-weight: 400;
-  color: var(--sd-color-primary, #3370ff);
+  color: var(--sd-comp-Upload-color-primary, var(--sd-color-primary, #3370ff));
   line-height: 1.4;
   user-select: none;
 }
@@ -1594,9 +1723,9 @@ textarea.sd-control {
 
 .sd-upload__strip:hover:not(.is-locked) .sd-upload__strip-plus,
 .sd-upload.is-dragover .sd-upload__strip-plus {
-  border-color: var(--sd-color-primary, #3370ff);
-  color: var(--sd-color-primary, #3370ff);
-  -webkit-text-fill-color: var(--sd-color-primary, #3370ff);
+  border-color: var(--sd-comp-Upload-color-primary, var(--sd-color-primary, #3370ff));
+  color: var(--sd-comp-Upload-color-primary, var(--sd-color-primary, #3370ff));
+  -webkit-text-fill-color: var(--sd-comp-Upload-color-primary, var(--sd-color-primary, #3370ff));
 }
 
 .sd-upload__strip-main {

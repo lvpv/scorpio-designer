@@ -3,7 +3,7 @@
  * 设计器与渲染器通过 provide(fieldAdaptersKey, adapters) 注入。
  */
 import type { InjectionKey } from 'vue'
-import type { UploadFileItem } from './types'
+import type { SelectOption, UploadFileItem } from './types'
 
 export type ScanResult = { text: string }
 
@@ -43,6 +43,27 @@ export type FieldAdapters = {
    * - 函数不可进 schema；周末请用属性「禁用周末」，复杂规则再 provide 本钩子
    */
   disabledDate?: (ymd: string) => boolean
+  /**
+   * 远程下拉选项（对齐 EP remote-method）
+   * - Select props.remote=true 时按关键字查询
+   * - 函数不可进 schema
+   */
+  remoteOptions?: (ctx: {
+    fieldCode: string
+    query: string
+  }) => Promise<SelectOption[] | null>
+  /** 字典下拉：按 dictType 拉选项 */
+  listDictItems?: (dictType: string) => Promise<SelectOption[] | null>
+  /** 系统字段只读值：createdAt / createdBy / … */
+  getSystemValue?: (key: string) => unknown
+  /**
+   * 公式 / 汇总上下文（主表 values + 子表行）
+   * 由设计器预览 / 渲染器 provide
+   */
+  getFormulaContext?: () => {
+    values: Record<string, unknown>
+    subTables?: Record<string, Record<string, unknown>[]>
+  }
 }
 
 export const fieldAdaptersKey: InjectionKey<FieldAdapters> =
@@ -57,6 +78,14 @@ export function missingAdapterHint(kind: keyof FieldAdapters): string {
     upload: '未注入上传适配器：将使用本地文件列表',
     previewFile: '未注入文件预览适配器：不可预览文件将触发下载',
     disabledDate: '未注入 disabledDate：日历仅受 min/max / disablePast/Future 约束',
+    remoteOptions:
+      '未注入 remoteOptions：远程下拉无数据，请 provide(fieldAdaptersKey, { remoteOptions })',
+    listDictItems:
+      '未注入 listDictItems：字典下拉无数据，请 provide(fieldAdaptersKey, { listDictItems })',
+    getSystemValue:
+      '未注入 getSystemValue：系统字段将显示占位，请 provide(fieldAdaptersKey, { getSystemValue })',
+    getFormulaContext:
+      '未注入 getFormulaContext：公式将显示占位，请 provide(fieldAdaptersKey, { getFormulaContext })',
   }
   return map[kind]
 }

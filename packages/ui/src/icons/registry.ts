@@ -447,12 +447,24 @@ const I = {
     ['circle', { cx: '9', cy: '9', r: '2' }],
     ['path', { d: 'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21' }],
   ],
+  /** 地址 · 房屋（省市区），与位置定位针区分 */
   address: [
-    ['path', { d: 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0' }],
-    ['circle', { cx: '12', cy: '10', r: '3' }],
+    ['path', { d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' }],
+    [
+      'path',
+      {
+        d: 'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+      },
+    ],
   ],
+  /** 位置 · 地图钉（定位坐标） */
   location: [
-    ['path', { d: 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0' }],
+    [
+      'path',
+      {
+        d: 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0',
+      },
+    ],
     ['circle', { cx: '12', cy: '10', r: '3' }],
   ],
   groupTitle: [
@@ -517,8 +529,11 @@ const FIELD_ICON: Record<string, BuiltinIconName> = {
   input: 'input',
   textarea: 'textarea',
   number: 'number',
+  money: 'number',
   select: 'select',
+  dictSelect: 'select',
   date: 'date',
+  dateRange: 'date',
   switch: 'switch',
   color: 'palette',
   radio: 'radio',
@@ -527,10 +542,16 @@ const FIELD_ICON: Record<string, BuiltinIconName> = {
   imageUpload: 'imageUpload',
   address: 'address',
   location: 'location',
+  richText: 'description',
+  system: 'info',
+  formula: 'number',
+  summary: 'number',
+  relatedForm: 'link',
   groupTitle: 'groupTitle',
   description: 'description',
   column: 'layout',
   tabs: 'tabs',
+  subTable: 'layout',
 }
 
 export function iconForField(type: string): BuiltinIconName {

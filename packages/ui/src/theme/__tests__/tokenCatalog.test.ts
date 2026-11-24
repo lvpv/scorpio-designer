@@ -99,7 +99,7 @@ describe('createTheme · Ant ConfigProvider-style', () => {
     expect(el.style.getPropertyValue('--sd-comp-Button-not-a-token')).toBe('')
   })
 
-  it('Input/Select/Switch CSS read --sd-comp-*', () => {
+  it('Input/Select/Switch/Radio/Upload CSS read --sd-comp-*', () => {
     const css = readFileSync(
       new URL('../../styles/tokens.css', import.meta.url),
       'utf8',
@@ -108,6 +108,9 @@ describe('createTheme · Ant ConfigProvider-style', () => {
     expect(css).toMatch(/--sd-comp-Select-color-primary/)
     expect(css).toMatch(/--sd-comp-Switch-color-primary/)
     expect(css).toMatch(/--sd-comp-DatePicker-color-primary/)
+    expect(css).toMatch(/--sd-comp-Radio-color-primary/)
+    expect(css).toMatch(/--sd-comp-Checkbox-color-primary/)
+    expect(css).toMatch(/--sd-comp-Upload-color-primary/)
   })
 
   it('Pagination primitive reads --sd-comp-Pagination-*', () => {

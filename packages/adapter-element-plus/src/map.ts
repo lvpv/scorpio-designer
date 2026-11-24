@@ -31,9 +31,13 @@ export function epComponentForType(type: string): EpComponentName | null {
     case 'location':
       return 'ElInput'
     case 'number':
+    case 'money':
       return 'ElInputNumber'
     case 'select':
+    case 'dictSelect':
       return 'ElSelect'
+    case 'richText':
+      return 'ElInput'
     case 'date':
     case 'dateRange':
       return 'ElDatePicker'

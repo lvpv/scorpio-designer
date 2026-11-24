@@ -105,6 +105,11 @@ export { default as SdDescription } from './components/SdDescription.vue'
 export { default as SdColumn } from './components/SdColumn.vue'
 export { default as SdTabs } from './components/SdTabs.vue'
 export { default as SdSubTable } from './components/SdSubTable.vue'
+export { default as SdMoney } from './components/SdMoney.vue'
+export { default as SdDictSelect } from './components/SdDictSelect.vue'
+export { default as SdSystem } from './components/SdSystem.vue'
+export { default as SdRichText } from './components/SdRichText.vue'
+export { default as SdFormula } from './components/SdFormula.vue'
 
 /** shadcn 思路基础件（源码内置，供设计器壳与后续控件复用） */
 export { default as SdInputPrimitive } from './primitives/SdInputPrimitive.vue'
@@ -191,14 +196,19 @@ export {
   normalizeDateDisplayFormat,
   normalizeDatePickerKind,
   isDateRangeKind,
+  isDateMultiKind,
+  isQuarterKind,
   DATE_RANGE_KINDS,
+  DATE_MULTI_KINDS,
   panelModeForFormat,
   panelModeForPicker,
   parseDateTime,
+  parseQuarter,
   placeholderForPicker,
   resolveDatePicker,
   todayYmd,
   toIsoWeekString,
+  toQuarterString,
   toYmd,
 } from './dateFormat'
 export type {
