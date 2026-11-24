@@ -1,0 +1,105 @@
+.sd-flow-viewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: auto;
+  background-color: #f0f2f5;
+  background-image: radial-gradient(rgba(31, 35, 41, 0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.sd-flow-viewer__edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sd-flow-viewer__edge {
+  fill: none;
+  stroke: #2d7bff;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sd-flow-viewer__edge.dashed {
+  stroke-dasharray: 5, 3;
+}
+
+.sd-flow-viewer__edge.is-done {
+  stroke: #6bcf9a;
+}
+
+.sd-flow-viewer__edge.is-active {
+  stroke: #2d7bff;
+  stroke-width: 1.5;
+}
+
+.sd-flow-viewer__edge.is-todo {
+  stroke: #c9cdd4;
+}
+
+.sd-flow-viewer__arrow {
+  fill: #2d7bff;
+}
+
+.sd-flow-viewer__arrow.is-done {
+  fill: #6bcf9a;
+}
+
+.sd-flow-viewer__arrow.is-todo {
+  fill: #c9cdd4;
+}
+
+.sd-flow-viewer__node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 10px;
+  border: 1px solid #c9cdd4;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(31, 35, 41, 0.04);
+  font: 500 13px/1.2 var(--sd-font-family, system-ui);
+  color: rgb(48, 66, 101);
+}
+
+.sd-flow-viewer__node .logo {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: #2d7bff;
+}
+
+.sd-flow-viewer__node .label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-flow-viewer__node.is-done {
+  border-color: #6bcf9a;
+  background: #e9f8ef;
+}
+
+.sd-flow-viewer__node.is-done .logo {
+  background: #6bcf9a;
+}
+
+.sd-flow-viewer__node.is-active {
+  border-color: #2d7bff;
+  box-shadow: 0 0 0 2px rgba(45, 123, 255, 0.18);
+}
+
+.sd-flow-viewer__node.is-todo {
+  opacity: 0.88;
+  border-color: #d0d3d6;
+}

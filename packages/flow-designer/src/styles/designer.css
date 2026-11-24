@@ -1,0 +1,449 @@
+.sd-flow {
+  --sd-flow-bg: var(--sd-color-app, #f2f3f5);
+  --sd-flow-paper: #fff;
+  --sd-flow-node-border: var(--sd-color-border-strong, #c9cdd4);
+  --sd-flow-node-selected: var(--sd-color-primary, #3370ff);
+  --sd-flow-edge: var(--sd-color-muted, #8f959e);
+  --sd-flow-edge-selected: var(--sd-color-warning, #ff7d00);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--sd-flow-paper);
+  color: var(--sd-color-fg, #1f2329);
+  font: var(--sd-font-size-sm, 13px) var(--sd-font-family, system-ui);
+}
+
+.sd-flow__bench {
+  --sd-panel-left: 200px;
+  --sd-panel-right: 300px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--sd-panel-left) minmax(0, 1fr) var(--sd-panel-right);
+  background: var(--sd-flow-bg);
+  overflow: hidden;
+}
+.sd-flow__bench.is-resizing {
+  cursor: col-resize;
+}
+.sd-flow__bench.is-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+.sd-flow__bench.no-left {
+  grid-template-columns: minmax(0, 1fr) var(--sd-panel-right);
+}
+.sd-flow__bench.no-right {
+  grid-template-columns: var(--sd-panel-left) minmax(0, 1fr);
+}
+.sd-flow__bench.no-left.no-right {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sd-flow__center {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sd-flow__canvas-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--sd-color-border, #e5e6eb);
+  background: var(--sd-color-panel, #fff);
+}
+
+.sd-flow__bar-left,
+.sd-flow__bar-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.sd-flow__sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 8px;
+  background: var(--sd-color-divider, #eff0f1);
+}
+
+.sd-flow__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--sd-radius-xs, 4px);
+  background: transparent;
+  color: var(--sd-color-secondary, #646a73);
+  font: 500 12px var(--sd-font-family, system-ui);
+  cursor: pointer;
+  transition:
+    color 140ms var(--sd-ease),
+    background 140ms var(--sd-ease);
+}
+.sd-flow__tool:hover:not(:disabled) {
+  color: var(--sd-color-fg, #1f2329);
+  background: var(--sd-color-hover, #f2f3f5);
+}
+.sd-flow__tool:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+.sd-flow__tool.is-on,
+.sd-flow__tool--primary {
+  color: var(--sd-color-primary, #3370ff);
+  font-weight: 600;
+}
+.sd-flow__tool.is-on {
+  background: var(--sd-color-primary-soft, #eef3ff);
+}
+.sd-flow__tool--primary:hover:not(:disabled) {
+  background: var(--sd-color-primary-soft, #eef3ff);
+}
+
+.sd-flow__resize {
+  position: absolute;
+  z-index: 11;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  background: transparent;
+}
+.sd-flow__resize::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+  background: transparent;
+  transition: background 120ms ease;
+}
+.sd-flow__resize:hover::after,
+.sd-flow__bench.is-resizing .sd-flow__resize::after {
+  background: var(--sd-color-primary, #2d7bff);
+}
+.sd-flow__resize--left {
+  left: calc(var(--sd-panel-left) - 3px);
+}
+.sd-flow__resize--right {
+  right: calc(var(--sd-panel-right) - 3px);
+}
+/* 分隔线上的胶囊折叠钮（与表单设计器同款） */
+.sd-flow__fold {
+  position: absolute;
+  z-index: 12;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--sd-fold-width, 14px);
+  height: var(--sd-fold-height, 40px);
+  padding: 0;
+  border: 1px solid var(--sd-fold-border, var(--sd-color-border, #e5e6eb));
+  border-radius: var(--sd-fold-radius, 999px);
+  background: var(--sd-fold-bg, var(--sd-color-bg, #fff));
+  color: var(--sd-fold-fg, var(--sd-color-secondary, #646a73));
+  cursor: pointer;
+  box-shadow: var(--sd-fold-shadow, 0 1px 3px rgba(31, 35, 41, 0.08));
+  transition:
+    color 140ms var(--sd-ease),
+    border-color 140ms var(--sd-ease),
+    background 140ms var(--sd-ease),
+    box-shadow 140ms var(--sd-ease);
+}
+.sd-flow__fold:hover {
+  color: var(--sd-color-primary, #3370ff);
+  border-color: var(--sd-color-primary-soft-2, #dce6ff);
+  background: var(--sd-color-primary-soft, #eef3ff);
+  box-shadow: 0 2px 8px rgba(51, 112, 255, 0.14);
+}
+.sd-flow__fold--left {
+  left: var(--sd-panel-left);
+  transform: translate(-50%, -50%);
+}
+.sd-flow__bench.no-left .sd-flow__fold--left {
+  left: 0;
+  transform: translate(0, -50%);
+}
+.sd-flow__fold--right {
+  right: var(--sd-panel-right);
+  transform: translate(50%, -50%);
+}
+.sd-flow__bench.no-right .sd-flow__fold--right {
+  right: 0;
+  transform: translate(0, -50%);
+}
+
+.sd-flow__left,
+.sd-flow__right {
+  min-width: 0;
+  background: var(--sd-color-panel, #fff);
+  border-color: var(--sd-color-border, #e5e6eb);
+  overflow: auto;
+  container-type: inline-size;
+}
+
+.sd-flow__left {
+  border-right: 1px solid var(--sd-color-border, #e5e6eb);
+  padding: 12px;
+  container-name: sd-flow-left;
+}
+
+.sd-flow__right {
+  border-left: 1px solid var(--sd-color-border, #e5e6eb);
+  padding: 12px;
+  container-name: sd-flow-right;
+}
+
+.sd-flow__stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+  background: var(--sd-flow-bg);
+}
+
+.sd-flow__tabs {
+  display: flex;
+  gap: 0;
+  margin: -4px 0 14px;
+  border-bottom: 1px solid var(--sd-color-border, #e5e6eb);
+}
+
+.sd-flow__tab {
+  flex: 1;
+  height: 36px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  font: 500 13px/36px var(--sd-font-family, system-ui);
+  color: var(--sd-color-secondary, #646a73);
+  cursor: pointer;
+  transition: color 140ms var(--sd-ease);
+}
+
+.sd-flow__tab:hover:not(:disabled) {
+  color: var(--sd-color-fg);
+}
+
+.sd-flow__tab.on {
+  color: var(--sd-color-primary, #3370ff);
+  border-bottom-color: var(--sd-color-primary, #3370ff);
+  font-weight: 600;
+}
+
+.sd-flow__tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sd-flow__select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  margin-bottom: 12px;
+  padding: 0 8px;
+  border: 1px solid var(--sd-color-border, #e5e6eb);
+  border-radius: 4px;
+  font: inherit;
+  background: var(--sd-color-bg, #fff);
+}
+
+.sd-flow__shelf-ico {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #8f959e;
+}
+
+.sd-flow__shelf-ico[data-tone='fill'],
+.sd-flow__shelf-ico[data-tone='approver'] {
+  background: #2d7bff;
+}
+.sd-flow__shelf-ico[data-tone='join'] {
+  background: #ff7d00;
+}
+.sd-flow__shelf-ico[data-tone='copy'] {
+  background: #7c3aed;
+}
+.sd-flow__shelf-ico[data-tone='sub'] {
+  background: #0ea5e9;
+}
+
+.sd-flow__shelf-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sd-color-secondary, #646a73);
+}
+
+.sd-flow__shelf-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 6px;
+  height: 36px;
+  border: 1px solid var(--sd-color-border, #e5e6eb);
+  border-radius: 4px;
+  background: var(--sd-color-bg, #fff);
+  text-align: left;
+  padding: 0 10px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sd-flow__shelf-item:hover {
+  border-color: var(--sd-color-primary, #2d7bff);
+  color: var(--sd-color-primary, #2d7bff);
+}
+
+.sd-flow__hint {
+  margin: 0;
+  color: var(--sd-color-muted, #8f959e);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sd-flow__props label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--sd-color-secondary, #646a73);
+}
+
+/* D10：属性面板控件对齐 @scorpio/ui .sd-control 观感 */
+.sd-flow__props input,
+.sd-flow__props textarea,
+.sd-flow__props select,
+.sd-flow-panel input,
+.sd-flow-panel textarea,
+.sd-flow-panel select,
+.sd-modal input,
+.sd-modal textarea,
+.sd-modal select {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--sd-color-border, #d0d7de);
+  border-radius: var(--sd-radius-xs, 6px);
+  font: 13px var(--sd-font-family, inherit);
+  background: var(--sd-color-bg, #fff);
+  color: var(--sd-color-fg, #1f2329);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.sd-flow__props input,
+.sd-flow-panel input,
+.sd-flow-panel select,
+.sd-modal input:not([type='checkbox']):not([type='radio']),
+.sd-modal select {
+  height: var(--sd-control-height, 32px);
+}
+
+.sd-flow__props input:hover:not(:disabled),
+.sd-flow__props textarea:hover:not(:disabled),
+.sd-flow__props select:hover:not(:disabled),
+.sd-flow-panel input:hover:not(:disabled),
+.sd-flow-panel textarea:hover:not(:disabled),
+.sd-flow-panel select:hover:not(:disabled),
+.sd-modal input:hover:not(:disabled),
+.sd-modal textarea:hover:not(:disabled),
+.sd-modal select:hover:not(:disabled) {
+  border-color: var(--sd-color-primary, #2d7bff);
+}
+
+.sd-flow__props input:focus,
+.sd-flow__props textarea:focus,
+.sd-flow__props select:focus,
+.sd-flow-panel input:focus,
+.sd-flow-panel textarea:focus,
+.sd-flow-panel select:focus,
+.sd-modal input:focus,
+.sd-modal textarea:focus,
+.sd-modal select:focus {
+  outline: none;
+  border-color: var(--sd-color-primary, #2d7bff);
+  box-shadow: 0 0 0 2px var(--sd-color-ring, rgba(45, 123, 255, 0.22));
+}
+
+.sd-flow-panel textarea,
+.sd-modal textarea {
+  height: auto;
+  min-height: 64px;
+  padding: 8px 12px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.sd-flow-panel label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--sd-color-secondary, #646a73);
+}
+
+.sd-flow-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.sd-flow-panel__h {
+  margin: 12px 0 8px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--sd-color-secondary, #646a73);
+}
+
+.sd-flow-panel__hint {
+  margin: -4px 0 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sd-color-muted, #8f959e);
+}
+
+.sd-flow__align {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.sd-flow__align button {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--sd-color-border, #e5e6eb);
+  border-radius: 4px;
+  background: var(--sd-color-bg, #fff);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sd-flow__align button:hover {
+  border-color: var(--sd-color-primary, #2d7bff);
+  color: var(--sd-color-primary, #2d7bff);
+}
