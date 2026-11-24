@@ -41,6 +41,7 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(primitive).toMatch(/applyShortcut/)
     expect(primitive).toMatch(/unlinkPanels/)
     expect(primitive).toMatch(/linkRightToLeft|afterLeftNav/)
+    expect(primitive).toMatch(/disabledDate/)
   })
 
   it('datetime spinner follows calendar height and columns scroll', () => {
@@ -65,6 +66,13 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(field).toMatch(/disablePast/)
     expect(field).toMatch(/disableFuture/)
     expect(field).toMatch(/unlinkPanels/)
+    expect(field).toMatch(/fieldAdaptersKey/)
+    expect(field).toMatch(/disabledDate/)
+  })
+
+  it('fieldAdapters exposes disabledDate host hook', () => {
+    const adapters = readFileSync(join(dir, '../../fieldAdapters.ts'), 'utf8')
+    expect(adapters).toMatch(/disabledDate\?:\s*\(ymd: string\)\s*=>\s*boolean/)
   })
 
   it('builtins register date + dateRange shelves', () => {

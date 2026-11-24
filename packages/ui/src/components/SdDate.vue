@@ -7,7 +7,7 @@
  *   - dateRange → daterange / datetimerange / monthrange / yearrange
  * - 氚云 displayFormat / defaultToday 叠在 picker 之上
  */
-import { computed, onMounted, watch } from 'vue'
+import { computed, inject, onMounted, watch } from 'vue'
 import type { SdFieldProps } from '../types'
 import {
   fieldDisabled,
@@ -23,12 +23,14 @@ import {
   todayYmd,
   type DatePickerKind,
 } from '../dateFormat'
+import { fieldAdaptersKey } from '../fieldAdapters'
 import SdFieldLabel from './SdFieldLabel.vue'
 import SdDatePrimitive from '../primitives/SdDatePrimitive.vue'
 import type { DateModel } from '../primitives/SdDatePrimitive.vue'
 
 const props = defineProps<SdFieldProps>()
 const emit = defineEmits<{ 'update:modelValue': [value: DateModel] }>()
+const adapters = inject(fieldAdaptersKey, null)
 
 const picker = computed<DatePickerKind>(() => {
   const fromProp = props.node.props?.picker
@@ -147,6 +149,7 @@ watch([defaultToday, picker], () => applyDefaultToday())
       :unlink-panels="isRange && unlinkPanels"
       :min="boundMin"
       :max="boundMax"
+      :disabled-date="adapters?.disabledDate"
       @update:model-value="emit('update:modelValue', $event)"
     />
   </div>

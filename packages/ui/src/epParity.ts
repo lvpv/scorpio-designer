@@ -53,7 +53,14 @@ export const EP_PARITY: EpParityItem[] = [
     ep: 'DatePicker',
     attr: 'disabled-date (disablePast/Future)',
     status: 'done',
-    note: '布尔约束映射 min/max；自定义函数 later',
+    note: '布尔 → min/max；自定义见 adapters.disabledDate',
+  },
+  {
+    control: 'date',
+    ep: 'DatePicker',
+    attr: 'disabled-date (host fn)',
+    status: 'done',
+    note: 'fieldAdapters.disabledDate(ymd)；与 min/max 叠加',
   },
   {
     control: 'dateRange',

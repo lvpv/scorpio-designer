@@ -36,6 +36,13 @@ export type FieldAdapters = {
    * 图片类由组件内置灯箱处理，不会走到此钩子。
    */
   previewFile?: (file: UploadFileItem) => Promise<FilePreviewResult | void>
+  /**
+   * 自定义禁用日期（对齐 EP disabled-date）
+   * - 入参为 `yyyy-MM-dd`；返回 true 表示不可选
+   * - 与 props.disablePast / disableFuture / min / max 叠加（任一命中即禁用）
+   * - 函数不可进 schema，由宿主 provide 注入
+   */
+  disabledDate?: (ymd: string) => boolean
 }
 
 export const fieldAdaptersKey: InjectionKey<FieldAdapters> =
@@ -49,6 +56,7 @@ export function missingAdapterHint(kind: keyof FieldAdapters): string {
     pickLocation: '未注入地图适配器：请 provide(fieldAdaptersKey, { pickLocation })',
     upload: '未注入上传适配器：将使用本地文件列表',
     previewFile: '未注入文件预览适配器：不可预览文件将触发下载',
+    disabledDate: '未注入 disabledDate：日历仅受 min/max / disablePast/Future 约束',
   }
   return map[kind]
 }

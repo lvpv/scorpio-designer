@@ -65,6 +65,8 @@ const props = withDefaults(
     showShortcuts?: boolean
     /** 区间双面板解除联动（EP unlink-panels）；默认联动，右面板=左+1 */
     unlinkPanels?: boolean
+    /** 自定义禁用日（yyyy-MM-dd → true=禁用）；与 min/max 叠加 */
+    disabledDate?: (ymd: string) => boolean
   }>(),
   {
     modelValue: null,
@@ -254,6 +256,7 @@ function isOutOfRange(ymd: string) {
   const day = ymd.slice(0, 10)
   if (props.min && day < props.min.slice(0, 10)) return true
   if (props.max && day > props.max.slice(0, 10)) return true
+  if (props.disabledDate?.(day)) return true
   return false
 }
 
