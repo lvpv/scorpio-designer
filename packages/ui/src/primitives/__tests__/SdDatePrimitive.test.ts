@@ -46,6 +46,12 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(tokens).toMatch(/\.sd-date__spinner-col\s*\{[^}]*overflow-y:\s*auto/s)
   })
 
+  it('spinner scrollbar reserves gutter (no hover layout shift)', () => {
+    expect(tokens).toMatch(/\.sd-date__spinner-col\s*\{[^}]*scrollbar-gutter:\s*stable/s)
+    expect(tokens).toMatch(/\.sd-date__spinner-col::-webkit-scrollbar\s*\{[^}]*width:\s*5px/s)
+    expect(tokens).not.toMatch(/\.sd-date__spinner-col::-webkit-scrollbar\s*\{[^}]*width:\s*0/s)
+  })
+
   it('SdDate reads props.picker and supports dateRange type', () => {
     expect(field).toMatch(/normalizeDatePickerKind/)
     expect(field).toMatch(/props\.picker/)

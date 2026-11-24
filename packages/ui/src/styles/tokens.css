@@ -2751,23 +2751,19 @@ textarea.sd-control {
   scroll-snap-type: y proximity;
   border-right: 1px solid var(--sd-color-border);
   padding: 6px 0;
-  /* 默认隐藏滚动条，滚动/悬停时出现 */
-  scrollbar-width: none;
+  /* 始终预留薄滚动条槽位，悬停只改透明度，避免内容左右抖动 */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
 }
 .sd-date__spinner-col:last-child {
   border-right: 0;
 }
 .sd-date__spinner-col.is-scrolling,
 .sd-date__spinner-col:hover {
-  scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
 }
 .sd-date__spinner-col::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-.sd-date__spinner-col.is-scrolling::-webkit-scrollbar,
-.sd-date__spinner-col:hover::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
