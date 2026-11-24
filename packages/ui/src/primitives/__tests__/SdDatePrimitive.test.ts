@@ -35,6 +35,9 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(primitive).toMatch(/sd-date__day-inner/)
     expect(primitive).toMatch(/monthrange/)
     expect(primitive).toMatch(/yearrange/)
+    expect(primitive).toMatch(/showShortcuts/)
+    expect(primitive).toMatch(/sd-date__shortcuts/)
+    expect(primitive).toMatch(/applyShortcut/)
   })
 
   it('SdDate reads props.picker and supports dateRange type', () => {
@@ -42,6 +45,9 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(field).toMatch(/props\.picker/)
     expect(field).toMatch(/dateRange/)
     expect(field).toMatch(/daterange/)
+    expect(field).toMatch(/showShortcuts|shortcuts/)
+    expect(field).toMatch(/disablePast/)
+    expect(field).toMatch(/disableFuture/)
   })
 
   it('builtins register date + dateRange shelves', () => {

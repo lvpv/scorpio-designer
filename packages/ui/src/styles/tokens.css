@@ -2604,6 +2604,47 @@ textarea.sd-control {
   box-sizing: border-box;
 }
 
+.sd-date__panel.has-shortcuts {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: auto;
+  min-width: 414px;
+}
+
+.sd-date__shortcuts {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 88px;
+  padding: 8px 6px;
+  border-right: 1px solid var(--sd-color-divider, #eff0f1);
+  background: var(--sd-color-surface, #f7f8fa);
+}
+
+.sd-date__shortcut {
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--sd-radius-xs, 4px);
+  background: transparent;
+  color: var(--sd-color-secondary, #646a73);
+  font: 500 12px/1 var(--sd-font-family);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sd-date__shortcut:hover {
+  color: var(--sd-comp-DatePicker-color-primary, var(--sd-color-primary));
+  background: var(--sd-color-primary-soft, #f3f7ff);
+}
+
+.sd-date__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 /* 单月面板不跟触发器同宽 */
 .sd-date__panel:not(.is-range):not(.has-time) {
   min-width: 0;

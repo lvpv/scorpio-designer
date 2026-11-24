@@ -208,6 +208,9 @@ export type {
   ParsedDateTime,
 } from './dateFormat'
 
+export { builtinDateShortcuts } from './dateShortcuts'
+export type { DateShortcutItem, DateShortcutValue } from './dateShortcuts'
+
 export {
   COLUMN_RATIO_PRESETS,
   gridTemplateFromRatio,

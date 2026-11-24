@@ -17,9 +17,9 @@
 | 已拍板 | A～F → `docs/01-strategy/26-已拍板摘要.md` |
 | 表单 | M0～M4 ✅；P0/P1 大部分 ✅；布局/折叠/拖宽 ✅ |
 | 主题 | 主题编辑器 + 暗色切换 + `applyColorMode` / `SdConfigProvider` ✅ |
-| **刚落地** | **数字加深**：`valueOnClear`（空/min/max/自定义）进属性面板；`controlsPosition` 两侧=左减右增 |
-| **刚落地** | Pagination `--sd-comp-*`；地址 filterable；`:field-adapters`；theme.components 扩面 |
-| **下一步** | ① 日期 shortcuts/disabledDate（later）或其它控件皮肤 ② 描述编辑器工具栏裁剪（待测完） ③ 子表汇总（延期） |
+| **刚落地** | **日期加深**：`shortcuts` 侧栏快捷项；`disablePast` / `disableFuture` |
+| **刚落地** | 数字 valueOnClear + 两侧步进；Pagination `--sd-comp-*` |
+| **下一步** | ① unlink-panels / 自定义 disabledDate（later）② 描述编辑器工具栏裁剪（待测完） ③ 子表汇总（延期） |
 | playground | `http://127.0.0.1:5173/` |
 
 ## 已对齐（相对 docs/13 + lab 源码）

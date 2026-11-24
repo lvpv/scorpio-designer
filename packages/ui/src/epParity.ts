@@ -41,7 +41,26 @@ export const EP_PARITY: EpParityItem[] = [
   { control: 'dateRange', ep: 'DatePicker', attr: 'type=monthrange/yearrange', status: 'done' },
   { control: 'dateRange', ep: 'DatePicker', attr: 'start/end-placeholder/range-separator', status: 'done' },
   { control: 'date', ep: 'DatePicker', attr: 'type=dates/years/months/quarter*', status: 'later', note: '多选/季度二期' },
-  { control: 'date', ep: 'DatePicker', attr: 'shortcuts/disabled-date/unlink-panels', status: 'later' },
+  {
+    control: 'date',
+    ep: 'DatePicker',
+    attr: 'shortcuts',
+    status: 'done',
+    note: '内置快捷项 + props.shortcuts',
+  },
+  {
+    control: 'date',
+    ep: 'DatePicker',
+    attr: 'disabled-date (disablePast/Future)',
+    status: 'done',
+    note: '布尔约束映射 min/max；自定义函数 later',
+  },
+  {
+    control: 'date',
+    ep: 'DatePicker',
+    attr: 'unlink-panels',
+    status: 'later',
+  },
   // Switch
   { control: 'switch', ep: 'Switch', attr: 'inline-prompt / active-text', status: 'done' },
   { control: 'switch', ep: 'Switch', attr: 'active-value/inactive-value 非布尔', status: 'partial' },

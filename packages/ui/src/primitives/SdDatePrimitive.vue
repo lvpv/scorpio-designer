@@ -5,6 +5,7 @@
  * - 时分秒：滚轮列（spinner）+ 确定
  * - 周：整行高亮悬停/选中
  * - 区间：daterange / datetimerange / monthrange / yearrange
+ * - 快捷选项：对齐 EP shortcuts（侧栏）
  */
 import { computed, nextTick, ref, watch } from 'vue'
 import {
@@ -29,6 +30,10 @@ import {
   type DatePickerKind,
   type ParsedDateTime,
 } from '../dateFormat'
+import {
+  builtinDateShortcuts,
+  type DateShortcutItem,
+} from '../dateShortcuts'
 import { Popover } from '../shadcn'
 import SdIcon from '../icons/SdIcon.vue'
 
@@ -56,6 +61,8 @@ const props = withDefaults(
     displayFormat?: string
     /** 周起始：0=周日 … 6=周六；默认 1=周一（对齐 EP zh-CN / 氚云） */
     firstDayOfWeek?: number
+    /** 显示左侧快捷选项（EP shortcuts） */
+    showShortcuts?: boolean
   }>(),
   {
     modelValue: null,
@@ -70,6 +77,7 @@ const props = withDefaults(
     rangeSeparator: '至',
     displayFormat: '',
     firstDayOfWeek: 1,
+    showShortcuts: false,
   },
 )
 
@@ -245,6 +253,40 @@ function isOutOfRange(ymd: string) {
   if (props.max && day > props.max.slice(0, 10)) return true
   return false
 }
+
+const shortcutList = computed(() =>
+  props.showShortcuts ? builtinDateShortcuts(picker.value) : [],
+)
+const showShortcutBar = computed(() => shortcutList.value.length > 0)
+
+function applyShortcut(item: DateShortcutItem) {
+  if (locked.value) return
+  const v = item.value
+  if (Array.isArray(v)) {
+    draftRange.value = [v[0], v[1]]
+    rangePicking.value = null
+    emit('update:modelValue', [v[0], v[1]])
+    emit('change', [v[0], v[1]])
+  } else {
+    draftSingle.value = v
+    emit('update:modelValue', v)
+    emit('change', v)
+  }
+  open.value = false
+}
+
+const panelStyle = computed(() => {
+  const extra = showShortcutBar.value ? 92 : 0
+  if (isRange.value && picker.value !== 'datetimerange') {
+    const w = 646 + extra
+    return {
+      width: `${w}px`,
+      minWidth: `${w}px`,
+      maxWidth: `min(${w}px, 98vw)`,
+    }
+  }
+  return undefined
+})
 
 function buildCells(y: number, m: number): DayCell[] {
   const firstDow = new Date(y, m - 1, 1).getDay()
@@ -827,18 +869,31 @@ function pad2(n: number) {
             {
               'is-range': isRange,
               'has-time': picker === 'datetime' || picker === 'datetimerange',
+              'has-shortcuts': showShortcutBar,
             },
           ]"
           side="bottom"
           :side-offset="4"
           align="start"
           :avoid-collisions="true"
-          :style="
-            isRange && picker !== 'datetimerange'
-              ? { width: '646px', minWidth: '646px', maxWidth: 'min(646px, 98vw)' }
-              : undefined
-          "
+          :style="panelStyle"
         >
+          <aside
+            v-if="showShortcutBar"
+            class="sd-date__shortcuts"
+            aria-label="快捷选项"
+          >
+            <button
+              v-for="item in shortcutList"
+              :key="item.text"
+              type="button"
+              class="sd-date__shortcut"
+              @mousedown.prevent="applyShortcut(item)"
+            >
+              {{ item.text }}
+            </button>
+          </aside>
+          <div class="sd-date__main">
           <!-- ===== 区间 ===== -->
           <template v-if="isRange">
             <!-- monthrange -->
@@ -1322,6 +1377,7 @@ function pad2(n: number) {
               </button>
             </div>
           </template>
+          </div>
         </PopoverContent>
       </PopoverPortal>
     </div>

@@ -76,6 +76,19 @@ const displayFormat = computed(() => {
 })
 const defaultToday = computed(() => Boolean(props.node.props?.defaultToday))
 const isRange = computed(() => isDateRangeKind(picker.value))
+/** EP shortcuts：属性面板开关，默认关 */
+const showShortcuts = computed(() => Boolean(props.node.props?.shortcuts))
+/** 禁用今天之前 / 之后（映射到 primitive min/max） */
+const boundMin = computed(() => {
+  if (props.node.props?.min) return String(props.node.props.min)
+  if (props.node.props?.disablePast) return todayYmd()
+  return undefined
+})
+const boundMax = computed(() => {
+  if (props.node.props?.max) return String(props.node.props.max)
+  if (props.node.props?.disableFuture) return todayYmd()
+  return undefined
+})
 
 const model = computed<DateModel>(() => {
   const v = props.modelValue
@@ -128,6 +141,9 @@ watch([defaultToday, picker], () => applyDefaultToday())
       :range-separator="rangeSeparator"
       :display-format="displayFormat"
       :first-day-of-week="firstDayOfWeek"
+      :show-shortcuts="showShortcuts"
+      :min="boundMin"
+      :max="boundMax"
       @update:model-value="emit('update:modelValue', $event)"
     />
   </div>

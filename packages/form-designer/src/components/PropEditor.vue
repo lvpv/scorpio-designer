@@ -1011,6 +1011,36 @@ function moveTab(index: number, delta: number) {
           </div>
           <div
             v-if="
+              editors.includes('shortcuts') ||
+              editors.includes('disablePast') ||
+              editors.includes('disableFuture')
+            "
+            class="inspector-skin__row"
+          >
+            <SdLabel class="inspector-skin__label">日期约束</SdLabel>
+            <div class="inspector-skin__checks">
+              <SdCheckbox
+                v-if="editors.includes('shortcuts')"
+                :model-value="Boolean(node.props?.shortcuts)"
+                label="快捷选项"
+                @update:model-value="setProp('shortcuts', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('disablePast')"
+                :model-value="Boolean(node.props?.disablePast)"
+                label="禁用过去"
+                @update:model-value="setProp('disablePast', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('disableFuture')"
+                :model-value="Boolean(node.props?.disableFuture)"
+                label="禁用未来"
+                @update:model-value="setProp('disableFuture', $event)"
+              />
+            </div>
+          </div>
+          <div
+            v-if="
               isRangeField &&
               (editors.includes('startPlaceholder') ||
                 editors.includes('endPlaceholder'))
