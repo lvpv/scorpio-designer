@@ -4,7 +4,9 @@
   "description": "Scorpio designer core: form schema contract + plugin registry",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -38,5 +40,8 @@
   },
   "devDependencies": {
     "vue": "^3.5.22"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

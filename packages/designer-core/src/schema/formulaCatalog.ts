@@ -1447,15 +1447,6 @@ function inferFromTokens(tokens: FormulaLexToken[]): FormulaResultType {
   return 'text'
 }
 
-function inferExprResultType(
-  expr: string,
-  catalog?: FormulaCatalog,
-): FormulaResultType {
-  const { tokens, error } = lexFormulaTokens(String(expr || '').trim(), catalog)
-  if (error || !tokens.length) return 'text'
-  return inferFromTokens(tokens)
-}
-
 function inferExprParamType(
   expr: string,
   catalog?: FormulaCatalog,

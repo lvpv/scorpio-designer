@@ -3,8 +3,12 @@
   "version": "0.1.0",
   "description": "Scorpio flow designer shell",
   "type": "module",
-  "sideEffects": ["**/*.css"],
-  "files": ["dist"],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -32,5 +36,8 @@
   "devDependencies": {
     "vue": "^3.5.22",
     "vue-tsc": "^3.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

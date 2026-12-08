@@ -20,6 +20,7 @@ export type EpComponentName =
   | 'ElUpload'
   | 'ElTabs'
   | 'ElColorPicker'
+  | 'ElRate'
 
 export type EpOption = { label: string; value: string | number | boolean }
 

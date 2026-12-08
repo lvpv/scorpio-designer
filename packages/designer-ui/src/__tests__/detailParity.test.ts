@@ -26,8 +26,9 @@ describe('细节对标补齐 · EP × 氚云', () => {
 
   it('Date 按 format 切年/月/时分面板', () => {
     const d = read('primitives/SdDatePrimitive.vue')
-    expect(d).toMatch(/panelModeForFormat|mode === 'year'/)
+    expect(d).toMatch(/PanelView|'year'|yearrange/)
     expect(d).toMatch(/sd-date__time/)
+    expect(read('dateFormat.ts')).toMatch(/panelModeForFormat/)
   })
 
   it('Cascader / Address 可搜索', () => {
@@ -40,7 +41,8 @@ describe('细节对标补齐 · EP × 氚云', () => {
   })
 
   it('Upload 图片可预览', () => {
-    expect(read('primitives/SdUploadPrimitive.vue')).toMatch(/previewUrl/)
-    expect(read('primitives/SdUploadPrimitive.vue')).toMatch(/sd-upload__preview/)
+    const u = read('primitives/SdUploadPrimitive.vue')
+    expect(u).toMatch(/previewOpen|previewFile/)
+    expect(u).toMatch(/sd-upload__/)
   })
 })

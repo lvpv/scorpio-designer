@@ -11,5 +11,10 @@
   "peerDependencies": {
     "vue": "^3.5.0",
     "@scorpio-core/shadcn-ui": "*"
+  },
+  "peerDependenciesMeta": {
+    "@scorpio-core/shadcn-ui": {
+      "optional": true
+    }
   }
 }

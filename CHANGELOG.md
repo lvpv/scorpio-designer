@@ -3,9 +3,20 @@
 本仓库 `@scorpio/*` 包采用 **lockstep** 版本：一次发版所有公开包同号。  
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
-## [0.1.0] - 2026-11-21
+## [0.1.0] - 2026-12-09
 
-一期预发布（未 npm publish；workspace / 源码引用可用）。
+首发 npm（公开包 lockstep `0.1.0`）。后续改动再升 patch/minor。
+
+### Added（相对 2026-11-21 草案）
+
+- 公式编辑器 / 规则依赖图 / linkage `copy|setFormula`
+- 人员部门、关联表单插件、分片上传进度、窄屏布局
+- `flow-*` 二期主路径；`@scorpio/adapter-element-plus`、`@scorpio/plugin-related-form`
+- 宿主建物理表约定见 `docs/02-phase1/02-form-schema-v1.md`
+
+## [0.1.0-draft] - 2026-11-21
+
+一期预发布草案（当时未 npm publish；workspace / 源码引用可用）。
 
 ### Added
 

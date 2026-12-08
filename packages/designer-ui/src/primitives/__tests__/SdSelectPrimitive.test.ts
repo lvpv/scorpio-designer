@@ -26,7 +26,7 @@ describe('SdSelectPrimitive · Reka Select + 氚云/EP', () => {
 
   it('covers 氚云 colorful', () => {
     expect(primitive).toMatch(/colorful/)
-    expect(primitive).toMatch(/sd-select__dot/)
+    expect(primitive).toMatch(/sd-select__badge/)
     expect(field).toMatch(/colorful/)
   })
 
