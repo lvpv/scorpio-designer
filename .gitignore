@@ -1,29 +1,50 @@
 # deps & build
-node_modules
-dist
+node_modules/
+**/node_modules/
+dist/
+**/dist/
 *.tsbuildinfo
-.vite
-.turbo
-coverage
+.vite/
+.turbo/
+coverage/
+playwright-report/
+test-results/
 
 # packs / local
 *.tgz
 *.local
 .DS_Store
+Thumbs.db
 *.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# platform local persistence
 apps/platform-api/data/
 
-# env & editor noise
+# env & secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+id_rsa
+id_rsa.pub
+
+# editor / tooling (keep committed shared configs under .vscode/rules if already tracked)
 .idea/
+*.iml
 .pnpm-store/
 .tmp-img/
-*.iml
+.tmp/
+.cache/
+
+# OS
+.AppleDouble
+.LSOverride
 
 # 开源对照：各自带嵌套 .git，本地保留、不纳入本仓（见 reference/opensource/README.md）
 reference/opensource/form-create/
 reference/opensource/form-create-designer/
 reference/opensource/vue-form-making/
-
