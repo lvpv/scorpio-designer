@@ -27,8 +27,8 @@
 ## 宿主推荐用法
 
 ```ts
-import { createTheme, SdConfigProvider } from '@scorpio/ui'
-import '@scorpio/ui/style.css'
+import { createTheme, SdConfigProvider } from '@scorpio/designer-ui'
+import '@scorpio/designer-ui/style.css'
 
 // 生产：最小 Seed 集
 const theme = createTheme({

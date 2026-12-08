@@ -2,7 +2,7 @@
  * Schema 快照历史：支持 undo / redo。
  * 存 JSON 深拷贝，避免引用污染。
  */
-import type { FormSchema } from '@scorpio/core'
+import type { FormSchema } from '@scorpio/designer-core'
 
 export function createHistory(limit = 50) {
   const past: FormSchema[] = []

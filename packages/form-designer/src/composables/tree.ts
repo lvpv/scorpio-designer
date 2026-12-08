@@ -1,7 +1,7 @@
 /**
  * 字段树工具：查找 / 更新 / 删除 / 向容器追加子节点。
  */
-import { createFormCode, nextFieldCode, type FormFieldNode } from '@scorpio/core'
+import { createFormCode, nextFieldCode, type FormFieldNode } from '@scorpio/designer-core'
 
 export function findNode(
   nodes: FormFieldNode[],
@@ -125,6 +125,58 @@ export function visibilityFieldCandidates(
   return flattenFields(nodes).filter(
     (n) => n.code !== excludeCode && !isContainerType(n.type),
   )
+}
+
+/** 公式左栏字段树（含子表分组，对齐氚云） */
+export type FormulaTreeNode = {
+  code: string
+  label: string
+  /** 控件类型，供 chip 分色 */
+  fieldType?: string
+  children?: Array<{ code: string; label: string; fieldType?: string }>
+}
+
+/**
+ * 公式编辑器字段树：
+ * - 普通字段扁平
+ * - 子表带 children（列 code 仍为 F 码；插入时弹层拼 `子表码.F码`）
+ * - column/tabs 递归展开
+ */
+export function formulaFieldTree(
+  nodes: FormFieldNode[],
+  excludeCode?: string | null,
+): FormulaTreeNode[] {
+  const out: FormulaTreeNode[] = []
+  for (const n of nodes) {
+    if (n.code === excludeCode) continue
+    if (n.type === 'subTable') {
+      out.push({
+        code: n.code,
+        label: String(n.label || n.code),
+        fieldType: n.type,
+        children: (n.children || [])
+          .filter((c) => c.code !== excludeCode && !isContainerType(c.type))
+          .map((c) => ({
+            code: c.code,
+            label: String(c.label || c.code),
+            fieldType: c.type,
+          })),
+      })
+      continue
+    }
+    if (n.type === 'column' || n.type === 'tabs') {
+      out.push(...formulaFieldTree(n.children || [], excludeCode))
+      continue
+    }
+    if (!isContainerType(n.type)) {
+      out.push({
+        code: n.code,
+        label: String(n.label || n.code),
+        fieldType: n.type,
+      })
+    }
+  }
+  return out
 }
 
 /** code 是否在 root 子树内（含自身） */

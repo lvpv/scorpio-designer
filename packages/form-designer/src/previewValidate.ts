@@ -1,7 +1,13 @@
 /**
  * 设计器预览态校验（与 form-renderer 一期规则对齐，避免互相依赖）
  */
-import type { FieldPlugin, FormFieldNode, PluginRegistry } from '@scorpio/core'
+import {
+  evaluateFormula,
+  type FieldPlugin,
+  type FormFieldNode,
+  type FormulaContext,
+  type PluginRegistry,
+} from '@scorpio/designer-core'
 
 export type PreviewFieldErrors = Record<string, string>
 
@@ -15,13 +21,20 @@ function emptyValueForType(type: string): unknown {
   switch (type) {
     case 'number':
       return null
+    case 'rate':
+      return 0
     case 'switch':
       return false
     case 'checkbox':
     case 'fileUpload':
     case 'imageUpload':
     case 'subTable':
+    case 'userMulti':
+    case 'deptMulti':
       return []
+    case 'userSelect':
+    case 'deptSelect':
+      return null
     case 'dateRange':
       return null
     case 'address':
@@ -44,12 +57,40 @@ function defaultValueOf(node: FormFieldNode): unknown {
   return raw
 }
 
-/** 合并预览填报值与字段默认值；子表列为行内键，不提升到主表 values */
+function isFormulaDefault(node: FormFieldNode): boolean {
+  return String(node.props?.defaultValueMode ?? '') === 'formula'
+}
+
+/** 从已收集 values 构造公式上下文（含子表行） */
+export function buildPreviewFormulaContext(
+  values: Record<string, unknown>,
+): FormulaContext {
+  const subTables: Record<string, Record<string, unknown>[]> = {}
+  for (const [k, v] of Object.entries(values)) {
+    if (
+      Array.isArray(v) &&
+      v.every((row) => row && typeof row === 'object' && !Array.isArray(row))
+    ) {
+      subTables[k] = v as Record<string, unknown>[]
+    }
+  }
+  return { values, subTables }
+}
+
+/**
+ * 合并预览填报值与字段默认值。
+ * - 手改值优先（previewValues）
+ * - **公式默认值 / 公式控件 / 汇总** 始终按当前 values 重算，忽略 previewValues
+ *   （否则 SdFormula/控件回写会把结果钉死，依赖变更不再生效）
+ */
 export function collectPreviewValues(
   fields: FormFieldNode[],
   previewValues: Record<string, unknown>,
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {}
+  const formulaDefaultNodes: FormFieldNode[] = []
+  const formulaExprNodes: FormFieldNode[] = []
+
   function walk(nodes: FormFieldNode[]) {
     for (const node of nodes) {
       if (node.type === 'subTable') {
@@ -61,13 +102,51 @@ export function collectPreviewValues(
       }
       if (node.children?.length) walk(node.children)
       if (isPreviewLayoutType(node.type)) continue
-      out[node.code] =
-        node.code in previewValues
-          ? previewValues[node.code]
-          : defaultValueOf(node)
+
+      /* 公式控件：占位，第二遍用 expression 求值 */
+      if (node.type === 'formula' || node.type === 'summary') {
+        formulaExprNodes.push(node)
+        out[node.code] = emptyValueForType(node.type)
+        continue
+      }
+
+      /* 默认值公式：始终重算，不吃 previewValues 回写 */
+      if (isFormulaDefault(node)) {
+        formulaDefaultNodes.push(node)
+        out[node.code] = emptyValueForType(node.type)
+        continue
+      }
+
+      if (node.code in previewValues) {
+        out[node.code] = previewValues[node.code]
+        continue
+      }
+      out[node.code] = defaultValueOf(node)
     }
   }
   walk(fields)
+
+  const ctx = buildPreviewFormulaContext(out)
+  for (const node of formulaDefaultNodes) {
+    const expr = String(node.props?.defaultFormula ?? '').trim()
+    if (!expr) continue
+    const v = evaluateFormula(expr, ctx)
+    if (v == null) continue
+    if (node.type === 'number') {
+      const n = typeof v === 'number' ? v : Number(v)
+      out[node.code] = Number.isFinite(n) ? n : emptyValueForType(node.type)
+    } else {
+      out[node.code] = v
+    }
+  }
+
+  for (const node of formulaExprNodes) {
+    const expr = String(node.props?.expression ?? '').trim()
+    if (!expr) continue
+    const v = evaluateFormula(expr, buildPreviewFormulaContext(out))
+    if (v != null) out[node.code] = v
+  }
+
   return out
 }
 

@@ -24,7 +24,7 @@ export default defineConfig({
         'vue',
         '@scorpio/flow-schema',
         '@scorpio/flow-geometry',
-        '@scorpio/ui',
+        '@scorpio/designer-ui',
       ],
       output: {
         assetFileNames: 'index.[ext]',

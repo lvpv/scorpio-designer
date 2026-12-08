@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue'
-import { SdCheckbox } from '@scorpio/ui'
+import { SdCheckbox } from '@scorpio/designer-ui'
 import { flowDesignerKey } from '../keys'
 import { participantLabel } from '../defaults'
 import {

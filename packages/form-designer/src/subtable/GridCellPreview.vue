@@ -4,8 +4,8 @@
  * 禁止塞完整交互控件；统一 ~32px button-display / inGrid 壳
  */
 import { computed } from 'vue'
-import type { FormFieldNode } from '@scorpio/core'
-import { SdIcon } from '@scorpio/ui'
+import type { FormFieldNode } from '@scorpio/designer-core'
+import { SdIcon } from '@scorpio/designer-ui'
 import './subTableControl.css'
 
 const props = defineProps<{
@@ -19,7 +19,9 @@ const SELECT_KEYS = new Set([
   'radio',
   'checkbox',
   'userSelect',
+  'userMulti',
   'deptSelect',
+  'deptMulti',
 ])
 
 const DATE_KEYS = new Set(['date', 'dateRange', 'datetime'])
@@ -28,6 +30,8 @@ const INPUT_KEYS = new Set([
   'input',
   'textarea',
   'color',
+  'rate',
+  'iconSelect',
   'money',
   'formula',
   'summary',

@@ -5,7 +5,7 @@
 import { computed } from 'vue'
 import type { FlowNode } from '@scorpio/flow-schema'
 import { measureNodeSize } from '@scorpio/flow-geometry'
-import { SdIcon, iconForNode } from '@scorpio/ui'
+import { SdIcon, iconForNode } from '@scorpio/designer-ui'
 import { displayOf } from '../catalog'
 
 const props = defineProps<{

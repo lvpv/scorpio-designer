@@ -1,18 +1,19 @@
 /**
  * 选项批量编辑文本编解码。
  *
- * 标签≠值时分隔符选用「 → 」（U+2192，两侧空格）：
- * - 中文选项文案极少含「 → 」
- * - 比逗号/冒号更不易与内容冲突
- * - 解析只按「第一次」出现切开，标签内偶发箭头仍尽量保留
- * 另兼容 Tab 分隔（便于从表格粘贴）。
+ * 标签≠值时分隔符（按优先级取第一次出现）：
+ * 1. 「 → 」（U+2192，两侧空格可宽可窄）
+ * 2. Tab（表格粘贴）
+ * 3. 连续两个及以上空格（如「选项5  5」）
+ *
+ * 无分隔符时不再把整行同时当作标签和值（避免存成「选项5  5 → 选项5  5」）。
  */
 
-import { presetColorAt } from '@scorpio/ui'
+import { presetColorAt } from '@scorpio/designer-ui'
 
 export type OptionBatchRow = { label: string; value: string; color?: string }
 
-/** 主分隔符：标签 → 值 */
+/** 主分隔符：标签 → 值（序列化固定用这个） */
 export const OPTION_LABEL_VALUE_SEP = ' → '
 
 export function serializeOptionBatch(
@@ -47,13 +48,59 @@ export function parseOptionBatch(
       const t = line.trim()
       return { label: t, value: t, color }
     }
-    const { label, value } = splitLabelValue(line)
+    const { label, value, hasSep } = splitLabelValue(line)
     return {
       label,
-      value: value === '' ? label : value,
+      /* 无分隔符时不回退成 label=value，交给校验拦下 */
+      value: hasSep ? value : '',
       color,
     }
   })
+}
+
+export type OptionBatchValidateIssue = {
+  /** 1-based 行号 */
+  line: number
+  message: string
+}
+
+/**
+ * 标签≠值批量编辑校验：非空行必须含分隔符，且两侧均非空。
+ * 标签=值模式不做格式校验。
+ */
+export function validateOptionBatch(
+  text: string,
+  labelEqualsValue: boolean,
+): OptionBatchValidateIssue[] {
+  if (labelEqualsValue) return []
+  const issues: OptionBatchValidateIssue[] = []
+  const lines = String(text || '').split(/\r?\n/)
+  lines.forEach((raw, i) => {
+    const line = raw.trimEnd()
+    if (line.trim() === '') return
+    const lineNo = i + 1
+    const { label, value, hasSep } = splitLabelValue(line)
+    if (!hasSep) {
+      issues.push({
+        line: lineNo,
+        message: `第 ${lineNo} 行缺少分隔符（请用「${OPTION_LABEL_VALUE_SEP.trim()}」、Tab 或两个及以上空格）`,
+      })
+      return
+    }
+    if (!label) {
+      issues.push({
+        line: lineNo,
+        message: `第 ${lineNo} 行标签不能为空`,
+      })
+    }
+    if (!value) {
+      issues.push({
+        line: lineNo,
+        message: `第 ${lineNo} 行值不能为空`,
+      })
+    }
+  })
+  return issues
 }
 
 /**
@@ -79,12 +126,18 @@ export function dedupeOptionRows<T extends { label: string; value: string }>(
   return { rows: out, removed }
 }
 
-function splitLabelValue(line: string): { label: string; value: string } {
-  const arrowIdx = line.indexOf(OPTION_LABEL_VALUE_SEP)
-  if (arrowIdx >= 0) {
+function splitLabelValue(line: string): {
+  label: string
+  value: string
+  hasSep: boolean
+} {
+  /* 每次新建正则，避免 /g 或复用 lastIndex 干扰 */
+  const arrow = line.match(/\s*→\s*/)
+  if (arrow && arrow.index != null) {
     return {
-      label: line.slice(0, arrowIdx).trim(),
-      value: line.slice(arrowIdx + OPTION_LABEL_VALUE_SEP.length).trim(),
+      label: line.slice(0, arrow.index).trim(),
+      value: line.slice(arrow.index + arrow[0].length).trim(),
+      hasSep: true,
     }
   }
   const tabIdx = line.indexOf('\t')
@@ -92,9 +145,17 @@ function splitLabelValue(line: string): { label: string; value: string } {
     return {
       label: line.slice(0, tabIdx).trim(),
       value: line.slice(tabIdx + 1).trim(),
+      hasSep: true,
     }
   }
-  /* 无分隔符：整行既是标签也是值 */
-  const t = line.trim()
-  return { label: t, value: t }
+  /* 连续 ≥2 空格：如「选项5  5」→ 标签/值 */
+  const spaces = line.match(/ {2,}/)
+  if (spaces && spaces.index != null) {
+    return {
+      label: line.slice(0, spaces.index).trim(),
+      value: line.slice(spaces.index + spaces[0].length).trim(),
+      hasSep: true,
+    }
+  }
+  return { label: line.trim(), value: '', hasSep: false }
 }

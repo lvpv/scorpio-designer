@@ -328,7 +328,7 @@
   color: var(--sd-color-secondary, #646a73);
 }
 
-/* D10：属性面板控件对齐 @scorpio/ui .sd-control 观感 */
+/* D10：属性面板控件对齐 @scorpio/designer-ui .sd-control 观感 */
 .sd-flow__props input,
 .sd-flow__props textarea,
 .sd-flow__props select,

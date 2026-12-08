@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 
 /** 与 RenderField.layoutChildren 同逻辑，避免挂载整树 */
 function layoutChildren(

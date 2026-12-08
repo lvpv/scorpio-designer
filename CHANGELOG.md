@@ -9,8 +9,8 @@
 
 ### Added
 
-- `@scorpio/core`：`schema`（契约 / 编码 / `validateSchema` / `evaluateRules`）+ `registry`
-- `@scorpio/ui`：官方 6+2 控件、`--sd-*` 令牌、`createBuiltinPlugins()`
+- `@scorpio/designer-core`：`schema`（契约 / 编码 / `validateSchema` / `evaluateRules`）+ `registry`
+- `@scorpio/designer-ui`：官方 6+2 控件、`--sd-*` 令牌、`createBuiltinPlugins()`
 - `@scorpio/form-designer`：货架 / 画布 DnD / History·Selection / 小核 PropEditor
 - `@scorpio/form-renderer`：同 schema 填报、required+pattern 校验、显隐 / linkage
 - playground：左设计 → 保存同步 → 右渲染闭环
@@ -24,7 +24,7 @@
 
 - 设计器打磨：桌面/平板/手机画布宽、表级属性、`FormConfig` 驱动纸面/渲染器间距与 label 布局
 - DnD 升级为 `vuedraggable`（300ms 腾挪动画 + `control__ghost` 占位 + `control__drag` 拖影），对齐验证仓，不再用横线落点
-- `@scorpio/ui` 基础件：`SdLabel` / `SdTextControl` / `SdSelectControl` / `SdCheckbox` / `SdSeparator`
+- `@scorpio/designer-ui` 基础件：`SdLabel` / `SdTextControl` / `SdSelectControl` / `SdCheckbox` / `SdSeparator`
 
 ### Notes
 

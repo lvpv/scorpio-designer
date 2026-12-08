@@ -5,7 +5,7 @@
  * 设计态仍用 GridCellPreview 壳；格子内隐藏 SdFieldLabel
  */
 import { computed, inject } from 'vue'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 import { designerRuntimeKey } from '../runtime'
 import './subTableControl.css'
 

@@ -3,7 +3,7 @@ import {
   anyColumnHasSummary,
   summarizeColumn,
 } from '../columnSummary'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 
 function col(
   code: string,

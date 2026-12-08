@@ -10,34 +10,90 @@ importers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^6.0.11
-        version: 6.0.11(vite@7.3.8)(vue@3.5.46(typescript@5.9.3))
+        version: 6.0.11(vite@7.3.8(tsx@4.23.15))(vue@3.5.46(typescript@5.9.3))
       tsup:
         specifier: ^8.5.0
-        version: 8.5.1(postcss@8.5.33)(typescript@5.9.3)
+        version: 8.5.1(postcss@8.5.33)(tsx@4.23.15)(typescript@5.9.3)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
       vite:
         specifier: ^7.3.8
-        version: 7.3.8
+        version: 7.3.8(tsx@4.23.15)
       vite-plugin-dts:
         specifier: ^5.1.2
-        version: 5.1.2(@vue/language-core@3.3.14)(esbuild@0.27.7)(rollup@4.68.7)(typescript@5.9.3)(vite@7.3.8)
+        version: 5.1.2(@vue/language-core@3.3.14)(esbuild@0.27.7)(rollup@4.68.7)(typescript@5.9.3)(vite@7.3.8(tsx@4.23.15))
       vitest:
         specifier: ^3.2.4
-        version: 3.2.7
+        version: 3.2.7(tsx@4.23.15)
       vue:
         specifier: ^3.5.22
         version: 3.5.46(typescript@5.9.3)
 
+  apps/platform-api:
+    dependencies:
+      '@hono/node-server':
+        specifier: ^1.14.4
+        version: 1.19.19(hono@4.13.22)
+      hono:
+        specifier: ^4.7.10
+        version: 4.13.22
+    devDependencies:
+      tsx:
+        specifier: ^4.19.4
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  apps/platform-web:
+    dependencies:
+      '@scorpio/designer-core':
+        specifier: workspace:*
+        version: link:../../packages/designer-core
+      '@scorpio/designer-ui':
+        specifier: workspace:*
+        version: link:../../packages/designer-ui
+      '@scorpio/form-designer':
+        specifier: workspace:*
+        version: link:../../packages/form-designer
+      '@scorpio/form-renderer':
+        specifier: workspace:*
+        version: link:../../packages/form-renderer
+      '@scorpio/plugin-related-form':
+        specifier: workspace:*
+        version: link:../../packages/plugin-related-form
+      pinia:
+        specifier: ^3.0.2
+        version: 3.0.4(typescript@5.9.3)(vue@3.5.46(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.22
+        version: 3.5.46(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.1
+        version: 4.6.5(vue@3.5.46(typescript@5.9.3))
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.1
+        version: 6.0.11(vite@7.3.8(tsx@4.23.15))(vue@3.5.46(typescript@5.9.3))
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^7.1.7
+        version: 7.3.8(tsx@4.23.15)
+      vue-tsc:
+        specifier: ^3.1.0
+        version: 3.3.14(typescript@5.9.3)
+
   packages/adapter-element-plus:
     dependencies:
-      '@scorpio/core':
+      '@scorpio/designer-core':
         specifier: workspace:*
-        version: link:../core
-      '@scorpio/ui':
+        version: link:../designer-core
+      '@scorpio/designer-ui':
         specifier: workspace:*
-        version: link:../ui
+        version: link:../designer-ui
       element-plus:
         specifier: ^2.9.0
         version: 2.14.8(vue@3.5.46(typescript@5.9.3))
@@ -46,113 +102,17 @@ importers:
         specifier: ^3.5.22
         version: 3.5.46(typescript@5.9.3)
 
-  packages/core:
+  packages/designer-core:
     devDependencies:
       vue:
         specifier: ^3.5.22
         version: 3.5.46(typescript@5.9.3)
 
-  packages/flow-designer:
+  packages/designer-ui:
     dependencies:
-      '@scorpio/flow-geometry':
+      '@scorpio/designer-core':
         specifier: workspace:*
-        version: link:../flow-geometry
-      '@scorpio/flow-schema':
-        specifier: workspace:*
-        version: link:../flow-schema
-      '@scorpio/ui':
-        specifier: workspace:*
-        version: link:../ui
-    devDependencies:
-      vue:
-        specifier: ^3.5.22
-        version: 3.5.46(typescript@5.9.3)
-      vue-tsc:
-        specifier: ^3.1.0
-        version: 3.3.14(typescript@5.9.3)
-
-  packages/flow-geometry: {}
-
-  packages/flow-schema: {}
-
-  packages/flow-viewer:
-    dependencies:
-      '@scorpio/flow-geometry':
-        specifier: workspace:*
-        version: link:../flow-geometry
-      '@scorpio/flow-schema':
-        specifier: workspace:*
-        version: link:../flow-schema
-      '@scorpio/ui':
-        specifier: workspace:*
-        version: link:../ui
-    devDependencies:
-      vue:
-        specifier: ^3.5.22
-        version: 3.5.46(typescript@5.9.3)
-      vue-tsc:
-        specifier: ^3.1.0
-        version: 3.3.14(typescript@5.9.3)
-
-  packages/form-designer:
-    dependencies:
-      '@scorpio/core':
-        specifier: workspace:*
-        version: link:../core
-      '@scorpio/ui':
-        specifier: workspace:*
-        version: link:../ui
-      reka-ui:
-        specifier: ^2.11.0
-        version: 2.11.0(vue@3.5.46(typescript@5.9.3))
-      vuedraggable:
-        specifier: 4.1.0
-        version: 4.1.0(vue@3.5.46(typescript@5.9.3))
-    devDependencies:
-      vue:
-        specifier: ^3.5.22
-        version: 3.5.46(typescript@5.9.3)
-      vue-tsc:
-        specifier: ^3.1.0
-        version: 3.3.14(typescript@5.9.3)
-
-  packages/form-renderer:
-    dependencies:
-      '@scorpio/core':
-        specifier: workspace:*
-        version: link:../core
-      '@scorpio/ui':
-        specifier: workspace:*
-        version: link:../ui
-    devDependencies:
-      vue:
-        specifier: ^3.5.22
-        version: 3.5.46(typescript@5.9.3)
-      vue-tsc:
-        specifier: ^3.1.0
-        version: 3.3.14(typescript@5.9.3)
-
-  packages/plugin-related-form:
-    dependencies:
-      '@scorpio/core':
-        specifier: workspace:*
-        version: link:../core
-      '@scorpio/ui':
-        specifier: workspace:*
-        version: link:../ui
-    devDependencies:
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vue:
-        specifier: ^3.5.22
-        version: 3.5.46(typescript@5.9.3)
-
-  packages/ui:
-    dependencies:
-      '@scorpio/core':
-        specifier: workspace:*
-        version: link:../core
+        version: link:../designer-core
       '@tiptap/extension-color':
         specifier: ^3.35.0
         version: 3.35.0(@tiptap/extension-text-style@3.35.0(@tiptap/core@3.35.0(@tiptap/pm@3.35.0)))
@@ -230,11 +190,110 @@ importers:
         specifier: ^3.1.0
         version: 3.3.14(typescript@5.9.3)
 
+  packages/flow-designer:
+    dependencies:
+      '@scorpio/designer-ui':
+        specifier: workspace:*
+        version: link:../designer-ui
+      '@scorpio/flow-geometry':
+        specifier: workspace:*
+        version: link:../flow-geometry
+      '@scorpio/flow-schema':
+        specifier: workspace:*
+        version: link:../flow-schema
+    devDependencies:
+      vue:
+        specifier: ^3.5.22
+        version: 3.5.46(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^3.1.0
+        version: 3.3.14(typescript@5.9.3)
+
+  packages/flow-geometry: {}
+
+  packages/flow-schema: {}
+
+  packages/flow-viewer:
+    dependencies:
+      '@scorpio/designer-ui':
+        specifier: workspace:*
+        version: link:../designer-ui
+      '@scorpio/flow-geometry':
+        specifier: workspace:*
+        version: link:../flow-geometry
+      '@scorpio/flow-schema':
+        specifier: workspace:*
+        version: link:../flow-schema
+    devDependencies:
+      vue:
+        specifier: ^3.5.22
+        version: 3.5.46(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^3.1.0
+        version: 3.3.14(typescript@5.9.3)
+
+  packages/form-designer:
+    dependencies:
+      '@scorpio/designer-core':
+        specifier: workspace:*
+        version: link:../designer-core
+      '@scorpio/designer-ui':
+        specifier: workspace:*
+        version: link:../designer-ui
+      reka-ui:
+        specifier: ^2.11.0
+        version: 2.11.0(vue@3.5.46(typescript@5.9.3))
+      vuedraggable:
+        specifier: 4.1.0
+        version: 4.1.0(vue@3.5.46(typescript@5.9.3))
+    devDependencies:
+      vue:
+        specifier: ^3.5.22
+        version: 3.5.46(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^3.1.0
+        version: 3.3.14(typescript@5.9.3)
+
+  packages/form-renderer:
+    dependencies:
+      '@scorpio/designer-core':
+        specifier: workspace:*
+        version: link:../designer-core
+      '@scorpio/designer-ui':
+        specifier: workspace:*
+        version: link:../designer-ui
+    devDependencies:
+      vue:
+        specifier: ^3.5.22
+        version: 3.5.46(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^3.1.0
+        version: 3.3.14(typescript@5.9.3)
+
+  packages/plugin-related-form:
+    dependencies:
+      '@scorpio/designer-core':
+        specifier: workspace:*
+        version: link:../designer-core
+      '@scorpio/designer-ui':
+        specifier: workspace:*
+        version: link:../designer-ui
+    devDependencies:
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vue:
+        specifier: ^3.5.22
+        version: 3.5.46(typescript@5.9.3)
+
   playground:
     dependencies:
-      '@scorpio/core':
+      '@scorpio/designer-core':
         specifier: workspace:*
-        version: link:../packages/core
+        version: link:../packages/designer-core
+      '@scorpio/designer-ui':
+        specifier: workspace:*
+        version: link:../packages/designer-ui
       '@scorpio/flow-designer':
         specifier: workspace:*
         version: link:../packages/flow-designer
@@ -253,9 +312,9 @@ importers:
       '@scorpio/form-renderer':
         specifier: workspace:*
         version: link:../packages/form-renderer
-      '@scorpio/ui':
+      '@scorpio/plugin-related-form':
         specifier: workspace:*
-        version: link:../packages/ui
+        version: link:../packages/plugin-related-form
       reka-ui:
         specifier: ^2.11.0
         version: 2.11.0(vue@3.5.46(typescript@5.9.3))
@@ -268,10 +327,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^6.0.1
-        version: 6.0.11(vite@7.3.8)(vue@3.5.46(typescript@5.9.3))
+        version: 6.0.11(vite@7.3.8(tsx@4.23.15))(vue@3.5.46(typescript@5.9.3))
       vite:
         specifier: ^7.1.7
-        version: 7.3.8
+        version: 7.3.8(tsx@4.23.15)
       vue-tsc:
         specifier: ^3.1.0
         version: 3.3.14(typescript@5.9.3)
@@ -629,6 +688,12 @@ packages:
     resolution: {integrity: sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA==}
     peerDependencies:
       vue: '>=3.3.0'
+
+  '@hono/node-server@1.19.19':
+    resolution: {integrity: sha512-Fy9R7PACOzHU9LDpfnuzVyuVYevKQRcEG2mZhmfc+DRdmayEd3RVfa2XOt2IgGcPNgA77Yk63KBszepcMFK5Ng==}
+    engines: {node: '>=18.14.1'}
+    peerDependencies:
+      hono: ^4
 
   '@internationalized/date@3.12.4':
     resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
@@ -1114,6 +1179,18 @@ packages:
   '@vue/compiler-ssr@3.5.46':
     resolution: {integrity: sha512-qebChL3aP0m1k+TlSf+fZWvOwAf3flBCi5o+n01ykR3DX4mTIWheFltmoiQ12+z66/4cGeXqbB2P7sPWkGhQNQ==}
 
+  '@vue/devtools-api@6.6.4':
+    resolution: {integrity: sha512-sGhTPMuXqZ1rVOk32RylztWkfXTRhuS7vgAKv0zjqk8gbsHkJ7xfFf+jbySxt7tWObEJwyKaHMikV/WGDiQm8g==}
+
+  '@vue/devtools-api@7.7.10':
+    resolution: {integrity: sha512-KxtEpUOOpFz/qOGRrAwA36QF7DqIA+FXgCYit9mk9wjbaZt0sXOFz81ElOZtKA4HbWHUdwNjZHBFsFFyp5BZiA==}
+
+  '@vue/devtools-kit@7.7.10':
+    resolution: {integrity: sha512-3WNi2Kq4tbpVbmhml7RiphmAt0279oh3fKNeWMQIrltfX8Q91b4i5PL8DtyNKdwmcsGrV4fg+erwWOmD05CLIw==}
+
+  '@vue/devtools-shared@7.7.10':
+    resolution: {integrity: sha512-wOPslzB8vTvpxwdaOcR2qAbwmuSP0L+rhpoC6Cf56V3Jip+HWb7PQQXOUPgBNQARpXsbQX/+mvi8kKucmBGRwQ==}
+
   '@vue/language-core@3.3.14':
     resolution: {integrity: sha512-kRB+3hHg0c+BdD1XLAvwjVMQd5pC05zijSlPDRI3ERvC/s04JlRs5upy2KjeMg/9m9oD5zuMVh9yVvkKfZqoJg==}
 
@@ -1183,6 +1260,9 @@ packages:
   async-validator@4.2.5:
     resolution: {integrity: sha512-7HhHjtERjqlNbZtqNqy2rckN/SpOOlmDliet+lP7k+eKZEjPk3DgyeU9lIXLdeLz0uBbbVp+9Qdow9wJWgwwfg==}
 
+  birpc@2.9.0:
+    resolution: {integrity: sha512-KrayHS5pBi69Xi9JmvoqrIgYGDkD6mcSe/i6YKi3w5kekCLzrX4+nawcXqrj2tIp50Kw/mT/s3p+GVK0A0sKxw==}
+
   bundle-require@5.1.0:
     resolution: {integrity: sha512-3WrrOuZiyaaZPWiEt4G3+IffISVC9HYlWueJEBWED4ZH4aIAC2PnkdnuRrR94M+w6yGWn4AglWtJtBI8YqvgoA==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
@@ -1221,6 +1301,10 @@ packages:
   consola@3.4.2:
     resolution: {integrity: sha512-5IKcdX0nnYavi6G7TtOhwkYzyjfJlatbjMjuLSfE2kYT5pMDOilZ4OvMhi637CcDICTmz3wARPoyhqyX1Y+XvA==}
     engines: {node: ^14.18.0 || >=16.10.0}
+
+  copy-anything@4.1.5:
+    resolution: {integrity: sha512-vePst2VLTSqPglW7Q98VwFpGiGpOHTyXIo81MO5VyLecA5zMbZw/P/V1vmwD1jksa2iJpn/YkDrJ3XhTfzUyhQ==}
+    engines: {node: '>=18'}
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -1302,6 +1386,13 @@ packages:
   glob-to-regexp@0.4.1:
     resolution: {integrity: sha512-lkX1HJXwyMcprw/5YUZc2s7DrpAiHB21/V+E1rHUrVNokkvB6bqMzT0VfV6/86ZNabt1k14YOIaT7nDvOX3Iiw==}
 
+  hono@4.13.22:
+    resolution: {integrity: sha512-wncKd5/40Pj8grx0RZ2fgNIicFEmVFwIHT5UFLTnphR8I6AQWFf9c2JoM6ZJ9g8y4pMzg3sNlCVNe0m2Yclg0Q==}
+    engines: {node: '>=16.9.0'}
+
+  hookable@5.5.3:
+    resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
+
   joycon@3.1.1:
     resolution: {integrity: sha512-34wB/Y7MW7bzjKRjUKTa46I2Z7eV62Rkhva+KkopW7Qvv/OSWBqvkSY7vusOPrNuZcUG3tApvdVgNB8POj3SPw==}
     engines: {node: '>=10'}
@@ -1357,6 +1448,9 @@ packages:
   memoize-one@6.0.0:
     resolution: {integrity: sha512-rkpe71W0N0c0Xz6QD0eJETuWAJGnJ9afsl1srmwPrI+yBCkge5EycXXbYRyvL29zZVUWQCY7InPRCv3GDXuZNw==}
 
+  mitt@3.0.1:
+    resolution: {integrity: sha512-vKivATfr97l2/QBCYAkXYDbrIWPM2IIKEl7YPhjCvKlG3kE2gm+uBo6nEXK3M5/Ffh/FLpKExzOQ3JJoJGFKBw==}
+
   mlly@1.8.2:
     resolution: {integrity: sha512-d+ObxMQFmbt10sretNDytwt85VrbkhhUA/JBGm1MPaWJ65Cl4wOgLaB1NYvJSZ0Ef03MMEU/0xpPMXUIQ29UfA==}
 
@@ -1397,12 +1491,24 @@ packages:
     resolution: {integrity: sha512-//nshmD55c46FuFw26xV/xFAaB5HF9Xdap7HJBBnrKdAd6/GxDBaNA1870O79+9ueg61cZLSVc+OaFlfmObYVQ==}
     engines: {node: '>= 14.16'}
 
+  perfect-debounce@1.0.0:
+    resolution: {integrity: sha512-xCy9V055GLEqoFaHoC1SoLIaLmWctgCUaBaWxDZ7/Zx4CTyX7cJQLJOok/orfjZAh9kEYpjJa4d0KcJmCbctZA==}
+
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  pinia@3.0.4:
+    resolution: {integrity: sha512-l7pqLUFTI/+ESXn6k3nu30ZIzW5E2WZF/LaHJEpoq6ElcLD+wduZoB2kBN19du6K/4FDpPMazY2wJr+IndBtQw==}
+    peerDependencies:
+      typescript: '>=4.5.0'
+      vue: ^3.5.11
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   pirates@4.0.7:
     resolution: {integrity: sha512-TfySrs/5nm8fQJDcBDuUng3VOUKsd7S+zqvbOTiGXHfxX4wK31ard+hoNuvkicM/2YFzlpDgABOevKSsB4G/FA==}
@@ -1491,6 +1597,9 @@ packages:
     resolution: {integrity: sha512-qYg9KP24dD5qka9J47d0aVky0N+b4fTU89LN9iDnjB5waksiC49rvMB0PrUJQGoTmH50XPiqOvAjDfaijGxYZw==}
     engines: {node: '>=8'}
 
+  rfdc@1.4.1:
+    resolution: {integrity: sha512-q1b3N5QkRUWUl7iyylaaj3kOpIT0N2i9MqIEQXP73GVsN9cw3fdx8X63cEmWhJGi2PPCF23Ijp7ktmd39rawIA==}
+
   rollup@4.68.7:
     resolution: {integrity: sha512-CxhzUIc+ocxPAWxHuff+PAluoW1otD6dHqqPK2h2Q38WA1VYk+3gizX6NEg5t2a8yNGQaiHM1R7V+qdwWuvp5Q==}
     engines: {node: '>=18.0.0', npm: '>=8.0.0'}
@@ -1513,6 +1622,10 @@ packages:
     resolution: {integrity: sha512-i5uvt8C3ikiWeNZSVZNWcfZPItFQOsYTUAOkcUPGd8DqDy1uOUikjt5dG+uRlwyvR108Fb9DOd4GvXfT0N2/uQ==}
     engines: {node: '>= 12'}
 
+  speakingurl@14.0.1:
+    resolution: {integrity: sha512-1POYv7uv2gXoyGFpBCmpDVSNV74IfsWlDW216UPjbWufNf+bSU6GdbDsxdcxtfwb4xlI3yxzOTKClUosxARYrQ==}
+    engines: {node: '>=0.10.0'}
+
   stackback@0.0.2:
     resolution: {integrity: sha512-1XMJE5fQo1jGH6Y/7ebnwPOBEkIEnT4QF32d5R1+VXdXveM0IBMJt8zfaxX1P3QhVwrYe+576+jkANtSS2mBbw==}
 
@@ -1526,6 +1639,10 @@ packages:
     resolution: {integrity: sha512-DhuTmvZWux4H1UOnWMB3sk0sbaCVOoQZjv8u1rDoTV0HTdGem9hkAZtl4JZy8P2z4Bg0nT+YMeOFyVr4zcG5Tw==}
     engines: {node: '>=16 || 14 >=14.17'}
     hasBin: true
+
+  superjson@2.2.7:
+    resolution: {integrity: sha512-QK/H+tosbovdRvIuGqcWn8g3IxPZY7B8ZPowCAmWsV8bPvCk+bGMlZt90C4AxZjnzMO2WBRDacr1+0i1AOy/5g==}
+    engines: {node: '>=16'}
 
   thenify-all@1.6.0:
     resolution: {integrity: sha512-RNxQH/qI8/t3thXJDwcstUO4zeqo64+Uy/+sNVRBx4Xn2OX+OZ9oP+iJnNFqplFra2ZUVeKCSa2oVWi3T4uVmA==}
@@ -1584,6 +1701,11 @@ packages:
         optional: true
       typescript:
         optional: true
+
+  tsx@4.23.15:
+    resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
 
   turndown-plugin-gfm@1.0.2:
     resolution: {integrity: sha512-vwz9tfvF7XN/jE0dGoBei3FXWuvll78ohzCZQuOb+ZjWrs3a0XhQVomJEb2Qh4VHTPNRO4GPZh0V7VRbiWwkRg==}
@@ -1739,6 +1861,11 @@ packages:
 
   vue-component-type-helpers@3.3.14:
     resolution: {integrity: sha512-Pq3+OnbCiPCHk0R7KSZrx+j/XXaUn2kSQ1epxq60w8CPbByLjC1EJgV51n4WY851sTXUVzsNMuitywdkdVyKjA==}
+
+  vue-router@4.6.5:
+    resolution: {integrity: sha512-HBoGqixpB2ej1kI17NotdOatUdKIsi3yfOQ5vhwAhcoHk90+JtwtIy7MEeOqdPi1+npmQVMEu5F+Hvw+3TU48w==}
+    peerDependencies:
+      vue: ^3.5.0
 
   vue-tsc@3.3.14:
     resolution: {integrity: sha512-URAu2H9AuMZMg9GCgnqbaHHHd8pBZRAwNV2e2yYS8VDsoTVXHiOSo663OS6DkEvauQ2yixn5TPFJ9WV9QIspkA==}
@@ -1963,6 +2090,10 @@ snapshots:
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
       vue: 3.5.46(typescript@5.9.3)
+
+  '@hono/node-server@1.19.19(hono@4.13.22)':
+    dependencies:
+      hono: 4.13.22
 
   '@internationalized/date@3.12.4':
     dependencies:
@@ -2329,10 +2460,10 @@ snapshots:
 
   '@types/web-bluetooth@0.0.21': {}
 
-  '@vitejs/plugin-vue@6.0.11(vite@7.3.8)(vue@3.5.46(typescript@5.9.3))':
+  '@vitejs/plugin-vue@6.0.11(vite@7.3.8(tsx@4.23.15))(vue@3.5.46(typescript@5.9.3))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 7.3.8
+      vite: 7.3.8(tsx@4.23.15)
       vue: 3.5.46(typescript@5.9.3)
 
   '@vitest/expect@3.2.7':
@@ -2343,13 +2474,13 @@ snapshots:
       chai: 5.3.3
       tinyrainbow: 2.0.0
 
-  '@vitest/mocker@3.2.7(vite@7.3.8)':
+  '@vitest/mocker@3.2.7(vite@7.3.8(tsx@4.23.15))':
     dependencies:
       '@vitest/spy': 3.2.7
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.8
+      vite: 7.3.8(tsx@4.23.15)
 
   '@vitest/pretty-format@3.2.7':
     dependencies:
@@ -2431,6 +2562,26 @@ snapshots:
       '@vue/compiler-dom': 3.5.46
       '@vue/shared': 3.5.46
 
+  '@vue/devtools-api@6.6.4': {}
+
+  '@vue/devtools-api@7.7.10':
+    dependencies:
+      '@vue/devtools-kit': 7.7.10
+
+  '@vue/devtools-kit@7.7.10':
+    dependencies:
+      '@vue/devtools-shared': 7.7.10
+      birpc: 2.9.0
+      hookable: 5.5.3
+      mitt: 3.0.1
+      perfect-debounce: 1.0.0
+      speakingurl: 14.0.1
+      superjson: 2.2.7
+
+  '@vue/devtools-shared@7.7.10':
+    dependencies:
+      rfdc: 1.4.1
+
   '@vue/language-core@3.3.14':
     dependencies:
       '@volar/language-core': 2.4.30
@@ -2505,6 +2656,8 @@ snapshots:
 
   async-validator@4.2.5: {}
 
+  birpc@2.9.0: {}
+
   bundle-require@5.1.0(esbuild@0.27.7):
     dependencies:
       esbuild: 0.27.7
@@ -2535,6 +2688,8 @@ snapshots:
   confbox@0.3.2: {}
 
   consola@3.4.2: {}
+
+  copy-anything@4.1.5: {}
 
   csstype@3.2.4: {}
 
@@ -2658,6 +2813,10 @@ snapshots:
 
   glob-to-regexp@0.4.1: {}
 
+  hono@4.13.22: {}
+
+  hookable@5.5.3: {}
+
   joycon@3.1.1: {}
 
   js-tokens@9.0.1: {}
@@ -2698,6 +2857,8 @@ snapshots:
 
   memoize-one@6.0.0: {}
 
+  mitt@3.0.1: {}
+
   mlly@1.8.2:
     dependencies:
       acorn: 8.19.0
@@ -2731,9 +2892,18 @@ snapshots:
 
   pathval@2.0.1: {}
 
+  perfect-debounce@1.0.0: {}
+
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  pinia@3.0.4(typescript@5.9.3)(vue@3.5.46(typescript@5.9.3)):
+    dependencies:
+      '@vue/devtools-api': 7.7.10
+      vue: 3.5.46(typescript@5.9.3)
+    optionalDependencies:
+      typescript: 5.9.3
 
   pirates@4.0.7: {}
 
@@ -2749,11 +2919,12 @@ snapshots:
       exsolve: 1.2.0
       pathe: 2.0.3
 
-  postcss-load-config@6.0.1(postcss@8.5.33):
+  postcss-load-config@6.0.1(postcss@8.5.33)(tsx@4.23.15):
     dependencies:
       lilconfig: 3.1.5
     optionalDependencies:
       postcss: 8.5.33
+      tsx: 4.23.15
 
   postcss@8.5.33:
     dependencies:
@@ -2854,6 +3025,8 @@ snapshots:
 
   resolve-from@5.0.0: {}
 
+  rfdc@1.4.1: {}
+
   rollup@4.68.7:
     dependencies:
       '@types/estree': 1.0.10
@@ -2896,6 +3069,8 @@ snapshots:
 
   source-map@0.7.6: {}
 
+  speakingurl@14.0.1: {}
+
   stackback@0.0.2: {}
 
   std-env@3.10.0: {}
@@ -2913,6 +3088,10 @@ snapshots:
       pirates: 4.0.7
       tinyglobby: 0.2.17
       ts-interface-checker: 0.1.13
+
+  superjson@2.2.7:
+    dependencies:
+      copy-anything: 4.1.5
 
   thenify-all@1.6.0:
     dependencies:
@@ -2943,7 +3122,7 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsup@8.5.1(postcss@8.5.33)(typescript@5.9.3):
+  tsup@8.5.1(postcss@8.5.33)(tsx@4.23.15)(typescript@5.9.3):
     dependencies:
       bundle-require: 5.1.0(esbuild@0.27.7)
       cac: 6.7.14
@@ -2954,7 +3133,7 @@ snapshots:
       fix-dts-default-cjs-exports: 1.0.1
       joycon: 3.1.1
       picocolors: 1.1.1
-      postcss-load-config: 6.0.1(postcss@8.5.33)
+      postcss-load-config: 6.0.1(postcss@8.5.33)(tsx@4.23.15)
       resolve-from: 5.0.0
       rollup: 4.68.7
       source-map: 0.7.6
@@ -2971,6 +3150,12 @@ snapshots:
       - tsx
       - yaml
 
+  tsx@4.23.15:
+    dependencies:
+      esbuild: 0.28.2
+    optionalDependencies:
+      fsevents: 2.3.3
+
   turndown-plugin-gfm@1.0.2: {}
 
   turndown@7.2.5:
@@ -2981,7 +3166,7 @@ snapshots:
 
   ufo@1.6.4: {}
 
-  unplugin-dts@1.1.2(@vue/language-core@3.3.14)(esbuild@0.27.7)(rollup@4.68.7)(typescript@5.9.3)(vite@7.3.8):
+  unplugin-dts@1.1.2(@vue/language-core@3.3.14)(esbuild@0.27.7)(rollup@4.68.7)(typescript@5.9.3)(vite@7.3.8(tsx@4.23.15)):
     dependencies:
       '@rollup/pluginutils': 5.5.1(rollup@4.68.7)
       '@volar/typescript': 2.4.30(typescript@5.9.3)
@@ -2997,7 +3182,7 @@ snapshots:
       '@vue/language-core': 3.3.14
       esbuild: 0.27.7
       rollup: 4.68.7
-      vite: 7.3.8
+      vite: 7.3.8(tsx@4.23.15)
     transitivePeerDependencies:
       - supports-color
 
@@ -3008,13 +3193,13 @@ snapshots:
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
-  vite-node@3.2.4:
+  vite-node@3.2.4(tsx@4.23.15):
     dependencies:
       cac: 6.7.14
       debug: 4.4.3
       es-module-lexer: 1.7.0
       pathe: 2.0.3
-      vite: 7.3.8
+      vite: 7.3.8(tsx@4.23.15)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -3029,12 +3214,12 @@ snapshots:
       - tsx
       - yaml
 
-  vite-plugin-dts@5.1.2(@vue/language-core@3.3.14)(esbuild@0.27.7)(rollup@4.68.7)(typescript@5.9.3)(vite@7.3.8):
+  vite-plugin-dts@5.1.2(@vue/language-core@3.3.14)(esbuild@0.27.7)(rollup@4.68.7)(typescript@5.9.3)(vite@7.3.8(tsx@4.23.15)):
     dependencies:
-      unplugin-dts: 1.1.2(@vue/language-core@3.3.14)(esbuild@0.27.7)(rollup@4.68.7)(typescript@5.9.3)(vite@7.3.8)
+      unplugin-dts: 1.1.2(@vue/language-core@3.3.14)(esbuild@0.27.7)(rollup@4.68.7)(typescript@5.9.3)(vite@7.3.8(tsx@4.23.15))
     optionalDependencies:
       rollup: 4.68.7
-      vite: 7.3.8
+      vite: 7.3.8(tsx@4.23.15)
     transitivePeerDependencies:
       - '@rspack/core'
       - '@vue/language-core'
@@ -3044,7 +3229,7 @@ snapshots:
       - typescript
       - webpack
 
-  vite@7.3.8:
+  vite@7.3.8(tsx@4.23.15):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -3054,12 +3239,13 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       fsevents: 2.3.3
+      tsx: 4.23.15
 
-  vitest@3.2.7:
+  vitest@3.2.7(tsx@4.23.15):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/expect': 3.2.7
-      '@vitest/mocker': 3.2.7(vite@7.3.8)
+      '@vitest/mocker': 3.2.7(vite@7.3.8(tsx@4.23.15))
       '@vitest/pretty-format': 3.2.7
       '@vitest/runner': 3.2.7
       '@vitest/snapshot': 3.2.7
@@ -3077,8 +3263,8 @@ snapshots:
       tinyglobby: 0.2.17
       tinypool: 1.1.1
       tinyrainbow: 2.0.0
-      vite: 7.3.8
-      vite-node: 3.2.4
+      vite: 7.3.8(tsx@4.23.15)
+      vite-node: 3.2.4(tsx@4.23.15)
       why-is-node-running: 2.3.0
     transitivePeerDependencies:
       - jiti
@@ -3108,6 +3294,11 @@ snapshots:
   vscode-uri@3.2.0: {}
 
   vue-component-type-helpers@3.3.14: {}
+
+  vue-router@4.6.5(vue@3.5.46(typescript@5.9.3)):
+    dependencies:
+      '@vue/devtools-api': 6.6.4
+      vue: 3.5.46(typescript@5.9.3)
 
   vue-tsc@3.3.14(typescript@5.9.3):
     dependencies:

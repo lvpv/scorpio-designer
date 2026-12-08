@@ -4,7 +4,7 @@
  */
 import { computed, inject, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 import {
   childrenToSlots,
   normalizeColumnCount,
@@ -12,6 +12,7 @@ import {
 } from '../layout/columnLayout'
 import {
   controlSortableBase,
+  fieldTypeFromDragEl,
   GROUP_LAYOUT,
   isAllowedInLayout,
   SORTABLE_FILTER,
@@ -25,7 +26,7 @@ import {
 } from '../dnd/shelfDrop'
 import { designerRuntimeKey } from '../runtime'
 import CanvasField from './CanvasField.vue'
-import { SdIcon } from '@scorpio/ui'
+import { SdIcon } from '@scorpio/designer-ui'
 
 const props = defineProps<{
   node: FormFieldNode
@@ -37,6 +38,7 @@ if (!injected) throw new Error('[ColumnSlots] missing designerRuntime')
 const runtime = injected
 
 const designing = computed(() => props.designing !== false)
+const compactLayout = computed(() => runtime.compactLayout?.value === true)
 const columnCount = computed(() =>
   normalizeColumnCount(props.node.props?.columns),
 )
@@ -94,7 +96,16 @@ function layoutGroup(col: number) {
   return {
     name: GROUP_LAYOUT,
     pull: true,
-    put: () => (slotLists.value[col]?.length ?? 0) < 1,
+    put: (
+      _to: unknown,
+      _from: unknown,
+      dragEl?: HTMLElement,
+    ) => {
+      if ((slotLists.value[col]?.length ?? 0) >= 1) return false
+      const type = fieldTypeFromDragEl(dragEl)
+      if (!type) return true
+      return isAllowedInLayout(type)
+    },
   }
 }
 
@@ -103,6 +114,7 @@ function onSlotChange(col: number) {
   const allowed = slot
     .filter((n) => isAllowedInLayout(n.type))
     .slice(0, 1)
+  const rejected = slot.filter((n) => !isAllowedInLayout(n.type))
   slotLists.value[col] = allowed
   runtime.commitColumnSlots(
     props.node.code,
@@ -110,6 +122,7 @@ function onSlotChange(col: number) {
       index === col ? allowed : list || [],
     ),
   )
+  if (rejected.length) runtime.rescueFieldsToRoot(rejected)
   if (allowed[0] && !document.body.dataset.sdShelfDrag) {
     runtime.select(allowed[0].code)
   }
@@ -173,12 +186,20 @@ const hasAnyChild = computed(() =>
 </script>
 
 <template>
-  <div v-if="designing || hasAnyChild" class="control-form-layout">
+  <div
+    v-if="designing || hasAnyChild"
+    class="control-form-layout"
+    :class="{ 'is-compact': compactLayout }"
+  >
     <div
       v-for="(meta, col) in colMeta"
       :key="meta.key"
       class="control-layout__content"
-      :style="{ flex: meta.flex, width: meta.width }"
+      :style="
+        compactLayout
+          ? { flex: '1 1 auto', width: '100%' }
+          : { flex: meta.flex, width: meta.width }
+      "
     >
       <draggable
         v-if="designing"
@@ -227,7 +248,7 @@ const hasAnyChild = computed(() =>
         />
       </div>
       <button
-        v-if="designing && col < colMeta.length - 1"
+        v-if="designing && !compactLayout && col < colMeta.length - 1"
         type="button"
         class="btn-change"
         title="点击交换位置"
@@ -255,6 +276,10 @@ const hasAnyChild = computed(() =>
   /* 设计态列区微边距（对标 lab），便于点选外壳、露出落点 */
   padding: 4px 0;
   box-sizing: border-box;
+}
+.control-form-layout.is-compact {
+  flex-direction: column;
+  align-items: stretch;
 }
 .control-layout__content {
   position: relative;

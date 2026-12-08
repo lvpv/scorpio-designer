@@ -12,8 +12,8 @@ import {
   type FormFieldNode,
   type FormSchema,
   type PluginRegistry,
-} from '@scorpio/core'
-import { createBuiltinPlugins } from '@scorpio/ui'
+} from '@scorpio/designer-core'
+import { createBuiltinPlugins } from '@scorpio/designer-ui'
 import {
   isAllowedInLayout,
   isAllowedInSubTable,
@@ -38,6 +38,7 @@ import {
   cloneSubtree,
   findNode,
   findParent,
+  flattenFields,
   insertAt,
   isContainerType,
   moveInto,
@@ -113,9 +114,25 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
    * 货架 clone：生成节点并推进 fieldSeq（不写历史；由 commitBefore 覆盖）。
    * fieldSeq 就地改，避免拖入过程中整 schema 换新对象。
    */
+  /** 画布已出现的 type（含嵌套） */
+  const usedFieldTypes = computed(() => {
+    const s = new Set<string>()
+    for (const n of flattenFields(schema.value.fields)) s.add(n.type)
+    return s
+  })
+
+  /** 单例系统控件等：表单内已有则不可再加 */
+  function canAddFieldType(type: string): boolean {
+    const plugin = registry.get(type)
+    if (!plugin) return false
+    if (plugin.singleton && usedFieldTypes.value.has(type)) return false
+    return true
+  }
+
   function createFieldNode(type: string): FormFieldNode {
     const plugin = registry.get(type)
     if (!plugin) throw new Error(`[form-designer] unknown type: ${type}`)
+    /* 单例拦截放在 addField / 货架禁用 / 拖入松手校验，此处始终可 clone 以免 Sortable 崩 */
     const draft = plugin.createDefault()
     /* 子表对象码：D 族随机码，不占用 F 序号池（B4） */
     if (type === 'subTable') {
@@ -176,7 +193,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
   /**
    * 容器 commit 变空时：若节点已不在整棵树里，挂回根，避免拖出竞态丢字段。
    */
-  function rescueOrphansToRoot(orphans: FormFieldNode[]) {
+  function rescueFieldsToRoot(orphans: FormFieldNode[]) {
     for (const orphan of orphans) {
       if (!orphan?.code) continue
       if (findNode(schema.value.fields, orphan.code)) continue
@@ -218,7 +235,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
       stripCodesFromOtherContainers(parentCode, moved)
     }
     parent.children = children
-    rescueOrphansToRoot(orphans)
+    rescueFieldsToRoot(orphans)
   }
 
   /**
@@ -240,7 +257,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
       stripCodesFromOtherContainers(parentCode, moved)
     }
     parent.children = next
-    rescueOrphansToRoot(orphans)
+    rescueFieldsToRoot(orphans)
   }
 
   function addFieldToSubTable(
@@ -291,7 +308,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
       (child) => child.layout?.tabKey !== tabKey && !moved.has(child.code),
     )
     parent.children = [...others, ...pane]
-    rescueOrphansToRoot(orphans)
+    rescueFieldsToRoot(orphans)
   }
 
   /** 相邻列交换（含空槽） */
@@ -478,6 +495,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
   function addField(type: string, containerCode?: string | null) {
     const plugin = registry.get(type)
     if (!plugin) throw new Error(`[form-designer] unknown type: ${type}`)
+    if (!canAddFieldType(type)) return null
 
     if (!containerCode) {
       const target = resolveContainerAddTarget(
@@ -641,15 +659,25 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
   }
 
   function removeField(code: string) {
-    commit({
+    const next: FormSchema = {
       ...schema.value,
       fields: removeNode(schema.value.fields, code),
       rules: (schema.value.rules ?? []).filter((r) => {
-        if (r.kind === 'visibility') return r.target !== code && r.when.field !== code
-        return r.target !== code && r.when.field !== code
+        if (r.target === code) return false
+        const when = r.when
+        if ('field' in when && when.field === code) return false
+        return true
       }),
-    })
+    }
+    if (next.dataTitleField === code) next.dataTitleField = ''
+    commit(next)
     if (selectedCode.value === code) selectedCode.value = null
+  }
+
+  function setDataTitleField(code: string | undefined) {
+    const next = code?.trim() || ''
+    if ((schema.value.dataTitleField || '') === next) return
+    commit({ ...schema.value, dataTitleField: next || undefined })
   }
 
   function clearForm() {
@@ -657,6 +685,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
       ...schema.value,
       fields: [],
       rules: [],
+      dataTitleField: undefined,
       fieldSeq: schema.value.fieldSeq ?? 0,
     })
     selectedCode.value = null
@@ -706,6 +735,8 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
     selectedCode,
     selectedNode,
     shelfPlugins,
+    usedFieldTypes,
+    canAddFieldType,
     registry: registryRef,
     previewValues,
     setPreviewValue,
@@ -720,6 +751,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
     copySelected,
     duplicateField,
     removeField,
+    setDataTitleField,
     clearForm,
     setTitle,
     patchConfig,
@@ -736,6 +768,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
     commitColumnSlots,
     commitSubTableColumns,
     commitTabPaneChildren,
+    rescueFieldsToRoot,
     swapAdjacentColumns,
     setColumnCount,
     setColumnRatio,

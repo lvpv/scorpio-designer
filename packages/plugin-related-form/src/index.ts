@@ -4,9 +4,9 @@
  *
  * 用法：
  *   createRegistry().use(createBuiltinPlugins()).use(createRelatedFormPlugins())
- * 宿主可同 type 覆盖，或 provide pickRelatedRecord。
+ * 宿主 provide pickRelatedRecord + setFormValues 完成选记录与回填。
  */
-import type { FieldPlugin } from '@scorpio/core'
+import type { FieldPlugin } from '@scorpio/designer-core'
 import RelatedFormField from './RelatedFormField.vue'
 
 export function createRelatedFormPlugins(): FieldPlugin[] {
@@ -21,6 +21,13 @@ export function createRelatedFormPlugins(): FieldPlugin[] {
           required: false,
           /** 宿主数据源标识 */
           sourceKey: '',
+          /** 展示用属性名（默认 label） */
+          displayField: 'label',
+          /**
+           * 关联回填：源记录属性 → 目标字段码
+           * 例 { title: 'F0000002', amount: 'F0000003' }
+           */
+          fillMap: {} as Record<string, string>,
         },
       }),
       component: RelatedFormField,
@@ -28,6 +35,9 @@ export function createRelatedFormPlugins(): FieldPlugin[] {
         'label',
         'subtitle',
         'required',
+        'sourceKey',
+        'displayField',
+        'relatedFillMap',
         'tooltip',
         'readonly',
         'disabled',
@@ -38,3 +48,7 @@ export function createRelatedFormPlugins(): FieldPlugin[] {
 }
 
 export { default as RelatedFormField } from './RelatedFormField.vue'
+export {
+  applyRelatedFillMap,
+  type RelatedRecord,
+} from './relatedFill'

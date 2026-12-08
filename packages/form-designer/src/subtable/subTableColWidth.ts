@@ -2,7 +2,7 @@
  * 子表列宽：氚云 GridViewControlWidthMap 为底（验证仓同源）。
  * 优先级：widthOverrides[code] → props.columnWidth → 类型默认 → 180
  */
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 
 export const GRID_COL_WIDTH_BY_KEY: Record<string, number> = {
   input: 180,
@@ -20,6 +20,8 @@ export const GRID_COL_WIDTH_BY_KEY: Record<string, number> = {
   address: 288,
   location: 180,
   color: 144,
+  rate: 160,
+  iconSelect: 160,
   description: 192,
   formula: 144,
   summary: 144,

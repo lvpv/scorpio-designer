@@ -10,14 +10,15 @@
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@scorpio/core": "workspace:*",
+    "@scorpio/designer-core": "workspace:*",
     "@scorpio/flow-designer": "workspace:*",
     "@scorpio/flow-geometry": "workspace:*",
     "@scorpio/flow-schema": "workspace:*",
     "@scorpio/flow-viewer": "workspace:*",
     "@scorpio/form-designer": "workspace:*",
     "@scorpio/form-renderer": "workspace:*",
-    "@scorpio/ui": "workspace:*",
+    "@scorpio/plugin-related-form": "workspace:*",
+    "@scorpio/designer-ui": "workspace:*",
     "reka-ui": "^2.11.0",
     "vue": "^3.5.22",
     "vuedraggable": "4.1.0"

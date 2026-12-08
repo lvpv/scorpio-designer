@@ -15,4 +15,15 @@ export type {
 
 export { default as FormRenderer } from './components/FormRenderer.vue'
 
+export {
+  collectDefaultValues,
+  recomputeFormulaDefaults,
+} from './composables/defaults'
+
+export {
+  collectDataViewerIds,
+  collectPersonVisibility,
+} from './composables/personVisibility'
+export type { PersonVisibilityRule } from './composables/personVisibility'
+
 export const FORM_RENDERER_PACKAGE = '@scorpio/form-renderer' as const

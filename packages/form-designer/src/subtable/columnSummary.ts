@@ -6,8 +6,8 @@ import {
   aggregateColumn,
   normalizeAggregateKind,
   type AggregateKind,
-} from '@scorpio/core'
-import type { FormFieldNode } from '@scorpio/core'
+} from '@scorpio/designer-core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 
 export type { AggregateKind }
 

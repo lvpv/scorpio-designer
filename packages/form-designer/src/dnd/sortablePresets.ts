@@ -62,15 +62,28 @@ export const GROUP_CANVAS = GROUP_DESIGNER
 export const GROUP_LAYOUT = GROUP_DESIGNER
 export const GROUP_TAB = GROUP_DESIGNER
 
-/** 一行多列不允许再嵌套的类型（含子表：整表过宽） */
-export const LAYOUT_FORBIDDEN = new Set(['column', 'tabs', 'subTable'])
-
-/** 页签内暂不允许再嵌套页签 / 子表 */
-export const TABS_FORBIDDEN = new Set(['tabs', 'subTable'])
+/**
+ * 容器禁入 · 对齐氚云 nonsupportControlTypes
+ * 权威结论：docs/02-phase1/16-布局控件嵌套规则-氚云对照.md
+ *
+ * 一行多列 FormLayout：禁 描述/分组/子表/多列/页签
+ */
+export const LAYOUT_FORBIDDEN = new Set([
+  'column',
+  'tabs',
+  'subTable',
+  'groupTitle',
+  'description',
+])
 
 /**
- * 禁止拖入子表列（验证仓 SUBTABLE_FORBIDDEN）：
- * 子表自身、页签、多列、分组标题、描述说明
+ * 标签页 FormTab：仅禁 分组标题、嵌套页签
+ * （子表 / 一行多列 / 描述说明 均可放入页签）
+ */
+export const TABS_FORBIDDEN = new Set(['tabs', 'groupTitle'])
+
+/**
+ * 子表 FormGridView：禁布局 + 系统字段 + 按钮/签章类（有 type 则禁）
  */
 export const SUBTABLE_FORBIDDEN = new Set([
   'subTable',
@@ -78,6 +91,16 @@ export const SUBTABLE_FORBIDDEN = new Set([
   'column',
   'groupTitle',
   'description',
+  'seqNo',
+  'createdBy',
+  'owner',
+  'ownerDept',
+  'createdTime',
+  'modifiedTime',
+  'system',
+  'button',
+  'esign',
+  'faceRecognition',
 ])
 
 /** 子表列 Sortable 独立 group：pull false，不可拖出子表 */

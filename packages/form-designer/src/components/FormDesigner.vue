@@ -11,13 +11,18 @@ import {
   ref,
   watch,
 } from 'vue'
-import type { FieldPlugin, FormConfig, FormFieldNode, FormSchema } from '@scorpio/core'
+import type { FieldPlugin, FormConfig, FormFieldNode, FormSchema } from '@scorpio/designer-core'
 import { useFormDesigner } from '../composables/useFormDesigner'
 import { usePanelResize } from '../composables/usePanelResize'
-import { visibilityFieldCandidates } from '../composables/tree'
+import {
+  findNode,
+  formulaFieldTree,
+  visibilityFieldCandidates,
+} from '../composables/tree'
 import { bindCanvasFieldHover } from '../dnd/canvasFieldHover'
 import { designerRuntimeKey, type DesignerRuntime } from '../runtime'
 import {
+  buildPreviewFormulaContext,
   collectPreviewValues,
   findPreviewNode,
   validatePreviewField,
@@ -26,8 +31,17 @@ import {
 import Shelf from './Shelf.vue'
 import FieldList from './FieldList.vue'
 import PropEditor from './PropEditor.vue'
+import FieldDeleteConfirm from './FieldDeleteConfirm.vue'
 import SideTabs from './SideTabs.vue'
-import { SdIcon, fieldAdaptersKey, type FieldAdapters } from '@scorpio/ui'
+import {
+  SdIcon,
+  COMPACT_LAYOUT_MAX_WIDTH,
+  compactLayoutKey,
+  fieldAdaptersKey,
+  labelPositionVars,
+  type FieldAdapters,
+  type FormulaOrgItem,
+} from '@scorpio/designer-ui'
 
 const DEVICES = [
   { id: 'desktop' as const, label: '桌面', icon: 'desktop', width: '100%' },
@@ -42,29 +56,10 @@ const props = defineProps<{
   shelfTypes?: string[]
   /** 宿主字段适配器（扫码/地图/上传/附件预览等） */
   fieldAdapters?: FieldAdapters
+  /** 公式编辑器：组织 / 角色（宿主注入） */
+  formulaOrgItems?: FormulaOrgItem[]
+  formulaRoleItems?: Array<{ id: string; name: string }>
 }>()
-
-/** getter 代理：inject 侧始终读到最新 props，无需改各字段的 inject 形态 */
-provide(fieldAdaptersKey, {
-  get scan() {
-    return props.fieldAdapters?.scan
-  },
-  get voiceInput() {
-    return props.fieldAdapters?.voiceInput
-  },
-  get pickLocation() {
-    return props.fieldAdapters?.pickLocation
-  },
-  get upload() {
-    return props.fieldAdapters?.upload
-  },
-  get previewFile() {
-    return props.fieldAdapters?.previewFile
-  },
-  get disabledDate() {
-    return props.fieldAdapters?.disabledDate
-  },
-} as FieldAdapters)
 
 const emit = defineEmits<{
   save: [schema: FormSchema]
@@ -82,10 +77,16 @@ const designing = computed(() => mode.value === 'design')
 const deviceWidth = computed(
   () => DEVICES.find((d) => d.id === device.value)?.width ?? '100%',
 )
+/** 画布实测宽度是否过窄（桌面缩窄 / 侧栏挤压） */
+const sheetNarrow = ref(false)
+const compactLayout = computed(
+  () => device.value === 'phone' || sheetNarrow.value,
+)
 
 const benchRef = ref<HTMLElement | null>(null)
 const sheetRef = ref<HTMLElement | null>(null)
 let unbindCanvasHover: (() => void) | null = null
+let sheetResizeObserver: ResizeObserver | null = null
 
 /** 对侧宽度延迟绑定，避免左右 composable 初始化循环依赖 */
 let getRightOccupied = () => 0
@@ -129,6 +130,7 @@ const {
   selectedCode,
   selectedNode,
   shelfPlugins,
+  usedFieldTypes,
   registry,
   getSchema,
   setSchema,
@@ -138,11 +140,11 @@ const {
   copySelected,
   duplicateField,
   removeField,
+  setDataTitleField,
   clearForm,
   setTitle,
   patchConfig,
   patchSelected,
-  removeSelected,
   replaceRules,
   commitBefore,
   createFieldNode,
@@ -153,6 +155,7 @@ const {
   commitColumnSlots,
   commitSubTableColumns,
   commitTabPaneChildren,
+  rescueFieldsToRoot,
   swapAdjacentColumns,
   setColumnCount,
   setColumnRatio,
@@ -203,13 +206,48 @@ const rootFields = computed({
   set: (v: FormFieldNode[]) => setRootFields(v),
 })
 
+const deleteConfirm = ref<{
+  code: string
+  label: string
+  isDataTitle: boolean
+} | null>(null)
+
+function requestRemoveField(code: string) {
+  if (!code) return
+  const node = findNode(schema.value.fields, code)
+  if (!node) return
+  const plugin = registry.value.get(node.type)
+  deleteConfirm.value = {
+    code,
+    label: String(node.label || plugin?.shelf?.title || node.type || '未命名'),
+    isDataTitle: schema.value.dataTitleField === code,
+  }
+}
+
+function confirmRemoveField() {
+  const pending = deleteConfirm.value
+  if (!pending) return
+  deleteConfirm.value = null
+  removeField(pending.code)
+}
+
+function cancelRemoveField() {
+  deleteConfirm.value = null
+}
+
+function removeSelected() {
+  if (!selectedCode.value) return
+  requestRemoveField(selectedCode.value)
+}
+
 const designerRuntime: DesignerRuntime = {
   selectedCode,
   registry,
   previewValues,
   previewErrors,
+  compactLayout,
   select,
-  removeField,
+  removeField: requestRemoveField,
   duplicateField,
   commitBefore,
   createFieldNode,
@@ -217,6 +255,7 @@ const designerRuntime: DesignerRuntime = {
   commitColumnSlots,
   commitSubTableColumns,
   commitTabPaneChildren,
+  rescueFieldsToRoot,
   swapAdjacentColumns,
   setRootFields,
   stripRootCodesFromContainers,
@@ -226,8 +265,68 @@ const designerRuntime: DesignerRuntime = {
   clearPreviewValues,
   clearPreviewErrors,
   validatePreviewField: validatePreviewFieldByCode,
+  getPreviewMergedValues: () =>
+    collectPreviewValues(schema.value.fields, previewValues),
 }
 provide(designerRuntimeKey, designerRuntime)
+provide(compactLayoutKey, compactLayout)
+
+/** 预览/公式控件：注入求值上下文 */
+provide(fieldAdaptersKey, {
+  get scan() {
+    return props.fieldAdapters?.scan
+  },
+  get voiceInput() {
+    return props.fieldAdapters?.voiceInput
+  },
+  get pickLocation() {
+    return props.fieldAdapters?.pickLocation
+  },
+  get upload() {
+    return props.fieldAdapters?.upload
+  },
+  get previewFile() {
+    return props.fieldAdapters?.previewFile
+  },
+  get disabledDate() {
+    return props.fieldAdapters?.disabledDate
+  },
+  get getSystemValue() {
+    return props.fieldAdapters?.getSystemValue
+  },
+  get pickDept() {
+    return props.fieldAdapters?.pickDept
+  },
+  get listUsers() {
+    return props.fieldAdapters?.listUsers
+  },
+  get listOrgs() {
+    return props.fieldAdapters?.listOrgs
+  },
+  get getCurrentUserContext() {
+    return props.fieldAdapters?.getCurrentUserContext
+  },
+  getFormulaContext() {
+    /* 直接读 reactive previewValues，供渲染器/自算路径订阅 */
+    for (const k of Object.keys(previewValues)) void previewValues[k]
+    const values = collectPreviewValues(schema.value.fields, previewValues)
+    return buildPreviewFormulaContext(values)
+  },
+  setFormValues(patch) {
+    for (const [code, value] of Object.entries(patch)) {
+      setPreviewValue(code, value)
+    }
+  },
+  getFormFields() {
+    return schema.value.fields
+  },
+  get pickRelatedRecord() {
+    return props.fieldAdapters?.pickRelatedRecord
+  },
+  get resolveUserProfile() {
+    return props.fieldAdapters?.resolveUserProfile
+  },
+} as FieldAdapters)
 
 const formConfig = computed<FormConfig>(() => schema.value.config ?? {})
 const fieldCount = computed(() => {
@@ -240,53 +339,39 @@ watch(selectedCode, (code) => {
   inspectorTab.value = code ? 'field' : 'form'
 })
 
-function configShellStyle(cfg: FormConfig): Record<string, string> {
-  const pos = cfg.labelPosition ?? 'top'
+function configShellStyle(
+  cfg: FormConfig,
+  forceTop: boolean,
+): Record<string, string> {
   const size = cfg.size ?? 'medium'
-  const labelWidth = `${cfg.labelWidth ?? 100}px`
+  const labelWidthPx = cfg.labelWidth ?? 100
   /* medium 对标氚云 ≈ 32 */
   const controlH = size === 'small' ? '28px' : size === 'large' ? '40px' : '32px'
-  const labelGap = 'var(--sd-label-control-gap, 6px)'
-  const shell: Record<string, string> = {
+  return {
     '--sd-control-height': controlH,
     '--sd-field-height': controlH,
-    '--sd-label-width': labelWidth,
+    '--sd-label-width': `${labelWidthPx}px`,
+    ...labelPositionVars(cfg.labelPosition ?? 'top', {
+      labelWidthPx,
+      controlHeight: controlH,
+      forceTop,
+    }),
   }
-  if (pos === 'left') {
-    shell['--sd-label-position'] = 'row'
-    shell['--sd-label-align'] = 'center'
-    shell['--sd-label-box-width'] = labelWidth
-    shell['--sd-label-text-align'] = 'right'
-    shell['--sd-label-line-height'] = controlH
-    shell['--sd-label-pad'] = `0 12px 0 0`
-  } else if (pos === 'right') {
-    shell['--sd-label-position'] = 'row-reverse'
-    shell['--sd-label-align'] = 'center'
-    shell['--sd-label-box-width'] = labelWidth
-    shell['--sd-label-text-align'] = 'left'
-    shell['--sd-label-line-height'] = controlH
-    shell['--sd-label-pad'] = `0 0 0 12px`
-  } else {
-    shell['--sd-label-position'] = 'column'
-    shell['--sd-label-align'] = 'stretch'
-    shell['--sd-label-box-width'] = 'auto'
-    shell['--sd-label-text-align'] = 'start'
-    shell['--sd-label-line-height'] = '1.4'
-    shell['--sd-label-pad'] = `0 0 ${labelGap}`
-  }
-  return shell
 }
 
 const sheetStyle = computed(() => {
   const cfg = formConfig.value
-  const pad = device.value === 'phone' ? 16 : (cfg.padding ?? 12)
-  const gap = device.value === 'phone' ? 8 : (cfg.rowGap ?? 4)
+  const isPhone = device.value === 'phone'
+  /* 手机：上下略留、左右收紧，给控件更多宽度 */
+  const padY = isPhone ? 12 : (cfg.padding ?? 12)
+  const padX = isPhone ? 8 : (cfg.padding ?? 12)
+  const gap = isPhone ? 8 : (cfg.rowGap ?? 4)
   return {
     width: deviceWidth.value,
     maxWidth: '100%',
-    padding: `${pad}px`,
+    padding: `${padY}px ${padX}px`,
     '--sd-sheet-gap': `${gap}px`,
-    ...configShellStyle(cfg),
+    ...configShellStyle(cfg, compactLayout.value),
   } as Record<string, string>
 })
 
@@ -297,13 +382,24 @@ const selectedPlugin = computed(() =>
 const fieldCandidates = computed(() =>
   visibilityFieldCandidates(schema.value.fields, selectedCode.value),
 )
+const dataTitleCandidates = computed(() =>
+  visibilityFieldCandidates(schema.value.fields, null),
+)
+
+const formulaTree = computed(() =>
+  formulaFieldTree(schema.value.fields, selectedCode.value),
+)
+const formulaOrgItems = computed(() => props.formulaOrgItems ?? [])
+const formulaRoleItems = computed(() => props.formulaRoleItems ?? [])
 
 const tabItems = [
   { value: 'field', label: '组件' },
   { value: 'form', label: '表单' },
 ]
 
-function setVisibility(payload: { field: string; value: string } | null) {
+function setVisibility(
+  payload: { mode: 'formula'; expression: string } | null,
+) {
   const target = selectedCode.value
   if (!target) return
   const rest = (schema.value.rules ?? []).filter(
@@ -318,7 +414,7 @@ function setVisibility(payload: { field: string; value: string } | null) {
     {
       kind: 'visibility',
       target,
-      when: { operator: 'eq', field: payload.field, value: payload.value },
+      when: { operator: 'formula', expression: payload.expression },
     },
   ])
 }
@@ -448,6 +544,24 @@ function onWindowResize() {
   rightPanel.reclamp()
 }
 
+function bindSheetResizeObserver(el: HTMLElement | null) {
+  sheetResizeObserver?.disconnect()
+  sheetResizeObserver = null
+  if (!el || typeof ResizeObserver === 'undefined') {
+    sheetNarrow.value = false
+    return
+  }
+  const apply = (width: number) => {
+    sheetNarrow.value = width > 0 && width <= COMPACT_LAYOUT_MAX_WIDTH
+  }
+  apply(el.getBoundingClientRect().width)
+  sheetResizeObserver = new ResizeObserver((entries) => {
+    const w = entries[0]?.contentRect?.width ?? 0
+    apply(w)
+  })
+  sheetResizeObserver.observe(el)
+}
+
 watch(
   [sheetRef, designing],
   ([el, isDesign]) => {
@@ -456,6 +570,12 @@ watch(
     if (el && isDesign) unbindCanvasHover = bindCanvasFieldHover(el)
   },
   { flush: 'post' },
+)
+
+watch(
+  sheetRef,
+  (el) => bindSheetResizeObserver(el),
+  { flush: 'post', immediate: true },
 )
 
 onMounted(() => {
@@ -468,6 +588,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onWindowResize)
   unbindCanvasHover?.()
   unbindCanvasHover = null
+  sheetResizeObserver?.disconnect()
+  sheetResizeObserver = null
 })
 
 defineExpose({
@@ -500,6 +622,7 @@ defineExpose({
       <aside v-if="designing && !leftCollapsed" class="sd-designer__left">
         <Shelf
           :plugins="shelfPlugins"
+          :used-types="usedFieldTypes"
           :create-field-node="createFieldNode"
           :discard-field="discardField"
           :select="(code) => { select(code); if (code) inspectorTab = 'field' }"
@@ -627,11 +750,21 @@ defineExpose({
           </template>
         </header>
 
-        <main class="sd-designer__stage" @click="onStageBlank">
+        <main
+          class="sd-designer__stage"
+          :class="[`is-${device}`, { 'is-compact': compactLayout }]"
+          @click="onStageBlank"
+        >
           <div
             ref="sheetRef"
             class="sd-designer__sheet"
-            :class="[`is-${device}`, { 'is-empty': !schema.fields.length }]"
+            :class="[
+              `is-${device}`,
+              {
+                'is-empty': !schema.fields.length,
+                'is-compact': compactLayout,
+              },
+            ]"
             :style="sheetStyle"
             @click="onSheetClick"
           >
@@ -696,14 +829,20 @@ defineExpose({
             :plugin="selectedPlugin"
             :rules="schema.rules || []"
             :field-candidates="fieldCandidates"
+            :data-title-candidates="dataTitleCandidates"
+            :formula-tree="formulaTree"
+            :formula-org-items="formulaOrgItems"
+            :formula-role-items="formulaRoleItems"
             :form-title="schema.title"
             :form-code="schema.code"
             :form-config="formConfig"
+            :data-title-field="schema.dataTitleField"
             :field-count="fieldCount"
             @patch="patchSelected"
             @set-visibility="setVisibility"
             @set-title="setTitle"
             @patch-config="patchConfig"
+            @set-data-title-field="setDataTitleField"
             @set-column-count="(n) => selectedCode && setColumnCount(selectedCode, n)"
             @set-column-ratio="(r) => selectedCode && setColumnRatio(selectedCode, r)"
             @set-tabs-list="(tabs) => selectedCode && setTabsList(selectedCode, tabs)"
@@ -751,6 +890,14 @@ defineExpose({
         <SdIcon :name="rightCollapsed ? 'caretLeft' : 'caretRight'" :size="10" />
       </button>
     </div>
+
+    <FieldDeleteConfirm
+      :open="Boolean(deleteConfirm)"
+      :field-label="deleteConfirm?.label || ''"
+      :is-data-title="Boolean(deleteConfirm?.isDataTitle)"
+      @confirm="confirmRemoveField"
+      @cancel="cancelRemoveField"
+    />
   </div>
 </template>
 
@@ -1066,6 +1213,29 @@ defineExpose({
   /* 氚云舞台：纯 #eef0f4，无点阵 */
   background: var(--sd-color-app, #eef0f4);
   isolation: isolate;
+}
+.sd-designer__stage.is-phone {
+  padding: 10px 6px;
+}
+/* 窄屏/手机：任意嵌套（含页签内）多列强制单列堆叠 */
+.sd-designer__sheet.is-compact :deep(.control-form-layout) {
+  flex-direction: column;
+  align-items: stretch;
+}
+.sd-designer__sheet.is-compact :deep(.control-form-layout > .control-layout__content) {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 100%;
+}
+.sd-designer__sheet.is-compact :deep(.control-form-layout .btn-change) {
+  display: none;
+}
+.sd-designer__sheet.is-compact :deep(.sd-column__body) {
+  grid-template-columns: 1fr !important;
+}
+.sd-designer__sheet.is-compact :deep(.tabs-pane__draggable) {
+  padding-left: 6px;
+  padding-right: 6px;
 }
 .sd-designer__preview-dock {
   flex: none;

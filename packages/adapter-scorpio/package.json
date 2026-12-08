@@ -1,0 +1,15 @@
+{
+  "name": "@scorpio-designer/adapter-scorpio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "@scorpio-core/shadcn-ui": "*"
+  }
+}

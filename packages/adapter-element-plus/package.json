@@ -22,8 +22,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@scorpio/core": "workspace:*",
-    "@scorpio/ui": "workspace:*"
+    "@scorpio/designer-core": "workspace:*",
+    "@scorpio/designer-ui": "workspace:*"
   },
   "peerDependencies": {
     "element-plus": "^2.9.0",

@@ -14,7 +14,8 @@
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  padding: 10px 12px;
+  /* 氚云 .control-adapter__container.runtime：pad 12px 24px */
+  padding: 12px 24px;
   border: 1px dashed transparent;
   /* 氚云选中框 radius 6 */
   border-radius: 6px;
@@ -121,12 +122,14 @@
 .sd-canvas-field.is-designing .sd-date.is-disabled .sd-date__trigger,
 .sd-canvas-field.is-designing .sd-input-wrap.is-disabled,
 .sd-canvas-field.is-designing .sd-input-group.is-disabled .sd-input-wrap,
-.sd-canvas-field.is-designing .sd-input-group.is-disabled .sd-input-group__addon {
+.sd-canvas-field.is-designing .sd-input-group.is-disabled .sd-input-group__addon,
+.sd-canvas-field.is-designing .sd-org-select.is-disabled .sd-org-select__trigger,
+.sd-canvas-field.is-designing .sd-org-select__trigger:disabled {
   opacity: 1 !important;
   background: var(--sd-color-bg, #fff) !important;
   background-color: var(--sd-color-bg, #fff) !important;
-  color: var(--sd-color-fg, #1f2329) !important;
-  -webkit-text-fill-color: var(--sd-color-fg, #1f2329);
+  color: var(--sd-color-fg, #1f1f1f) !important;
+  -webkit-text-fill-color: var(--sd-color-fg, #1f1f1f);
   border-color: var(--sd-color-border, #dfdfdf) !important;
   cursor: grab;
 }
@@ -154,8 +157,8 @@
 .sd-canvas-field.is-designing .sd-control::placeholder,
 .sd-canvas-field.is-designing input::placeholder,
 .sd-canvas-field.is-designing textarea::placeholder {
-  color: var(--sd-color-placeholder, #c0c4cc) !important;
-  -webkit-text-fill-color: var(--sd-color-placeholder, #c0c4cc);
+  color: var(--sd-color-placeholder, #c7c7c7) !important;
+  -webkit-text-fill-color: var(--sd-color-placeholder, #c7c7c7);
   opacity: 1;
 }
 
@@ -163,13 +166,14 @@
 .sd-canvas-field.is-designing .sd-date__value.is-placeholder,
 .sd-canvas-field.is-designing .sd-select__value.is-placeholder,
 .sd-canvas-field.is-designing .sd-date__range-part.is-placeholder {
-  color: var(--sd-color-placeholder, #c0c4cc) !important;
-  -webkit-text-fill-color: var(--sd-color-placeholder, #c0c4cc);
+  color: var(--sd-color-placeholder, #c7c7c7) !important;
+  -webkit-text-fill-color: var(--sd-color-placeholder, #c7c7c7);
 }
 
 .sd-canvas-field.is-designing .sd-field__label {
   color: var(--sd-color-label, #1f1f1f);
-  font-weight: 400;
+  font-weight: 600;
+  line-height: 22px;
 }
 
 /* 设计态：挡住控件编辑，但放行标题 ⓘ 的悬停气泡 */
@@ -184,8 +188,17 @@
 .sd-canvas-field.is-designing .sd-check-group,
 .sd-canvas-field.is-designing .sd-upload,
 .sd-canvas-field.is-designing .sd-cascader,
-.sd-canvas-field.is-designing .sd-location__row {
+.sd-canvas-field.is-designing .sd-location__row,
+.sd-canvas-field.is-designing .sd-org-select,
+.sd-canvas-field.is-designing .sd-icon-select,
+.sd-canvas-field.is-designing .sd-address,
+.sd-canvas-field.is-designing .sd-rate {
   pointer-events: none;
+}
+
+.sd-canvas-field.is-designing .sd-icon-select.is-disabled,
+.sd-canvas-field.is-designing .sd-cascader.is-disabled {
+  opacity: 1 !important;
 }
 
 /* 仅 tip 可点；label 保持穿透，避免抢 Sortable 拖拽起手 */
@@ -218,19 +231,19 @@
 .sd-canvas-field.is-designing .sd-upload__strip {
   opacity: 1 !important;
   background: var(--sd-color-surface, #f7f8fa) !important;
-  border-color: var(--sd-color-border, #dee0e3) !important;
-  color: var(--sd-color-label, #333) !important;
-  -webkit-text-fill-color: var(--sd-color-label, #333);
+  border-color: var(--sd-color-border, #dfdfdf) !important;
+  color: var(--sd-color-label, #1f1f1f) !important;
+  -webkit-text-fill-color: var(--sd-color-label, #1f1f1f);
 }
 .sd-canvas-field.is-designing .sd-upload__strip-plus {
   background: var(--sd-color-bg, #fff) !important;
-  border-color: var(--sd-color-border, #dee0e3) !important;
-  color: var(--sd-color-label, #333) !important;
-  -webkit-text-fill-color: var(--sd-color-label, #333);
+  border-color: var(--sd-color-border, #dfdfdf) !important;
+  color: var(--sd-color-label, #1f1f1f) !important;
+  -webkit-text-fill-color: var(--sd-color-label, #1f1f1f);
 }
 .sd-canvas-field.is-designing .sd-upload__strip-main {
-  color: var(--sd-color-label, #333) !important;
-  -webkit-text-fill-color: var(--sd-color-label, #333);
+  color: var(--sd-color-label, #1f1f1f) !important;
+  -webkit-text-fill-color: var(--sd-color-label, #1f1f1f);
 }
 .sd-canvas-field.is-designing .sd-upload__strip-hint {
   color: var(--sd-color-muted, #8f959e) !important;
@@ -242,15 +255,21 @@
 .sd-canvas-field.is-designing .sd-radio__label,
 .sd-canvas-field.is-designing .sd-checkbox__label,
 .sd-canvas-field.is-designing .sd-choice-opt {
-  color: var(--sd-color-fg, #1f2329) !important;
-  -webkit-text-fill-color: var(--sd-color-fg, #1f2329);
+  color: var(--sd-color-fg, #1f1f1f) !important;
+  -webkit-text-fill-color: var(--sd-color-fg, #1f1f1f);
+}
+
+/* 设计态评分勿灰显 */
+.sd-canvas-field.is-designing .sd-rate,
+.sd-canvas-field.is-designing .sd-rate.is-disabled {
+  opacity: 1 !important;
 }
 
 /* 彩色色块字色由 optionTagTextColor 注入，勿用 !important 盖成纯黑 */
 .sd-canvas-field.is-designing .sd-select__tag:not(.is-colorful),
 .sd-canvas-field.is-designing .sd-select__tag:not(.is-colorful) .sd-select__tag-text {
-  color: #1f1f1f !important;
-  -webkit-text-fill-color: #1f1f1f;
+  color: var(--sd-color-fg) !important;
+  -webkit-text-fill-color: var(--sd-color-fg);
 }
 
 /* 未选：保持清晰描边；已选：勿盖掉主色（默认值需同步可见） */
@@ -265,7 +284,7 @@
 .sd-canvas-field.is-designing
   .sd-checkbox:not([data-state='checked'])
   .sd-checkbox__control {
-  border-color: var(--sd-color-border-strong, #c0c4cc) !important;
+  border-color: var(--sd-color-border-strong, var(--sd-color-border)) !important;
   background: var(--sd-color-bg, #fff) !important;
 }
 
@@ -275,12 +294,40 @@
   .sd-checkbox__control {
   border-color: var(--sd-color-primary, #107fff) !important;
   background: var(--sd-color-primary, #107fff) !important;
-  color: #fff !important;
+  color: var(--sd-color-primary-fg) !important;
 }
 
 .sd-canvas-field.is-designing .sd-number__wrap.is-disabled,
 .sd-canvas-field.is-designing .sd-number.is-disabled {
   opacity: 1 !important;
+}
+
+/* 流水号/公式样例字保持占位色，勿被设计态 fg 覆盖 */
+.sd-canvas-field.is-designing .sd-system,
+.sd-canvas-field.is-designing .sd-formula,
+.sd-canvas-field.is-designing .sd-system.sd-control,
+.sd-canvas-field.is-designing .sd-formula.sd-control {
+  color: var(--sd-color-placeholder, #c7c7c7) !important;
+  -webkit-text-fill-color: var(--sd-color-placeholder, #c7c7c7);
+  background: var(--sd-color-bg) !important;
+  background-color: var(--sd-color-bg) !important;
+  border-color: var(--sd-color-border, #dfdfdf) !important;
+}
+
+.sd-canvas-field.is-designing .sd-system-plain,
+.sd-canvas-field.is-designing .sd-location__display.is-empty,
+.sd-canvas-field.is-designing .sd-cascader__text.is-placeholder,
+.sd-canvas-field.is-designing .sd-icon-select__placeholder,
+.sd-canvas-field.is-designing .sd-system-select__ph {
+  color: var(--sd-color-placeholder, #c7c7c7) !important;
+  -webkit-text-fill-color: var(--sd-color-placeholder, #c7c7c7);
+}
+
+.sd-canvas-field.is-designing .sd-system-select,
+.sd-canvas-field.is-designing .sd-system-select:disabled {
+  opacity: 1 !important;
+  background: var(--sd-color-bg) !important;
+  border-color: var(--sd-color-border, #dfdfdf) !important;
 }
 
 /* 氚云：圆角胶囊工具条，复制灰 / 删除红 #ff5f5f，无左右分割线 */
@@ -324,12 +371,12 @@
 }
 
 .sd-canvas-field__tools button.is-danger {
-  color: #ff5f5f;
+  color: var(--sd-color-danger);
 }
 
 .sd-canvas-field__tools button.is-danger:hover {
-  background: #fff1f0;
-  color: #ff5f5f;
+  background: var(--sd-color-danger-soft);
+  color: var(--sd-color-danger);
 }
 
 .sd-canvas-field__box {

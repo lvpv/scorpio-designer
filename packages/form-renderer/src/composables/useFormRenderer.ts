@@ -3,14 +3,16 @@
  */
 import { computed, ref, unref, watch, type MaybeRef } from 'vue'
 import {
+  compileRuleGraph,
   createRegistry,
   evaluateRules,
+  evaluateRulesIncremental,
   type FieldPlugin,
   type FormSchema,
   type PluginRegistry,
-} from '@scorpio/core'
-import { createBuiltinPlugins } from '@scorpio/ui'
-import { collectDefaultValues } from './defaults'
+} from '@scorpio/designer-core'
+import { createBuiltinPlugins } from '@scorpio/designer-ui'
+import { collectDefaultValues, recomputeFormulaDefaults } from './defaults'
 import {
   validateFields,
   validateOneField,
@@ -50,6 +52,7 @@ export function useFormRenderer(options: UseFormRendererOptions) {
 
   const errors = ref<FieldErrors>({})
 
+  const ruleGraph = computed(() => compileRuleGraph(schemaRef.value))
   const ruleEval = computed(() => evaluateRules(schemaRef.value, values.value))
 
   const hidden = computed<Record<string, boolean>>(() => ({
@@ -72,24 +75,42 @@ export function useFormRenderer(options: UseFormRendererOptions) {
       }
       values.value = next
       errors.value = {}
+      prevValuesSnapshot = { ...next }
     },
     { deep: true },
   )
 
-  // linkage set：仅当值真正变化时写回，避免循环
+  // linkage set + 默认值公式重算：仅当值真正变化时写回，避免循环
   let applyingPatch = false
+  let prevValuesSnapshot: Record<string, unknown> = { ...values.value }
   watch(
     values,
     () => {
       if (applyingPatch) return
-      const patch = evaluateRules(schemaRef.value, values.value).valuesPatch
-      if (!patch || !Object.keys(patch).length) return
+      let next = recomputeFormulaDefaults(schemaRef.value, values.value)
+      const changedCodes = diffChangedCodes(prevValuesSnapshot, next)
+      const patch = evaluateRulesIncremental(
+        schemaRef.value,
+        next,
+        changedCodes.length ? changedCodes : Object.keys(next),
+        ruleGraph.value,
+      ).valuesPatch
+      if (patch && Object.keys(patch).length) {
+        next = { ...next, ...patch }
+      }
       let changed = false
-      const next = { ...values.value }
-      for (const [k, v] of Object.entries(patch)) {
-        if (!Object.is(next[k], v)) {
-          next[k] = v
+      for (const [k, v] of Object.entries(next)) {
+        if (!Object.is(values.value[k], v)) {
           changed = true
+          break
+        }
+      }
+      if (!changed) {
+        for (const k of Object.keys(values.value)) {
+          if (!(k in next)) {
+            changed = true
+            break
+          }
         }
       }
       if (changed) {
@@ -97,6 +118,7 @@ export function useFormRenderer(options: UseFormRendererOptions) {
         values.value = next
         applyingPatch = false
       }
+      prevValuesSnapshot = { ...values.value }
     },
     { deep: true },
   )
@@ -191,6 +213,18 @@ function findNode(
     }
   }
   return null
+}
+
+function diffChangedCodes(
+  prev: Record<string, unknown>,
+  next: Record<string, unknown>,
+): string[] {
+  const keys = new Set([...Object.keys(prev), ...Object.keys(next)])
+  const changed: string[] = []
+  for (const key of keys) {
+    if (!Object.is(prev[key], next[key])) changed.push(key)
+  }
+  return changed
 }
 
 function fieldExists(schema: FormSchema, code: string): boolean {

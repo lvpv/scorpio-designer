@@ -15,12 +15,13 @@ import {
   SdSwitchPrimitive,
   SdTextControl,
   presetColorAt,
-} from '@scorpio/ui'
+} from '@scorpio/designer-ui'
 import {
   OPTION_LABEL_VALUE_SEP,
   dedupeOptionRows,
   parseOptionBatch,
   serializeOptionBatch,
+  validateOptionBatch,
 } from '../optionBatchText'
 
 export type OptionRow = {
@@ -133,6 +134,7 @@ const rows = computed({
 
 const batchOpen = ref(false)
 const batchDraft = ref('')
+const batchError = ref('')
 const batchTextareaRef = ref<HTMLTextAreaElement | null>(null)
 const tip = ref('')
 let tipTimer: ReturnType<typeof setTimeout> | null = null
@@ -337,6 +339,7 @@ function onSameChange(v: boolean) {
 
 async function openBatch() {
   batchDraft.value = serializeOptionBatch(props.modelValue, same.value)
+  batchError.value = ''
   batchOpen.value = true
   await nextTick()
   batchTextareaRef.value?.focus()
@@ -344,9 +347,20 @@ async function openBatch() {
 
 function closeBatch() {
   batchOpen.value = false
+  batchError.value = ''
+}
+
+function onBatchDraftInput() {
+  if (batchError.value) batchError.value = ''
 }
 
 function confirmBatch() {
+  const issues = validateOptionBatch(batchDraft.value, same.value)
+  if (issues.length) {
+    batchError.value = issues.map((x) => x.message).join('；')
+    nextTick(() => batchTextareaRef.value?.focus())
+    return
+  }
   const next = parseOptionBatch(batchDraft.value, same.value, !!props.colorful)
   /* 尽量保留原有颜色（按索引对齐） */
   const merged = next.map((row, i) => ({
@@ -360,13 +374,14 @@ function confirmBatch() {
       : {}),
   }))
   commitRows(merged)
+  batchError.value = ''
   batchOpen.value = false
 }
 
 const batchHint = computed(() =>
   same.value
     ? '每行对应一个选项'
-    : `每行对应一个选项；标签与值用「${OPTION_LABEL_VALUE_SEP.trim()}」分隔，例如：显示名${OPTION_LABEL_VALUE_SEP}code（也支持 Tab 分隔）`,
+    : `每行对应一个选项；标签与值用「${OPTION_LABEL_VALUE_SEP.trim()}」分隔，例如：显示名${OPTION_LABEL_VALUE_SEP}code（也支持 Tab，或两个及以上空格）`,
 )
 </script>
 
@@ -464,7 +479,7 @@ const batchHint = computed(() =>
             aria-label="删除选项"
             @click="removeRow(index)"
           >
-            <SdIcon name="trash" :size="14" />
+            <SdIcon name="trash" :size="12" />
           </button>
           <button
             type="button"
@@ -472,7 +487,7 @@ const batchHint = computed(() =>
             title="拖动排序"
             aria-label="拖动排序"
           >
-            <SdIcon name="gripVertical" :size="14" />
+            <SdIcon name="gripVertical" :size="12" />
           </button>
         </div>
       </template>
@@ -519,9 +534,14 @@ const batchHint = computed(() =>
             ref="batchTextareaRef"
             v-model="batchDraft"
             class="sd-options-batch__textarea"
+            :class="{ 'is-error': Boolean(batchError) }"
             rows="10"
             spellcheck="false"
+            @input="onBatchDraftInput"
           />
+          <p v-if="batchError" class="sd-options-batch__error" role="alert">
+            {{ batchError }}
+          </p>
           <footer class="sd-options-batch__foot">
             <button
               type="button"
@@ -624,25 +644,31 @@ const batchHint = computed(() =>
 .sd-options__row {
   /* 默认 | 标签 | 删 | 拖 */
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) 28px 20px;
-  gap: 6px;
+  grid-template-columns: 16px minmax(0, 1fr) 20px 18px;
+  gap: 3px;
   align-items: center;
   min-width: 0;
 }
 
 .sd-options__row.is-colorful {
   /* 默认 | 标签 | 色 | 删 | 拖 */
-  grid-template-columns: 18px minmax(0, 1fr) 22px 28px 20px;
+  grid-template-columns: 16px minmax(0, 1fr) 18px 20px 18px;
 }
 
 .sd-options__row.is-split {
-  /* 默认 | 标签 | 值 | 删 | 拖 */
-  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr) 28px 20px;
+  /* 默认 | 标签 | 值 | 删 | 拖 — 给标签/值更多宽度 */
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) 20px 18px;
 }
 
 .sd-options__row.is-colorful.is-split {
   /* 默认 | 标签 | 值 | 色 | 删 | 拖 */
-  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr) 22px 28px 20px;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) 18px 20px 18px;
+}
+
+.sd-options__row :deep(.sd-color-picker__swatch) {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
 }
 
 .sd-options__default {
@@ -682,12 +708,12 @@ const batchHint = computed(() =>
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 3px;
   background: transparent;
   color: var(--sd-color-icon, #1f1f1f);
   cursor: pointer;
@@ -825,6 +851,17 @@ const batchHint = computed(() =>
   font-size: 13px;
   line-height: 22px;
   outline: none;
+}
+
+.sd-options-batch__textarea.is-error {
+  border-color: var(--sd-color-danger, #f54a45);
+}
+
+.sd-options-batch__error {
+  margin: 8px 16px 0;
+  color: var(--sd-color-danger, #f54a45);
+  font-size: 12px;
+  line-height: 18px;
 }
 
 .sd-options-batch__foot {

@@ -6,6 +6,9 @@
   "packageManager": "pnpm@10.15.0",
   "scripts": {
     "dev": "pnpm --filter @scorpio/playground dev",
+    "dev:platform": "pnpm --filter @scorpio/platform-api dev & pnpm --filter @scorpio/platform-web dev",
+    "dev:platform-api": "pnpm --filter @scorpio/platform-api dev",
+    "dev:platform-web": "pnpm --filter @scorpio/platform-web dev",
     "build": "pnpm -r --filter=./packages/* build",
     "test": "pnpm -r --filter=./packages/* test",
     "typecheck": "pnpm -r --filter=./packages/* typecheck"

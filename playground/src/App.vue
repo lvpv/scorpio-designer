@@ -12,7 +12,7 @@ import {
   createFormCode,
   validateSchema,
   type FormSchema,
-} from '@scorpio/core'
+} from '@scorpio/designer-core'
 import {
   createEmptyFlowSchema,
   type FlowSchema,
@@ -22,11 +22,13 @@ import {
   SdIcon,
   applyColorMode,
   loadColorMode,
+  createDemoChunkUpload,
   type ColorMode,
   type FieldAdapters,
   type UploadFileItem,
-} from '@scorpio/ui'
-import '@scorpio/ui/style.css'
+} from '@scorpio/designer-ui'
+import { createRelatedFormPlugins } from '@scorpio/plugin-related-form'
+import '@scorpio/designer-ui/style.css'
 import '@scorpio/form-designer/style.css'
 import '@scorpio/form-renderer/style.css'
 import '@scorpio/flow-designer/style.css'
@@ -41,6 +43,167 @@ const DESIGN_TABS = [
 const studio = ref<'form' | 'flow'>('form')
 const designerRef = ref<InstanceType<typeof FormDesigner> | null>(null)
 const flowRef = ref<InstanceType<typeof FlowDesigner> | null>(null)
+
+/** 公式编辑器 / 人员部门选择器演示组织树（部门展开 → 子部门/人员） */
+const formulaOrgItems = [
+  {
+    id: 'org-root',
+    name: '中国电信股份有限公司新疆长途传输局',
+    kind: 'dept' as const,
+    children: [
+      {
+        id: 'user-aizi',
+        name: '艾孜提乌麦尔·努尔',
+        kind: 'user' as const,
+        parentId: 'org-root',
+        deptName: '中国电信股份有限公司新疆长途传输局',
+      },
+      {
+        id: 'user-test',
+        name: '测试账号',
+        kind: 'user' as const,
+        parentId: 'org-root',
+        deptName: '中国电信股份有限公司新疆长途传输局',
+      },
+      {
+        id: 'user-liqinyu',
+        name: '李沁雨',
+        kind: 'user' as const,
+        parentId: 'org-root',
+        deptName: '中国电信股份有限公司新疆长途传输局',
+      },
+      {
+        id: 'user-sha',
+        name: '沙买买提艾沙',
+        kind: 'user' as const,
+        parentId: 'org-root',
+        deptName: '中国电信股份有限公司新疆长途传输局',
+      },
+      {
+        id: 'user-ma',
+        name: '马红雷',
+        kind: 'user' as const,
+        parentId: 'org-root',
+        deptName: '中国电信股份有限公司新疆长途传输局',
+      },
+      {
+        id: 'user-han',
+        name: '韩学伟',
+        kind: 'user' as const,
+        parentId: 'org-root',
+        deptName: '中国电信股份有限公司新疆长途传输局',
+      },
+      {
+        id: 'user-fei',
+        name: '张飞',
+        kind: 'user' as const,
+        parentId: 'org-root',
+        deptName: '中国电信股份有限公司新疆长途传输局',
+      },
+      {
+        id: 'org-qj',
+        name: '新疆长途传输局区局',
+        kind: 'dept' as const,
+        parentId: 'org-root',
+      },
+      {
+        id: 'org-aks',
+        name: '阿克苏长途传输分局',
+        kind: 'dept' as const,
+        parentId: 'org-root',
+      },
+      {
+        id: 'org-alt',
+        name: '阿勒泰长途传输分局',
+        kind: 'dept' as const,
+        parentId: 'org-root',
+      },
+      {
+        id: 'org-cj',
+        name: '昌吉长途传输分局',
+        kind: 'dept' as const,
+        parentId: 'org-root',
+        children: [
+          {
+            id: 'org-cj-support',
+            name: '昌吉综合支撑中心',
+            kind: 'dept' as const,
+            parentId: 'org-cj',
+          },
+          {
+            id: 'user-zhang',
+            name: '张三',
+            kind: 'user' as const,
+            parentId: 'org-cj',
+            deptName: '昌吉长途传输分局',
+            profile: {
+              gender: '男',
+              email: 'zhangsan@example.com',
+              mobile: '13800138000',
+              employeeNo: 'E001',
+              position: '工程师',
+              joinDate: '2020-03-01',
+              department: '昌吉长途传输分局',
+            },
+          },
+          {
+            id: 'user-li',
+            name: '李四',
+            kind: 'user' as const,
+            parentId: 'org-cj',
+            deptName: '昌吉长途传输分局',
+            profile: {
+              gender: '女',
+              email: 'lisi@example.com',
+              mobile: '13900139000',
+              employeeNo: 'E002',
+              position: '经理',
+              joinDate: '2018-06-15',
+              department: '昌吉长途传输分局',
+            },
+          },
+        ],
+      },
+      {
+        id: 'org-kel',
+        name: '库尔勒长途传输分局',
+        kind: 'dept' as const,
+        parentId: 'org-root',
+        children: [
+          {
+            id: 'user-wang',
+            name: '王五',
+            kind: 'user' as const,
+            parentId: 'org-kel',
+            deptName: '库尔勒长途传输分局',
+          },
+        ],
+      },
+      {
+        id: 'org-wlmq',
+        name: '乌鲁木齐长途传输分局',
+        kind: 'dept' as const,
+        parentId: 'org-root',
+      },
+      {
+        id: 'org-ks',
+        name: '喀什长途传输分局',
+        kind: 'dept' as const,
+        parentId: 'org-root',
+      },
+      {
+        id: 'org-ht',
+        name: '和田长途传输分局',
+        kind: 'dept' as const,
+        parentId: 'org-root',
+      },
+    ],
+  },
+]
+const formulaRoleItems = [
+  { id: 'role-admin', name: '管理员' },
+  { id: 'role-handler', name: '故障处理员' },
+]
 
 const formTitle = ref('未命名表单')
 const flowTitle = ref('演示流程')
@@ -75,12 +238,28 @@ function toggleColorModeUi() {
   applyColorMode(colorMode.value)
 }
 
+/** 演示组织树（人员嵌在部门下，对齐氚云左树右人） */
+const demoOrgTree = formulaOrgItems
+
 /**
- * 宿主适配器演示：地图选点 / 非图片附件预览。
+ * 宿主适配器演示：地图选点 / 非图片附件预览 / 人员部门目录。
  * 正式宿主可对接在线预览服务；此处 PDF/Office 用新窗口打开 url。
  * 禁用周末请用日期属性「禁用周末」；更复杂规则再 provide disabledDate。
  */
+function findUserProfile(userId: string) {
+  const stack = [...demoOrgTree]
+  while (stack.length) {
+    const n = stack.pop()!
+    if (n.id === userId && n.kind === 'user') return n.profile ?? null
+    if (n.children?.length) stack.push(...n.children)
+  }
+  return null
+}
+
+const relatedFormPlugins = createRelatedFormPlugins()
+
 const demoFieldAdapters: FieldAdapters = {
+  upload: createDemoChunkUpload({ chunkSize: 128 * 1024, delayMs: 45 }),
   pickLocation: async () => ({
     lng: 116.397428,
     lat: 39.90923,
@@ -90,6 +269,43 @@ const demoFieldAdapters: FieldAdapters = {
     if (!file.url) return 'fallback'
     window.open(file.url, '_blank', 'noopener,noreferrer')
     return 'handled'
+  },
+  listUsers: async () => demoOrgTree,
+  listOrgs: async () => demoOrgTree,
+  getCurrentUserContext: async () => ({
+    userId: 'user-zhang',
+    userName: '张三',
+    orgId: 'org-cj',
+    orgName: '昌吉长途传输分局',
+  }),
+  pickDept: async () => ({
+    id: 'org-cj',
+    name: '昌吉长途传输分局',
+  }),
+  resolveUserProfile: async (userId) => findUserProfile(userId),
+  pickRelatedRecord: async ({ sourceKey }) => {
+    const key = sourceKey || 'demo'
+    return {
+      id: `rec-${Date.now()}`,
+      label: `演示记录（${key}）`,
+      title: `演示记录（${key}）`,
+      amount: 1280,
+      status: '进行中',
+      code: 'DEMO-001',
+    }
+  },
+  getSystemValue: (key) => {
+    if (key === 'createdBy') {
+      return { id: 'user-zhang', name: '张三' }
+    }
+    if (key === 'ownerDept') {
+      return { id: 'org-cj', name: '昌吉长途传输分局' }
+    }
+    if (key === 'createdTime' || key === 'modifiedTime') {
+      return '2026-11-25 10:00:00'
+    }
+    if (key === 'seqNo') return '202611250001'
+    return null
   },
 }
 
@@ -316,7 +532,10 @@ function onTitleChange(e: Event) {
         v-if="studio === 'form'"
         ref="designerRef"
         class="app__designer"
+        :plugins="relatedFormPlugins"
         :field-adapters="demoFieldAdapters"
+        :formula-org-items="formulaOrgItems"
+        :formula-role-items="formulaRoleItems"
         @save="onFormSave"
         @export="onExport"
       />

@@ -1,7 +1,7 @@
 /**
  * 货架点击投放目标（对标验证仓 resolveContainerAddTarget）
  */
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 import { findParent } from '../composables/tree'
 import { childrenToSlots } from './columnLayout'
 import { normalizeTabs } from './tabsLayout'

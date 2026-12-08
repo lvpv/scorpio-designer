@@ -1,4 +1,4 @@
-/* 设计器包级样式入口（令牌仍来自 @scorpio/ui/style.css） */
+/* 设计器包级样式入口（令牌仍来自 @scorpio/designer-ui/style.css） */
 .sd-designer, .sd-shelf, .sd-props {
   box-sizing: border-box;
 }

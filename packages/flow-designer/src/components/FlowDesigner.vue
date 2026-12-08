@@ -22,7 +22,7 @@ import {
 } from '../tritium/keys'
 import OrgTreeView from '../tritium/OrgTreeView.vue'
 import FlowCanvas from './FlowCanvas.vue'
-import { SdIcon } from '@scorpio/ui'
+import { SdIcon } from '@scorpio/designer-ui'
 import NodeCatalog from './NodeCatalog.vue'
 import FlowSettingsPanel from '../tritium/panels/FlowSettingsPanel.vue'
 import EdgePropsPanel from '../tritium/panels/EdgePropsPanel.vue'

@@ -4,10 +4,11 @@
  */
 import { computed, inject, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 import { childrenOfTab, normalizeTabs } from '../layout/tabsLayout'
 import {
   controlSortableBase,
+  fieldTypeFromDragEl,
   GROUP_TAB,
   isAllowedInTabs,
   SORTABLE_FILTER,
@@ -20,7 +21,7 @@ import {
   isShelfList,
 } from '../dnd/shelfDrop'
 import { designerRuntimeKey } from '../runtime'
-import { SdTabsPrimitive, type SdTabsItem } from '@scorpio/ui'
+import { SdTabsPrimitive, type SdTabsItem } from '@scorpio/designer-ui'
 import CanvasField from './CanvasField.vue'
 
 const props = defineProps<{
@@ -103,15 +104,32 @@ watch(
 const tabGroup = {
   name: GROUP_TAB,
   pull: true,
-  put: true,
+  /** 在 Sortable put 阶段拒绝禁入类型，避免「源已摘除 + 目标再过滤」丢字段 */
+  put: (
+    _to: unknown,
+    _from: unknown,
+    dragEl?: HTMLElement,
+  ) => {
+    const type = fieldTypeFromDragEl(dragEl)
+    if (!type) return true
+    return isAllowedInTabs(type)
+  },
 }
 
 function onTabPaneChange(evt?: { added?: { element?: FormFieldNode } }) {
-  const allowed = (tabPaneList.value || []).filter((n) => isAllowedInTabs(n.type))
+  const incoming = tabPaneList.value || []
+  const allowed = incoming.filter((n) => isAllowedInTabs(n.type))
+  const rejected = incoming.filter((n) => !isAllowedInTabs(n.type))
   tabPaneList.value = allowed
   runtime.commitTabPaneChildren(props.node.code, activeTabKey.value, allowed)
+  /* 兜底：若仍有禁入项混入，挂回根画布，禁止静默丢失 */
+  if (rejected.length) runtime.rescueFieldsToRoot(rejected)
   const added = evt?.added?.element
-  if (added?.code && !document.body.dataset.sdShelfDrag) {
+  if (
+    added?.code &&
+    isAllowedInTabs(added.type) &&
+    !document.body.dataset.sdShelfDrag
+  ) {
     runtime.select(added.code)
   }
 }

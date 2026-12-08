@@ -1,6 +1,6 @@
 # 11 · 组件库适配 · Element Plus
 
-> 设计器用 `@scorpio/ui` 呈现；宿主若已装 Element Plus，可用同一份 form-schema 映射到 EP 组件。
+> 设计器用 `@scorpio/designer-ui` 呈现；宿主若已装 Element Plus，可用同一份 form-schema 映射到 EP 组件。
 
 ## 包
 

@@ -89,7 +89,7 @@ function ok() {
         <button type="button" @click="close">×</button>
       </header>
       <div class="sd-modal__body">
-        <p class="tip">对应氚云 CommentConfig.Items：Active / Require</p>
+        <p class="tip">配置本操作意见项的启用与是否必填</p>
         <table>
           <thead>
             <tr>

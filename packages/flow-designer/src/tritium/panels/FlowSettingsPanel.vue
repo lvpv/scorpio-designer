@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import { SdCheckbox, SdSelectControl } from '@scorpio/ui'
+import { SdCheckbox, SdSelectControl } from '@scorpio/designer-ui'
 import { flowDesignerKey } from '../keys'
 
 const ctx = inject(flowDesignerKey)!

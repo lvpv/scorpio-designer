@@ -23,8 +23,8 @@ export default defineConfig({
       { find: 'vuedraggable', replacement: vuedraggableSrc },
       // 子路径 style 必须写在包名 alias 之前，否则会被包名吞掉
       {
-        find: '@scorpio/ui/style.css',
-        replacement: path.join(root, 'packages/ui/src/styles/tokens.css'),
+        find: '@scorpio/designer-ui/style.css',
+        replacement: path.join(root, 'packages/designer-ui/src/styles/tokens.css'),
       },
       {
         find: '@scorpio/form-designer/style.css',
@@ -67,12 +67,19 @@ export default defineConfig({
         replacement: path.join(root, 'packages/flow-schema/src/index.ts'),
       },
       {
-        find: '@scorpio/ui',
-        replacement: path.join(root, 'packages/ui/src/index.ts'),
+        find: '@scorpio/designer-ui',
+        replacement: path.join(root, 'packages/designer-ui/src/index.ts'),
       },
       {
-        find: '@scorpio/core',
-        replacement: path.join(root, 'packages/core/src/index.ts'),
+        find: '@scorpio/designer-core',
+        replacement: path.join(root, 'packages/designer-core/src/index.ts'),
+      },
+      {
+        find: '@scorpio/plugin-related-form',
+        replacement: path.join(
+          root,
+          'packages/plugin-related-form/src/index.ts',
+        ),
       },
     ],
   },

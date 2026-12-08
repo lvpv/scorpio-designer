@@ -3,7 +3,7 @@
  * 运行态单字段：按 Registry 渲染；布局节点递归子字段。
  */
 import { computed } from 'vue'
-import type { FormFieldNode, PluginRegistry } from '@scorpio/core'
+import type { FormFieldNode, PluginRegistry } from '@scorpio/designer-core'
 import { isLayoutType } from '../composables/defaults'
 
 const props = defineProps<{

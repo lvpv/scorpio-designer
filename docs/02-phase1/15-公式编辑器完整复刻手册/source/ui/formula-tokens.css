@@ -1,0 +1,86 @@
+/**
+ * 公式编辑器色板。
+ * 弹层样式走 --sd-*。本文件把亮色/暗色写在 .sd-fx-modal 上，
+ * 目标项目不必再引设计器 tokens.css。宿主若已有同名变量，弹层仍用这里的值。
+ */
+.sd-fx-modal {
+  --sd-color-bg: #ffffff;
+  --sd-color-fg: #1f1f1f;
+  --sd-color-muted: #8f959e;
+  --sd-color-secondary: #6d6d6d;
+  --sd-color-border: #dfdfdf;
+  --sd-color-primary: #107fff;
+  --sd-color-primary-fg: #ffffff;
+  --sd-color-primary-soft: #f3f7ff;
+  --sd-color-surface: #f7f8fa;
+  --sd-color-hover: #f2f3f5;
+  --sd-color-danger: #ff5f5f;
+  --sd-color-mask: rgba(0, 0, 0, 0.45);
+}
+
+.sd-fx-modal[data-sd-theme='dark'] {
+  --sd-color-bg: #141414;
+  --sd-color-fg: rgba(255, 255, 255, 0.88);
+  --sd-color-muted: rgba(255, 255, 255, 0.45);
+  --sd-color-secondary: rgba(255, 255, 255, 0.65);
+  --sd-color-border: #424242;
+  --sd-color-primary: #3c7eff;
+  --sd-color-primary-fg: #ffffff;
+  --sd-color-primary-soft: rgba(60, 126, 255, 0.18);
+  --sd-color-surface: #141414;
+  --sd-color-hover: rgba(255, 255, 255, 0.08);
+  --sd-color-danger: #ff4d4f;
+  --sd-color-mask: rgba(0, 0, 0, 0.65);
+}
+
+/**
+ * 布局锚点与 chip 分色（氚云一对一）。chip 色由 FORMULA_TOKEN_COLORS 内联，不走变量。
+ */
+
+:root {
+  /* 壳 */
+  --fx-modal-width: 640px;
+  --fx-modal-height: 600px;
+  --fx-modal-radius: 6px;
+  --fx-left-width: 228px;
+  --fx-func-width: 248px;
+  --fx-func-offset: -254px;
+  --fx-msg-height: 115px;
+  --fx-lead-height: 36px;
+  --fx-lead-line-height: 44px;
+  --fx-fx-bottom: 130px;
+
+  /* 中性色 */
+  --fx-border: #dfdfdf;
+  --fx-fg: #1f1f1f;
+  --fx-muted: #6d6d6d;
+  --fx-editor-fg: #121933;
+  --fx-caret: #315efb;
+  --fx-error: #ff5f5f;
+  --fx-hover: #e8f4fe;
+  --fx-acc-bg: #fbfcfe;
+  --fx-primary: #107fff;
+
+  /* chip 分色 */
+  --fx-chip-text: #107fff;
+  --fx-chip-text-bg: #e6f6ff;
+  --fx-chip-user: #0fc6b5;
+  --fx-chip-user-bg: #cff4f0;
+  --fx-chip-date: #10c970;
+  --fx-chip-date-bg: #e7f9f7;
+  --fx-chip-number: #b357ff;
+  --fx-chip-number-bg: #f7eeff;
+  --fx-chip-bool: #ffa400;
+  --fx-chip-bool-bg: #fff5e5;
+  --fx-chip-org: #00b8ee;
+  --fx-chip-org-bg: #ccf1fc;
+  --fx-chip-attachment: #1f1f1f;
+  --fx-chip-attachment-bg: #f2f2f2;
+  --fx-chip-invalid: #ff3640;
+  --fx-chip-invalid-bg: #fbeaed;
+
+  /* hint */
+  --fx-hint-fg: #708;
+  --fx-hint-active-bg: #107fff;
+  --fx-hint-active-fg: #fff;
+}

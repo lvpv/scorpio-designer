@@ -1,0 +1,76 @@
+/**
+ * 公式入口（隐藏条件 / 默认值公式 / 计算公式）。
+ * 从设计器 inspector 抽出，只保留这三处触发器。颜色自带回退，不依赖其它样式表。
+ */
+.sd-fx-entry {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.sd-fx-entry__preview {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 32px 6px 11px;
+  border: 1px solid var(--sd-color-border, #dfdfdf);
+  border-radius: 6px;
+  background: var(--sd-color-surface, #fafafa);
+  color: var(--sd-color-primary, #107fff);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  word-break: break-all;
+  cursor: pointer;
+}
+
+.sd-fx-entry__preview.is-empty {
+  color: var(--sd-color-muted, #8f959e);
+}
+
+.sd-fx-entry__preview:hover {
+  border-color: var(--sd-color-primary, #107fff);
+  background: var(--sd-color-primary-soft, #f3f7ff);
+}
+
+.sd-fx-entry__clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sd-color-muted, #8f959e);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.sd-fx-entry__clear:hover {
+  color: var(--sd-color-fg, #1f1f1f);
+  background: #f0f1f2;
+}
+
+.sd-fx-entry__hint {
+  margin: 0 0 4px;
+  color: var(--sd-color-secondary, #6d6d6d);
+  font-size: 12px;
+  line-height: 20px;
+}

@@ -3,8 +3,8 @@
  * 子表行抽屉：竖排完整表单 + 上一条/下一条（验证仓对齐，Teleport 无 Naive）
  */
 import { computed, watch } from 'vue'
-import type { FormFieldNode } from '@scorpio/core'
-import { SdIcon } from '@scorpio/ui'
+import type { FormFieldNode } from '@scorpio/designer-core'
+import { SdIcon } from '@scorpio/designer-ui'
 import SubTableCell from './SubTableCell.vue'
 
 export type SubTableRow = {

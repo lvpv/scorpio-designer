@@ -4,13 +4,14 @@ import {
   appendNode,
   cloneSubtree,
   findNode,
+  formulaFieldTree,
   moveInto,
   moveRelative,
   removeNode,
   updateNode,
   visibilityFieldCandidates,
 } from './tree'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 
 const tree: FormFieldNode[] = [
   { code: 'F0000001', type: 'input', label: 'A' },
@@ -76,6 +77,32 @@ describe('tree helpers', () => {
     expect(findNode(next, 'F0000002')?.children?.map((c) => c.code)).toEqual([
       'F0000003',
       'F0000001',
+    ])
+  })
+
+  it('builds formula tree with subTable children', () => {
+    const nodes: FormFieldNode[] = [
+      { code: 'F0000001', type: 'input', label: '标题' },
+      {
+        code: 'Dsub1',
+        type: 'subTable',
+        label: '明细',
+        children: [
+          { code: 'F0000002', type: 'number', label: '金额' },
+          { code: 'F0000003', type: 'input', label: '备注' },
+        ],
+      },
+    ]
+    expect(formulaFieldTree(nodes, 'F0000001')).toEqual([
+      {
+        code: 'Dsub1',
+        label: '明细',
+        fieldType: 'subTable',
+        children: [
+          { code: 'F0000002', label: '金额', fieldType: 'number' },
+          { code: 'F0000003', label: '备注', fieldType: 'input' },
+        ],
+      },
     ])
   })
 

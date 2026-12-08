@@ -5,7 +5,7 @@
  */
 import { computed, inject, ref } from 'vue'
 import draggable from 'vuedraggable'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 import {
   CANVAS_LIST_CLASS,
   fieldIdFromSortableItem,

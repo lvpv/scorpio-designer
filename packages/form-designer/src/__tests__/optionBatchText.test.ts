@@ -4,6 +4,7 @@ import {
   dedupeOptionRows,
   parseOptionBatch,
   serializeOptionBatch,
+  validateOptionBatch,
 } from '../optionBatchText'
 
 describe('optionBatchText', () => {
@@ -37,11 +38,20 @@ describe('optionBatchText', () => {
     ])
   })
 
-  it('diff mode: accepts tab and falls back without sep', () => {
-    expect(parseOptionBatch('甲\t1\n乙', false)).toEqual([
+  it('diff mode: accepts tab / multi-space; no sep does not clone label', () => {
+    expect(parseOptionBatch('甲\t1', false)).toEqual([
       { label: '甲', value: '1', color: undefined },
-      { label: '乙', value: '乙', color: undefined },
     ])
+    expect(parseOptionBatch('选项5  5\n选项6  6', false)).toEqual([
+      { label: '选项5', value: '5', color: undefined },
+      { label: '选项6', value: '6', color: undefined },
+    ])
+    expect(parseOptionBatch('乙', false)).toEqual([
+      { label: '乙', value: '', color: undefined },
+    ])
+    expect(
+      serializeOptionBatch(parseOptionBatch('选项5  5\n选项6  6', false), false),
+    ).toBe(`选项5${OPTION_LABEL_VALUE_SEP}5\n选项6${OPTION_LABEL_VALUE_SEP}6`)
   })
 
   it('diff mode: only first arrow splits', () => {
@@ -63,5 +73,24 @@ describe('optionBatchText', () => {
       { label: '甲', value: '1' },
       { label: '丙', value: '2' },
     ])
+  })
+
+  it('validates split batch format on confirm', () => {
+    expect(validateOptionBatch('选项1\n选项2', true)).toEqual([])
+    expect(validateOptionBatch(`显示${OPTION_LABEL_VALUE_SEP}1`, false)).toEqual(
+      [],
+    )
+    expect(validateOptionBatch('甲\t1', false)).toEqual([])
+    expect(validateOptionBatch('选项5  5', false)).toEqual([])
+    const missing = validateOptionBatch('选项1\n选项2 → ', false)
+    expect(missing.some((x) => x.line === 1)).toBe(true)
+    expect(missing.some((x) => /缺少/.test(x.message))).toBe(true)
+    expect(missing.some((x) => x.line === 2 && /值不能为空/.test(x.message))).toBe(
+      true,
+    )
+    expect(
+      validateOptionBatch(`${OPTION_LABEL_VALUE_SEP}only`, false)[0]?.message,
+    ).toMatch(/标签不能为空/)
+    expect(validateOptionBatch('只有标签', false)[0]?.message).toMatch(/缺少分隔符/)
   })
 })

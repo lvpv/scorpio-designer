@@ -2,7 +2,7 @@
 /**
  * 左侧货架 —— 严格对齐 lab NodeCatalog：HTML5 DnD + 点击放置
  */
-import { SdIcon, iconForNode } from '@scorpio/ui'
+import { SdIcon, iconForNode } from '@scorpio/designer-ui'
 import { NODE_MENU } from '../tritium/defaults'
 
 const props = defineProps<{

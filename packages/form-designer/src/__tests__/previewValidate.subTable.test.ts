@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 import { collectPreviewValues } from '../previewValidate'
 
 describe('collectPreviewValues · subTable', () => {

@@ -11,47 +11,77 @@ import type {
   FormLabelPosition,
   FormRule,
   FormSize,
-} from '@scorpio/core'
+} from '@scorpio/designer-core'
+import { buildFieldCatalog, formulaToDisplay } from '@scorpio/designer-core'
 import {
   DATE_RANGE_OPTIONS,
   DATE_SINGLE_OPTIONS,
   INPUT_FORMAT_OPTIONS,
   NUMBER_FORMAT_OPTIONS,
+  defaultMaxlengthForFormat,
+  inputTypeForFormat,
   isDateRangeKind,
-  listBuiltinIcons,
+  normalizeDatePickerKind,
+  normalizeInputFormat,
+  normalizeNumberFormat,
+  sanitizeInputByFormat,
+  validateInputByFormat,
   SdButton,
   SdCheckbox,
   SdColorPicker,
+  SdDatePrimitive,
+  SdFormulaEditorModal,
+  SdIcon,
+  SdIconSelectPrimitive,
+  SdInputPrimitive,
   SdLabel,
   SdMarkdownModal,
+  SdNumberPrimitive,
+  SdOrgDefaultModal,
+  SdOrgScopeModal,
+  normalizeOrgSelection,
+  SdRatePrimitive,
   SdSelectControl,
+  SdSeqPreview,
   SdTextControl,
-} from '@scorpio/ui'
+  RATE_CATEGORY_OPTIONS,
+  RATE_ICON_OPTIONS,
+  USER_FILL_FIELD_OPTIONS,
+  isOrgDeptType,
+  isOrgFieldType,
+  isOrgUserType,
+  normalizeOrgScopeConfig,
+  normalizeRateIcon,
+  normalizeSeqSegments,
+  orgFieldMultiple,
+  orgScopeConfigToProps,
+  rateIconGlyph,
+  rateIconSelectNames,
+  type DateModel,
+  type FormulaOrgItem,
+  type OrgDefaultConfirm,
+  type OrgScopeItem,
+  type SeqSegment,
+} from '@scorpio/designer-ui'
+
+const rateIconGlyphNames = rateIconSelectNames()
+const rateCategoryOptions = RATE_CATEGORY_OPTIONS.map((o) => ({
+  value: o.value || '__none__',
+  label: o.label,
+}))
+
+function rateIconPropValue(raw: unknown): string {
+  return rateIconGlyph(normalizeRateIcon(raw))
+}
+
+function onRateIconChange(glyph: string) {
+  const hit = RATE_ICON_OPTIONS.find((o) => o.glyph === glyph)
+  setProp('icon', hit?.value ?? 'star')
+}
 
 const inputFormatOptions = INPUT_FORMAT_OPTIONS
 const numberFormatOptions = NUMBER_FORMAT_OPTIONS
 
-/** 输入框前后缀图标候选（SdIcon 内置名） */
-const AFFIX_ICON_PICK = [
-  'search',
-  'mail',
-  'phone',
-  'users',
-  'link',
-  'info',
-  'calendar',
-  'lock',
-  'eye',
-] as const
-const builtinIconSet = new Set(listBuiltinIcons())
-const AFFIX_NONE = '__none__'
-const affixIconOptions = [
-  { value: AFFIX_NONE, label: '无' },
-  ...AFFIX_ICON_PICK.filter((n) => builtinIconSet.has(n)).map((n) => ({
-    value: n,
-    label: n,
-  })),
-]
 import {
   normalizeColumnCount,
   ratioPresetsOf,
@@ -59,6 +89,7 @@ import {
 import { normalizeTabs, type TabItem } from '../layout/tabsLayout'
 import { COLUMN_SUMMARY_OPTIONS } from '../subtable/columnSummary'
 import OptionsEditor, { type OptionRow } from './OptionsEditor.vue'
+import SeqFormatModal from './SeqFormatModal.vue'
 
 const props = defineProps<{
   pane: 'field' | 'form'
@@ -66,23 +97,496 @@ const props = defineProps<{
   plugin: FieldPlugin | null
   rules: FormRule[]
   fieldCandidates?: FormFieldNode[]
+  /** 数据标题候选（不排除当前选中） */
+  dataTitleCandidates?: FormFieldNode[]
+  /** 公式左栏树（含子表分组） */
+  formulaTree?: Array<{
+    code: string
+    label: string
+    fieldType?: string
+    children?: Array<{ code: string; label: string; fieldType?: string }>
+  }>
+  /** 公式左栏组织 / 角色（宿主注入） */
+  formulaOrgItems?: FormulaOrgItem[]
+  formulaRoleItems?: Array<{ id: string; name: string }>
   formTitle?: string
   formCode?: string
   formConfig?: FormConfig
+  /** 数据标题字段 code */
+  dataTitleField?: string
   fieldCount?: number
 }>()
 
 const emit = defineEmits<{
   patch: [patch: Partial<FormFieldNode>]
-  'set-visibility': [payload: { field: string; value: string } | null]
+  /** 隐藏条件公式；null=清除（旧 eq 规则运行时仍可读，设计端只写 formula） */
+  'set-visibility': [
+    payload: { mode: 'formula'; expression: string } | null,
+  ]
   'set-title': [title: string]
   'patch-config': [patch: Partial<FormConfig>]
+  'set-data-title-field': [code: string | undefined]
   'set-column-count': [columns: number]
   'set-column-ratio': [ratio: string]
   'set-tabs-list': [tabs: TabItem[]]
   'add-tab-item': []
   'select-field': [code: string]
 }>()
+
+const formulaOpen = ref(false)
+const formulaMode = ref<'condition' | 'expression'>('expression')
+const formulaDraft = ref('')
+/** expression 写入目标：visibility | defaultFormula | expression */
+const formulaTarget = ref<'visibility' | 'defaultFormula' | 'expression'>(
+  'expression',
+)
+const seqFormatOpen = ref(false)
+
+/** 氚云：流水号可引用主表 单行文本 / 单选 / 下拉 / 数字 */
+const SEQ_FIELD_TYPES = new Set(['input', 'radio', 'select', 'number'])
+
+/** 计算公式写入目标时的期望结果类型（隐藏条件不传） */
+const formulaTargetResultType = computed(() => {
+  if (formulaMode.value === 'condition') return ''
+  if (formulaTarget.value === 'expression') {
+    const rt = String(props.node?.props?.resultType || '').trim()
+    if (rt) return rt
+  }
+  return String(props.node?.type || '')
+})
+
+/** 弹层左栏：优先用含子表的 formulaTree */
+const formulaFields = computed(() => {
+  if (props.formulaTree?.length) return props.formulaTree
+  return (props.fieldCandidates ?? [])
+    .filter((f) => f.code !== props.node?.code)
+    .map((f) => ({
+      code: f.code,
+      label: f.label || f.code,
+      fieldType: f.type,
+    }))
+})
+
+const formulaOrgItems = computed(() => props.formulaOrgItems ?? [])
+const formulaRoleItems = computed(() => props.formulaRoleItems ?? [])
+
+/** 预览/互转用扁平目录（含子表列 D.F） */
+const formulaFlatForCatalog = computed(() => {
+  const out: Array<{ code: string; label: string; fieldType?: string }> = []
+  for (const f of formulaFields.value) {
+    if (f.children?.length) {
+      out.push({
+        code: f.code,
+        label: f.label,
+        fieldType: f.fieldType || 'subTable',
+      })
+      for (const c of f.children) {
+        out.push({
+          code: `${f.code}.${c.code}`,
+          label: `${f.label}.${c.label}`,
+          fieldType: c.fieldType,
+        })
+      }
+    } else {
+      out.push({
+        code: f.code,
+        label: f.label,
+        fieldType: f.fieldType,
+      })
+    }
+  }
+  return out
+})
+
+const visibilityFormulaPreview = computed(() => {
+  const rule = props.rules.find(
+    (r) => r.kind === 'visibility' && r.target === props.node?.code,
+  )
+  if (!rule) return ''
+  if (rule.when.operator === 'formula') {
+    return formulaToDisplay(
+      rule.when.expression,
+      buildFieldCatalog(formulaFlatForCatalog.value),
+    )
+  }
+  if (rule.when.operator === 'eq' || rule.when.operator === 'neq') {
+    const when = rule.when
+    const hit = formulaFlatForCatalog.value.find((f) => f.code === when.field)
+    return `${hit?.label || when.field} ${when.operator === 'neq' ? '!=' : '=='} ${String(when.value ?? '')}`
+  }
+  return ''
+})
+
+const defaultValueMode = computed(() =>
+  String(props.node?.props?.defaultValueMode ?? 'static'),
+)
+
+const isOrgField = computed(() =>
+  props.node ? isOrgFieldType(props.node.type) : false,
+)
+const isOrgUserField = computed(() =>
+  props.node ? isOrgUserType(props.node.type) : false,
+)
+const isOrgDeptField = computed(() =>
+  props.node ? isOrgDeptType(props.node.type) : false,
+)
+const orgMultiple = computed(() =>
+  props.node ? orgFieldMultiple(props.node.type) : false,
+)
+
+/**
+ * 氚云：默认值规则类型只有「固定值 / 数据联动」；
+ * 「当前用户」在固定值弹窗的「动态参数」里选，不单独占下拉项。
+ * 我们一期保留「计算公式」，数据联动暂缓。
+ */
+const orgDefaultModeOptions = [
+  { value: 'static', label: '固定值' },
+  { value: 'formula', label: '计算公式' },
+]
+
+/** 属性面板展示用：currentUser/currentDept 仍显示为「固定值」 */
+const orgDefaultRuleType = computed(() => {
+  const m = defaultValueMode.value
+  return m === 'formula' ? 'formula' : 'static'
+})
+
+const orgDefaultOpen = ref(false)
+
+const orgDefaultSummary = computed(() => {
+  const m = defaultValueMode.value
+  if (m === 'currentUser') return '当前用户'
+  if (m === 'currentDept') return '当前用户部门'
+  const list = normalizeOrgSelection(
+    props.node?.props?.defaultValue,
+    orgMultiple.value,
+  )
+  if (!list.length) return ''
+  return list.map((e) => e.name || e.id).join('、')
+})
+
+function setOrgDefaultRuleType(v: string) {
+  if (v === 'formula') {
+    setProps({
+      defaultValueMode: 'formula',
+      defaultValue: orgMultiple.value ? [] : undefined,
+    })
+    return
+  }
+  const cur = defaultValueMode.value
+  if (cur === 'currentUser' || cur === 'currentDept' || cur === 'static') {
+    setProps({ defaultFormula: '' })
+    return
+  }
+  setProps({
+    defaultValueMode: 'static',
+    defaultFormula: '',
+  })
+}
+
+function onOrgDefaultConfirm(payload: OrgDefaultConfirm) {
+  if (payload.mode === 'currentUser' || payload.mode === 'currentDept') {
+    setProps({
+      defaultValueMode: payload.mode,
+      defaultValue: orgMultiple.value ? [] : undefined,
+      defaultFormula: '',
+    })
+    return
+  }
+  setProps({
+    defaultValueMode: 'static',
+    defaultValue: payload.value,
+    defaultFormula: '',
+  })
+}
+
+/** 人员信息填充 · 同类型目标（对标氚云） */
+const FILL_COMPAT: Record<string, string[]> = {
+  department: ['deptSelect', 'deptMulti', 'ownerDept'],
+  gender: ['input', 'textarea', 'select', 'radio', 'dictSelect'],
+  email: ['input', 'textarea'],
+  mobile: ['input', 'textarea'],
+  employeeNo: ['input', 'textarea', 'number'],
+  position: ['input', 'textarea', 'select', 'dictSelect'],
+  joinDate: ['date', 'dateRange'],
+}
+
+function collectOrgFillTargets(allowed: string[]) {
+  const allow = new Set(allowed)
+  const out: Array<{ value: string; label: string }> = [
+    { value: '', label: '当前表单控件' },
+  ]
+  const self = props.node?.code
+  const walk = (list: FormFieldNode[] | undefined, prefix = '') => {
+    for (const f of list || []) {
+      if (!f) continue
+      if (f.type === 'subTable') {
+        walk(f.children, f.label ? `${f.label}.` : '')
+        continue
+      }
+      if (
+        f.type === 'column' ||
+        f.type === 'tabs' ||
+        f.type === 'groupTitle' ||
+        f.type === 'description'
+      ) {
+        walk(f.children, prefix)
+        continue
+      }
+      if (f.code === self || !f.label) continue
+      if (!allow.has(f.type)) continue
+      out.push({ value: f.code, label: `${prefix}${f.label}` })
+    }
+  }
+  walk(props.fieldCandidates || props.dataTitleCandidates || [])
+  return out
+}
+
+const orgFillMap = computed(
+  () =>
+    (props.node?.props?.fillMap as Record<string, string> | undefined) || {},
+)
+
+function setOrgFillTarget(attrKey: string, fieldCode: string) {
+  const next = { ...orgFillMap.value, [attrKey]: fieldCode || '' }
+  setProp('fillMap', next)
+}
+
+/** 关联表单回填行：源属性 → 目标控件 */
+const relatedFillRows = computed(() => {
+  const map =
+    (props.node?.props?.fillMap as Record<string, string> | undefined) || {}
+  const rows = Object.entries(map).map(([from, to]) => ({ from, to }))
+  return rows.length ? rows : [{ from: '', to: '' }]
+})
+
+function setRelatedFillRows(
+  rows: Array<{ from: string; to: string }>,
+) {
+  const next: Record<string, string> = {}
+  for (const r of rows) {
+    const from = r.from.trim()
+    if (!from) continue
+    next[from] = r.to || ''
+  }
+  setProp('fillMap', next)
+}
+
+function updateRelatedFillRow(
+  index: number,
+  patch: Partial<{ from: string; to: string }>,
+) {
+  const rows = relatedFillRows.value.map((r, i) =>
+    i === index ? { ...r, ...patch } : { ...r },
+  )
+  setRelatedFillRows(rows)
+}
+
+function addRelatedFillRow() {
+  setRelatedFillRows([...relatedFillRows.value, { from: '', to: '' }])
+}
+
+function removeRelatedFillRow(index: number) {
+  const rows = relatedFillRows.value.filter((_, i) => i !== index)
+  setRelatedFillRows(rows.length ? rows : [{ from: '', to: '' }])
+}
+
+function collectRelatedFillTargets() {
+  const out: Array<{ value: string; label: string }> = [
+    { value: '', label: '选择目标控件' },
+  ]
+  const self = props.node?.code
+  const walk = (list: FormFieldNode[] | undefined, prefix = '') => {
+    for (const f of list || []) {
+      if (!f) continue
+      if (
+        f.type === 'column' ||
+        f.type === 'tabs' ||
+        f.type === 'groupTitle' ||
+        f.type === 'description' ||
+        f.type === 'subTable'
+      ) {
+        walk(f.children, f.type === 'subTable' && f.label ? `${f.label}.` : prefix)
+        continue
+      }
+      if (f.code === self || !f.label) continue
+      out.push({ value: f.code, label: `${prefix}${f.label}` })
+    }
+  }
+  walk(props.fieldCandidates || props.dataTitleCandidates || [])
+  return out
+}
+
+const orgScopeOpen = ref(false)
+
+const orgScopeConfig = computed(() =>
+  normalizeOrgScopeConfig(
+    props.node?.props as Record<string, unknown> | undefined,
+    isOrgDeptField.value ? 'dept' : 'user',
+  ),
+)
+
+const orgScopeSummary = computed(() => {
+  const items = orgScopeConfig.value.items
+  if (!items.length) return ''
+  return items.map((x) => x.name).join('、')
+})
+
+/** 选人/部门范围弹窗 · 可关联的部门控件 */
+const orgScopeDeptFields = computed(() => {
+  const out: Array<{ id: string; name: string }> = []
+  const self = props.node?.code
+  const allow = new Set(['deptSelect', 'deptMulti', 'ownerDept'])
+  const walk = (list: FormFieldNode[] | undefined, prefix = '') => {
+    for (const f of list || []) {
+      if (!f) continue
+      if (f.type === 'subTable') {
+        walk(f.children, f.label ? `${f.label}.` : '')
+        continue
+      }
+      if (
+        f.type === 'column' ||
+        f.type === 'tabs' ||
+        f.type === 'groupTitle' ||
+        f.type === 'description'
+      ) {
+        walk(f.children, prefix)
+        continue
+      }
+      if (f.code === self || !f.label) continue
+      if (!allow.has(f.type)) continue
+      out.push({ id: f.code, name: `${prefix}${f.label}` })
+    }
+  }
+  walk(props.fieldCandidates || props.dataTitleCandidates || [])
+  return out
+})
+
+function onOrgScopeConfirm(items: OrgScopeItem[], includeChildren: boolean) {
+  const next = orgScopeConfigToProps({ items, includeChildren })
+  setProp('selectScope', next.selectScope)
+  setProp('selectScopeIncludeChildren', next.selectScopeIncludeChildren)
+  setProp('selectScopeIds', next.selectScopeIds)
+  setProp('selectScopeField', next.selectScopeField)
+}
+const defaultFormulaPreview = computed(() => {
+  const raw = String(props.node?.props?.defaultFormula ?? '')
+  if (!raw) return ''
+  return formulaToDisplay(raw, buildFieldCatalog(formulaFlatForCatalog.value))
+})
+
+const expressionFormulaPreview = computed(() => {
+  const raw = String(props.node?.props?.expression ?? '')
+  if (!raw) return ''
+  return formulaToDisplay(raw, buildFieldCatalog(formulaFlatForCatalog.value))
+})
+
+/** 固定默认值：日期控件沿用 props.picker / displayFormat */
+const staticDefaultDatePicker = computed(() => {
+  const raw = props.node?.props?.picker
+  if (raw != null && String(raw) !== '') {
+    return normalizeDatePickerKind(raw)
+  }
+  return props.node?.type === 'dateRange' ? 'daterange' : 'date'
+})
+const staticDefaultDateValue = computed<DateModel>(() => {
+  const v = props.node?.props?.defaultValue
+  if (v == null || v === '') return null
+  return v as DateModel
+})
+function setStaticDefaultDate(v: DateModel) {
+  const rangeOrMulti =
+    isDateRangeKind(staticDefaultDatePicker.value) ||
+    ['dates', 'months', 'years'].includes(String(staticDefaultDatePicker.value))
+  if (v == null || v === '' || (Array.isArray(v) && v.length === 0)) {
+    setProp('defaultValue', rangeOrMulti ? [] : undefined)
+    return
+  }
+  setProp('defaultValue', v)
+}
+
+/** 固定默认值：单行文本 input type / 长度 / 校验 跟 format */
+const staticDefaultInputFormat = computed(() =>
+  normalizeInputFormat(props.node?.props?.format),
+)
+const staticDefaultInputType = computed(() =>
+  inputTypeForFormat(staticDefaultInputFormat.value),
+)
+const staticDefaultInputMaxlength = computed(() => {
+  const explicit = props.node?.props?.maxlength ?? props.node?.props?.maxLength
+  if (explicit != null && explicit !== '') return Number(explicit)
+  return defaultMaxlengthForFormat(staticDefaultInputFormat.value)
+})
+const staticDefaultInputError = computed(() =>
+  props.node?.type === 'input'
+    ? validateInputByFormat(
+        props.node?.props?.defaultValue,
+        staticDefaultInputFormat.value,
+      )
+    : null,
+)
+function sanitizeStaticDefaultInput(raw: string) {
+  return sanitizeInputByFormat(raw, staticDefaultInputFormat.value)
+}
+function onStaticDefaultInput(raw: string) {
+  setProp('defaultValue', sanitizeStaticDefaultInput(raw))
+}
+const staticDefaultNumberSuffix = computed(() =>
+  normalizeNumberFormat(props.node?.props?.format) === 'percent' ? '%' : '',
+)
+function setStaticDefaultNumber(v: number | null) {
+  setProp('defaultValue', v)
+}
+
+function openFormulaEditor(
+  mode: 'condition' | 'expression',
+  target: 'visibility' | 'defaultFormula' | 'expression',
+  current = '',
+) {
+  formulaMode.value = mode
+  formulaTarget.value = target
+  formulaDraft.value = current
+  formulaOpen.value = true
+}
+
+/** 简单 eq/neq/empty（显示条件）→ 隐藏条件公式；formula 原样 */
+function currentVisibilityExpression(): string {
+  const rule = props.rules.find(
+    (r) => r.kind === 'visibility' && r.target === props.node?.code,
+  )
+  if (!rule) return ''
+  const when = rule.when
+  if (when.operator === 'formula') return when.expression
+  const lit = (v: unknown) =>
+    `"${String(v ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+  /* 简单条件成立则显示 → 取反写成「成立则隐藏」 */
+  if (when.operator === 'eq') return `{${when.field}}!=${lit(when.value)}`
+  if (when.operator === 'neq') return `{${when.field}}==${lit(when.value)}`
+  if (when.operator === 'empty') return `{${when.field}}!=""`
+  return ''
+}
+
+function openVisibilityFormula() {
+  openFormulaEditor('condition', 'visibility', currentVisibilityExpression())
+}
+
+function onFormulaConfirm(stored: string) {
+  if (formulaTarget.value === 'visibility') {
+    if (!stored.trim()) {
+      emit('set-visibility', null)
+    } else {
+      emit('set-visibility', { mode: 'formula', expression: stored })
+    }
+    return
+  }
+  if (formulaTarget.value === 'defaultFormula') {
+    setProps({
+      defaultValueMode: 'formula',
+      defaultFormula: stored,
+    })
+    return
+  }
+  setProp('expression', stored)
+}
 
 const editors = computed(() => props.plugin?.propEditors ?? ['label'])
 const typeTag = computed(() => props.plugin?.shelf?.title || props.node?.type || '')
@@ -99,8 +603,6 @@ const currentRatio = computed(
 
 const tabList = computed(() => normalizeTabs(props.node?.props?.tabs))
 
-const visField = ref('')
-const visValue = ref('')
 const markdownModalOpen = ref(false)
 const contentPreview = computed(() => {
   const raw = String(props.node?.props?.content ?? '').trim()
@@ -120,28 +622,6 @@ watch(
   () => {
     markdownModalOpen.value = false
   },
-)
-
-watch(
-  () => props.node?.code,
-  () => {
-    if (!props.node) {
-      visField.value = ''
-      visValue.value = ''
-      return
-    }
-    const rule = props.rules.find(
-      (r) => r.kind === 'visibility' && r.target === props.node!.code,
-    )
-    if (rule && rule.when.operator === 'eq') {
-      visField.value = rule.when.field
-      visValue.value = String(rule.when.value ?? '')
-    } else {
-      visField.value = ''
-      visValue.value = ''
-    }
-  },
-  { immediate: true },
 )
 
 /**
@@ -309,32 +789,18 @@ const optionsDefaultValue = computed({
   },
 })
 
-function applyVisibility() {
-  if (!visField.value.trim() || visValue.value === '') {
-    emit('set-visibility', null)
-    return
-  }
-  emit('set-visibility', {
-    field: visField.value.trim(),
-    value: visValue.value,
-  })
-}
-
 function clearVisibility() {
-  visField.value = ''
-  visValue.value = ''
   emit('set-visibility', null)
 }
 
-const candidates = computed(() => props.fieldCandidates ?? [])
-const VIS_NONE = '__none__'
-const visibilityFieldOptions = computed(() => [
-  { value: VIS_NONE, label: '不限制（始终显示）' },
-  ...candidates.value.map((f) => ({
-    value: f.code,
-    label: String(f.label || f.code),
-  })),
-])
+function clearDefaultFormula() {
+  setProps({ defaultFormula: '' })
+}
+
+function clearExpressionFormula() {
+  setProp('expression', '')
+}
+
 const datePickerOptions = computed(() => {
   const list =
     props.node?.type === 'dateRange' ? DATE_RANGE_OPTIONS : DATE_SINGLE_OPTIONS
@@ -346,6 +812,16 @@ const isRangeField = computed(
     isDateRangeKind(String(props.node?.props?.picker ?? '') as never),
 )
 const displayFormatOptions = computed(() => {
+  if (
+    props.node?.type === 'createdTime' ||
+    props.node?.type === 'modifiedTime'
+  ) {
+    return [
+      { value: 'yyyy-MM-dd HH:mm:ss', label: '年-月-日 时:分:秒' },
+      { value: 'yyyy-MM-dd HH:mm', label: '年-月-日 时:分' },
+      { value: 'yyyy-MM-dd', label: '年-月-日' },
+    ]
+  }
   const p = String(props.node?.props?.picker ?? 'date')
   if (p === 'datetime' || p === 'datetimerange') {
     return [
@@ -364,19 +840,54 @@ const displayFormatOptions = computed(() => {
   }
   return [{ value: 'yyyy-MM-dd', label: '年-月-日' }]
 })
-const prefixIconOptions = computed(() =>
-  affixIconOptions.map((o) => ({
-    value: o.value,
-    label: o.value === AFFIX_NONE ? '前：无' : `前：${o.label}`,
-  })),
+
+const seqSegments = computed(() =>
+  normalizeSeqSegments(props.node?.props?.segments, {
+    dateFormat: props.node?.props?.dateFormat,
+    digits: props.node?.props?.digits,
+    resetBy: props.node?.props?.resetBy,
+    prefix: props.node?.props?.prefix,
+  }),
 )
-const suffixIconOptions = computed(() =>
-  affixIconOptions.map((o) => ({
-    value: o.value,
-    label: o.value === AFFIX_NONE ? '后：无' : `后：${o.label}`,
-  })),
+
+const seqFieldOptions = computed(() =>
+  (props.fieldCandidates ?? [])
+    .filter(
+      (f) =>
+        f.code !== props.node?.code && SEQ_FIELD_TYPES.has(String(f.type)),
+    )
+    .map((f) => ({
+      value: f.code,
+      label: String(f.label || f.code),
+    })),
 )
+
+const seqFieldLabels = computed(() => {
+  const map: Record<string, string> = {}
+  for (const o of seqFieldOptions.value) map[o.value] = o.label
+  return map
+})
+
+function onSeqFormatConfirm(segments: SeqSegment[]) {
+  // 写入 segments，并清掉旧扁平字段避免双源
+  setProps({
+    segments,
+    dateFormat: undefined,
+    digits: undefined,
+    resetBy: undefined,
+    prefix: undefined,
+  })
+}
+
 const cfg = computed(() => props.formConfig ?? {})
+const DATA_TITLE_NONE = '__none__'
+const dataTitleOptions = computed(() => [
+  { value: DATA_TITLE_NONE, label: '不设置' },
+  ...(props.dataTitleCandidates ?? props.fieldCandidates ?? []).map((f) => ({
+    value: f.code,
+    label: String(f.label || f.code),
+  })),
+])
 const capacity = computed(() => {
   const used = props.fieldCount ?? 0
   const max = 200
@@ -437,6 +948,27 @@ function moveTab(index: number, delta: number) {
           :model-value="cfg.description ?? ''"
           placeholder="可选说明"
           @change="patchCfg('description', $event)"
+        />
+      </div>
+      <div class="inspector-skin__row">
+        <SdLabel
+          class="inspector-skin__label"
+          tip="用作列表/详情的数据标题；删除该控件时会额外提示"
+        >
+          数据标题
+        </SdLabel>
+        <SdSelectControl
+          size="sm"
+          :model-value="dataTitleField || DATA_TITLE_NONE"
+          :options="dataTitleOptions"
+          @update:model-value="
+            emit(
+              'set-data-title-field',
+              $event === DATA_TITLE_NONE || $event === ''
+                ? undefined
+                : String($event),
+            )
+          "
         />
       </div>
 
@@ -522,7 +1054,7 @@ function moveTab(index: number, delta: number) {
           </SdLabel>
           <SdTextControl size="sm" :model-value="node.code" disabled />
         </div>
-        <!-- 通用：名称 / 副标题 / 悬浮提示（对标氚云） -->
+        <!-- 通用：名称 / 副标题 / 悬浮提示 -->
         <div v-if="editors.includes('label')" class="inspector-skin__row">
           <SdLabel class="inspector-skin__label">
             控件名称
@@ -669,7 +1201,10 @@ function moveTab(index: number, delta: number) {
               editors.includes('collapseTags') ||
               editors.includes('allowCreate') ||
               editors.includes('showAllLevels') ||
-              editors.includes('checkStrictly')
+              editors.includes('checkStrictly') ||
+              editors.includes('allowHalf') ||
+              editors.includes('showScore') ||
+              editors.includes('searchable')
             "
             class="inspector-skin__row"
           >
@@ -698,6 +1233,24 @@ function moveTab(index: number, delta: number) {
                 :model-value="node.props?.clearable !== false"
                 label="可清除"
                 @update:model-value="setProp('clearable', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('allowHalf')"
+                :model-value="Boolean(node.props?.allowHalf)"
+                label="允许半星"
+                @update:model-value="setProp('allowHalf', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('showScore')"
+                :model-value="Boolean(node.props?.showScore)"
+                label="显示分数"
+                @update:model-value="setProp('showScore', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('searchable')"
+                :model-value="node.props?.searchable !== false"
+                label="可搜索"
+                @update:model-value="setProp('searchable', $event)"
               />
               <SdCheckbox
                 v-if="editors.includes('showPassword')"
@@ -841,39 +1394,48 @@ function moveTab(index: number, delta: number) {
             class="inspector-skin__row"
           >
             <SdLabel class="inspector-skin__label">框内图标</SdLabel>
-            <div class="inspector-skin__actions">
-              <SdSelectControl
+            <div class="inspector-skin__actions inspector-skin__affix-icons">
+              <div
                 v-if="editors.includes('prefixIcon')"
-                size="sm"
-                :model-value="String(node.props?.prefixIcon || AFFIX_NONE)"
-                :options="prefixIconOptions"
-                @update:model-value="
-                  setProp(
-                    'prefixIcon',
-                    $event === AFFIX_NONE || $event === ''
-                      ? undefined
-                      : $event,
-                  )
-                "
-              />
-              <SdSelectControl
+                class="inspector-skin__affix-icon"
+              >
+                <span class="inspector-skin__affix-tag">前</span>
+                <SdIconSelectPrimitive
+                  size="sm"
+                  placeholder="无"
+                  :model-value="String(node.props?.prefixIcon ?? '')"
+                  @update:model-value="
+                    setProp(
+                      'prefixIcon',
+                      $event === '' ? undefined : $event,
+                    )
+                  "
+                />
+              </div>
+              <div
                 v-if="editors.includes('suffixIcon')"
-                size="sm"
-                :model-value="String(node.props?.suffixIcon || AFFIX_NONE)"
-                :options="suffixIconOptions"
-                @update:model-value="
-                  setProp(
-                    'suffixIcon',
-                    $event === AFFIX_NONE || $event === ''
-                      ? undefined
-                      : $event,
-                  )
-                "
-              />
+                class="inspector-skin__affix-icon"
+              >
+                <span class="inspector-skin__affix-tag">后</span>
+                <SdIconSelectPrimitive
+                  size="sm"
+                  placeholder="无"
+                  :model-value="String(node.props?.suffixIcon ?? '')"
+                  @update:model-value="
+                    setProp(
+                      'suffixIcon',
+                      $event === '' ? undefined : $event,
+                    )
+                  "
+                />
+              </div>
             </div>
           </div>
           <div
-            v-if="editors.includes('prefix') || editors.includes('suffix')"
+            v-if="
+              node.type !== 'seqNo' &&
+              (editors.includes('prefix') || editors.includes('suffix'))
+            "
             class="inspector-skin__row"
           >
             <SdLabel class="inspector-skin__label">框内文案</SdLabel>
@@ -898,6 +1460,32 @@ function moveTab(index: number, delta: number) {
               />
             </div>
           </div>
+          <template v-if="node.type === 'seqNo' && editors.includes('seqFormat')">
+            <div class="inspector-skin__row">
+              <SdLabel class="inspector-skin__label">流水号规则</SdLabel>
+              <SdButton size="sm" @click="seqFormatOpen = true"
+                >设置格式</SdButton
+              >
+            </div>
+            <div class="inspector-skin__row">
+              <SdSeqPreview
+                :segments="seqSegments"
+                :field-labels="seqFieldLabels"
+              />
+            </div>
+            <SeqFormatModal
+              v-model:open="seqFormatOpen"
+              :segments="node.props?.segments"
+              :legacy="{
+                dateFormat: node.props?.dateFormat,
+                digits: node.props?.digits,
+                resetBy: node.props?.resetBy,
+                prefix: node.props?.prefix,
+              }"
+              :field-options="seqFieldOptions"
+              @confirm="onSeqFormatConfirm"
+            />
+          </template>
           <div
             v-if="editors.includes('prepend') || editors.includes('append')"
             class="inspector-skin__row"
@@ -1337,13 +1925,33 @@ function moveTab(index: number, delta: number) {
             <SdLabel
               class="inspector-skin__label"
               tip="如 SUM({D码.F码}) 或 {price}*{qty}"
-            >公式</SdLabel>
-            <SdTextControl
-              size="sm"
-              placeholder="SUM({sub.amount})"
-              :model-value="String(node.props?.expression ?? '')"
-              @update:model-value="setProp('expression', $event)"
-            />
+            >计算公式</SdLabel>
+            <div class="inspector-skin__formula inspector-skin__formula--input">
+              <button
+                type="button"
+                class="inspector-skin__formula-preview"
+                :class="{ 'is-empty': !expressionFormulaPreview }"
+                @click="
+                  openFormulaEditor(
+                    'expression',
+                    'expression',
+                    String(node.props?.expression ?? ''),
+                  )
+                "
+              >
+                {{ expressionFormulaPreview || '点击设置计算公式' }}
+              </button>
+              <button
+                v-if="expressionFormulaPreview"
+                type="button"
+                class="inspector-skin__formula-clear"
+                title="清除计算公式"
+                aria-label="清除计算公式"
+                @click.stop="clearExpressionFormula"
+              >
+                <SdIcon name="circleX" :size="14" />
+              </button>
+            </div>
           </div>
           <div v-if="editors.includes('dictType')" class="inspector-skin__row">
             <SdLabel class="inspector-skin__label">字典类型</SdLabel>
@@ -1354,17 +1962,91 @@ function moveTab(index: number, delta: number) {
               @update:model-value="setProp('dictType', $event)"
             />
           </div>
+          <div v-if="editors.includes('sourceKey')" class="inspector-skin__row">
+            <SdLabel
+              class="inspector-skin__label"
+              tip="宿主按此标识查询关联数据源"
+            >数据源</SdLabel>
+            <SdTextControl
+              size="sm"
+              placeholder="如 leave_request"
+              :model-value="String(node.props?.sourceKey ?? '')"
+              @update:model-value="setProp('sourceKey', $event)"
+            />
+          </div>
+          <div
+            v-if="editors.includes('displayField')"
+            class="inspector-skin__row"
+          >
+            <SdLabel class="inspector-skin__label">显示字段</SdLabel>
+            <SdTextControl
+              size="sm"
+              placeholder="label"
+              :model-value="String(node.props?.displayField ?? 'label')"
+              @update:model-value="setProp('displayField', $event)"
+            />
+          </div>
+          <div
+            v-if="editors.includes('relatedFillMap')"
+            class="inspector-skin__row"
+          >
+            <div class="inspector-skin__label-row">
+              <SdLabel class="inspector-skin__label">关联回填</SdLabel>
+              <span class="inspector-skin__label-explain"
+                >选记录后写入目标控件</span
+              >
+            </div>
+            <div class="inspector-skin__org-fill">
+              <div
+                v-for="(row, idx) in relatedFillRows"
+                :key="idx"
+                class="inspector-skin__org-fill-row"
+              >
+                <SdTextControl
+                  size="sm"
+                  class="inspector-skin__org-fill-select"
+                  placeholder="源属性"
+                  :model-value="row.from"
+                  @update:model-value="
+                    updateRelatedFillRow(idx, { from: String($event ?? '') })
+                  "
+                />
+                <span class="inspector-skin__org-fill-mid">→</span>
+                <SdSelectControl
+                  size="sm"
+                  class="inspector-skin__org-fill-select"
+                  :model-value="row.to"
+                  :options="collectRelatedFillTargets()"
+                  @update:model-value="
+                    updateRelatedFillRow(idx, { to: String($event ?? '') })
+                  "
+                />
+                <button
+                  type="button"
+                  class="inspector-skin__formula-clear"
+                  style="position: static; transform: none"
+                  title="删除"
+                  @click="removeRelatedFillRow(idx)"
+                >
+                  <SdIcon name="circleX" :size="14" />
+                </button>
+              </div>
+              <SdButton type="button" variant="outline" size="sm" @click="addRelatedFillRow">
+                + 添加回填
+              </SdButton>
+            </div>
+          </div>
           <div v-if="editors.includes('systemKey')" class="inspector-skin__row">
             <SdLabel class="inspector-skin__label">系统键</SdLabel>
             <SdSelectControl
               size="sm"
-              :model-value="String(node.props?.systemKey ?? 'createdAt')"
+              :model-value="String(node.props?.systemKey ?? 'createdTime')"
               :options="[
-                { value: 'createdAt', label: '创建时间' },
-                { value: 'updatedAt', label: '更新时间' },
+                { value: 'createdTime', label: '创建时间' },
+                { value: 'modifiedTime', label: '修改时间' },
                 { value: 'createdBy', label: '创建人' },
-                { value: 'updatedBy', label: '更新人' },
-                { value: 'seqNo', label: '序号' },
+                { value: 'ownerDept', label: '所属部门' },
+                { value: 'seqNo', label: '流水号' },
               ]"
               @update:model-value="setProp('systemKey', $event)"
             />
@@ -1514,59 +2196,427 @@ function moveTab(index: number, delta: number) {
               </li>
             </ul>
           </div>
+          <!-- 人员/部门默认值：对标氚云「默认值」= 规则类型 + 固定值弹窗（含动态参数） -->
           <div
-            v-if="
+            v-if="editors.includes('defaultValue') && isOrgField"
+            class="inspector-skin__row"
+          >
+            <SdLabel class="inspector-skin__label">默认值</SdLabel>
+            <div class="inspector-skin__org-default">
+              <SdSelectControl
+                size="sm"
+                :model-value="orgDefaultRuleType"
+                :options="orgDefaultModeOptions"
+                @update:model-value="(v) => setOrgDefaultRuleType(String(v))"
+              />
+              <div
+                v-if="orgDefaultRuleType === 'formula'"
+                class="inspector-skin__formula inspector-skin__formula--input"
+              >
+                <button
+                  type="button"
+                  class="inspector-skin__formula-preview"
+                  :class="{ 'is-empty': !defaultFormulaPreview }"
+                  @click="
+                    openFormulaEditor(
+                      'expression',
+                      'defaultFormula',
+                      String(node.props?.defaultFormula ?? ''),
+                    )
+                  "
+                >
+                  {{ defaultFormulaPreview || '点击设置计算公式' }}
+                </button>
+                <button
+                  v-if="defaultFormulaPreview"
+                  type="button"
+                  class="inspector-skin__formula-clear"
+                  title="清除计算公式"
+                  aria-label="清除计算公式"
+                  @click.stop="clearDefaultFormula"
+                >
+                  <SdIcon name="circleX" :size="14" />
+                </button>
+              </div>
+              <template v-else>
+                <button
+                  type="button"
+                  class="inspector-skin__org-default-trigger"
+                  @click="orgDefaultOpen = true"
+                >
+                  <span
+                    class="inspector-skin__org-default-trigger-text"
+                    :class="{ 'is-ph': !orgDefaultSummary }"
+                    :title="orgDefaultSummary || undefined"
+                  >
+                    {{ orgDefaultSummary }}
+                  </span>
+                  <SdIcon
+                    name="plus"
+                    :size="12"
+                    class="inspector-skin__org-scope-plus"
+                  />
+                </button>
+                <SdOrgDefaultModal
+                  v-model:open="orgDefaultOpen"
+                  :mode="isOrgDeptField ? 'dept' : 'user'"
+                  :multiple="orgMultiple"
+                  :value-mode="defaultValueMode"
+                  :model-value="
+                    (node.props?.defaultValue as
+                      | string
+                      | string[]
+                      | Record<string, unknown>
+                      | null
+                      | undefined) ?? null
+                  "
+                  @confirm="onOrgDefaultConfirm"
+                />
+              </template>
+            </div>
+          </div>
+
+          <template
+            v-else-if="
               editors.includes('defaultValue') &&
               node.type !== 'radio' &&
               node.type !== 'checkbox' &&
               node.type !== 'select'
             "
+          >
+            <div
+              v-if="
+                node.type !== 'switch' &&
+                node.type !== 'color' &&
+                node.type !== 'iconSelect'
+              "
+              class="inspector-skin__row"
+            >
+              <SdLabel class="inspector-skin__label">默认值方式</SdLabel>
+              <SdSelectControl
+                size="sm"
+                :model-value="defaultValueMode"
+                :options="[
+                  { value: 'static', label: '固定值' },
+                  { value: 'formula', label: '计算公式' },
+                ]"
+                @update:model-value="
+                  (v) =>
+                    setProps({
+                      defaultValueMode: v,
+                      ...(v === 'static' ? { defaultFormula: '' } : {}),
+                    })
+                "
+              />
+            </div>
+            <div
+              v-if="defaultValueMode === 'formula'"
+              class="inspector-skin__row"
+            >
+              <SdLabel class="inspector-skin__label">计算公式</SdLabel>
+              <div class="inspector-skin__formula inspector-skin__formula--input">
+                <button
+                  type="button"
+                  class="inspector-skin__formula-preview"
+                  :class="{ 'is-empty': !defaultFormulaPreview }"
+                  @click="
+                    openFormulaEditor(
+                      'expression',
+                      'defaultFormula',
+                      String(node.props?.defaultFormula ?? ''),
+                    )
+                  "
+                >
+                  {{ defaultFormulaPreview || '点击设置计算公式' }}
+                </button>
+                <button
+                  v-if="defaultFormulaPreview"
+                  type="button"
+                  class="inspector-skin__formula-clear"
+                  title="清除计算公式"
+                  aria-label="清除计算公式"
+                  @click.stop="clearDefaultFormula"
+                >
+                  <SdIcon name="circleX" :size="14" />
+                </button>
+              </div>
+            </div>
+            <div
+              v-else
+              class="inspector-skin__row"
+            >
+              <SdLabel class="inspector-skin__label">默认值</SdLabel>
+              <SdCheckbox
+                v-if="node.type === 'switch'"
+                :model-value="
+                  Object.is(node.props?.defaultValue, switchActiveValue()) ||
+                  String(node.props?.defaultValue) ===
+                    String(switchActiveValue())
+                "
+                label="默认开启"
+                @update:model-value="onSwitchDefaultChange"
+              />
+              <SdColorPicker
+                v-else-if="node.type === 'color'"
+                size="md"
+                :model-value="
+                  node.props?.defaultValue
+                    ? String(node.props.defaultValue)
+                    : undefined
+                "
+                @update:model-value="setProp('defaultValue', $event)"
+              />
+              <SdRatePrimitive
+                v-else-if="node.type === 'rate'"
+                size="sm"
+                :max="
+                  node.props?.max == null || node.props?.max === ''
+                    ? 5
+                    : Number(node.props.max)
+                "
+                :allow-half="Boolean(node.props?.allowHalf)"
+                :clearable="node.props?.clearable !== false"
+                :show-score="Boolean(node.props?.showScore)"
+                :icon="String(node.props?.icon ?? 'star') || 'star'"
+                :category="String(node.props?.category ?? '')"
+                :model-value="
+                  node.props?.defaultValue == null ||
+                  node.props?.defaultValue === ''
+                    ? 0
+                    : Number(node.props.defaultValue)
+                "
+                @update:model-value="setProp('defaultValue', $event)"
+              />
+              <SdIconSelectPrimitive
+                v-else-if="node.type === 'iconSelect'"
+                size="sm"
+                :icons="node.props?.icons"
+                :searchable="node.props?.searchable !== false"
+                :clearable="node.props?.clearable !== false"
+                placeholder="无"
+                :model-value="String(node.props?.defaultValue ?? '')"
+                @update:model-value="setProp('defaultValue', $event)"
+              />
+              <!-- 日期 / 日期范围：沿用上方 picker + displayFormat -->
+              <SdDatePrimitive
+                v-else-if="node.type === 'date' || node.type === 'dateRange'"
+                size="sm"
+                :picker="staticDefaultDatePicker"
+                :display-format="
+                  String(
+                    node.props?.displayFormat ||
+                      node.props?.format ||
+                      '',
+                  ) || undefined
+                "
+                :first-day-of-week="
+                  node.props?.firstDayOfWeek == null
+                    ? 1
+                    : Number(node.props.firstDayOfWeek)
+                "
+                :unlink-panels="Boolean(node.props?.unlinkPanels)"
+                :start-placeholder="
+                  String(node.props?.startPlaceholder ?? '开始日期')
+                "
+                :end-placeholder="
+                  String(node.props?.endPlaceholder ?? '结束日期')
+                "
+                :range-separator="String(node.props?.rangeSeparator ?? '至')"
+                placeholder="无"
+                clearable
+                :model-value="staticDefaultDateValue"
+                @update:model-value="setStaticDefaultDate"
+              />
+              <!-- 数字 / 金额：跟 precision / 千分位 / 百分比 -->
+              <SdNumberPrimitive
+                v-else-if="node.type === 'number' || node.type === 'money'"
+                size="sm"
+                placeholder="无"
+                :min="
+                  node.props?.min == null || node.props?.min === ''
+                    ? undefined
+                    : Number(node.props.min)
+                "
+                :max="
+                  node.props?.max == null || node.props?.max === ''
+                    ? undefined
+                    : Number(node.props.max)
+                "
+                :step="
+                  node.props?.step == null || node.props?.step === ''
+                    ? 1
+                    : Number(node.props.step)
+                "
+                :precision="
+                  node.props?.precision == null || node.props?.precision === ''
+                    ? node.type === 'money'
+                      ? 2
+                      : null
+                    : Number(node.props.precision)
+                "
+                :thousand-separator="
+                  node.type === 'money'
+                    ? node.props?.thousandSeparator !== false
+                    : Boolean(node.props?.thousandSeparator)
+                "
+                :suffix="
+                  node.type === 'money' ? '' : staticDefaultNumberSuffix
+                "
+                :controls="node.type === 'number'"
+                :model-value="
+                  node.props?.defaultValue == null ||
+                  node.props?.defaultValue === ''
+                    ? null
+                    : Number(node.props.defaultValue)
+                "
+                @update:model-value="setStaticDefaultNumber"
+              />
+              <!-- 单行文本：type/长度/字符过滤/校验跟 format（手机等） -->
+              <div
+                v-else-if="node.type === 'input'"
+                class="inspector-skin__default-input"
+              >
+                <SdInputPrimitive
+                  size="sm"
+                  :type="staticDefaultInputType"
+                  placeholder="无"
+                  :show-password="Boolean(node.props?.showPassword)"
+                  :maxlength="staticDefaultInputMaxlength"
+                  clearable
+                  :parser="sanitizeStaticDefaultInput"
+                  :model-value="String(node.props?.defaultValue ?? '')"
+                  @update:model-value="onStaticDefaultInput"
+                />
+                <p
+                  v-if="staticDefaultInputError"
+                  class="inspector-skin__error"
+                >
+                  {{ staticDefaultInputError }}
+                </p>
+              </div>
+              <!-- 多行 / 富文本：多行框 -->
+              <SdTextControl
+                v-else-if="node.type === 'textarea' || node.type === 'richText'"
+                size="sm"
+                multiline
+                :rows="
+                  node.type === 'richText'
+                    ? 4
+                    : Number(node.props?.rows ?? 3) || 3
+                "
+                placeholder="无"
+                :model-value="String(node.props?.defaultValue ?? '')"
+                @update:model-value="setProp('defaultValue', $event)"
+              />
+              <SdTextControl
+                v-else
+                size="sm"
+                :model-value="String(node.props?.defaultValue ?? '')"
+                @update:model-value="setProp('defaultValue', $event)"
+              />
+            </div>
+          </template>
+
+          <!-- 人员/部门 · 选择范围（氚云选人范围弹窗：部门/角色/部门控件/其他） -->
+          <div
+            v-if="editors.includes('selectScopeIds') && isOrgField"
             class="inspector-skin__row"
           >
-            <SdLabel class="inspector-skin__label">默认值</SdLabel>
-            <SdCheckbox
-              v-if="node.type === 'switch'"
-              :model-value="
-                Object.is(node.props?.defaultValue, switchActiveValue()) ||
-                String(node.props?.defaultValue) === String(switchActiveValue())
-              "
-              label="默认开启"
-              @update:model-value="onSwitchDefaultChange"
+            <SdLabel class="inspector-skin__label">
+              {{ isOrgDeptField ? '部门选择范围' : '人员选择范围' }}
+            </SdLabel>
+            <button
+              type="button"
+              class="inspector-skin__org-scope-trigger"
+              @click="orgScopeOpen = true"
+            >
+              <span
+                class="inspector-skin__org-scope-trigger-text"
+                :class="{ 'is-ph': !orgScopeSummary }"
+                :title="orgScopeSummary || undefined"
+              >
+                {{ orgScopeSummary || '请选择' }}
+              </span>
+              <SdIcon name="plus" :size="12" class="inspector-skin__org-scope-plus" />
+            </button>
+            <p
+              v-if="orgScopeConfig.includeChildren === false"
+              class="inspector-skin__org-fill-hint"
+            >
+              未开启「包含下级」
+            </p>
+            <SdOrgScopeModal
+              v-model:open="orgScopeOpen"
+              :mode="isOrgDeptField ? 'dept' : 'user'"
+              :model-value="orgScopeConfig.items"
+              :include-children="orgScopeConfig.includeChildren"
+              :dept-fields="orgScopeDeptFields"
+              @confirm="onOrgScopeConfirm"
             />
-            <SdColorPicker
-              v-else-if="node.type === 'color'"
-              size="md"
-              :model-value="
-                node.props?.defaultValue
-                  ? String(node.props.defaultValue)
-                  : undefined
-              "
-              @update:model-value="setProp('defaultValue', $event)"
-            />
-            <SdTextControl
-              v-else-if="node.type === 'number'"
-              size="sm"
-              type="number"
-              placeholder="无"
-              :model-value="
-                node.props?.defaultValue == null ||
-                node.props?.defaultValue === ''
-                  ? ''
-                  : node.props.defaultValue
-              "
-              @update:model-value="
-                setProp(
-                  'defaultValue',
-                  $event === '' ? undefined : Number($event),
-                )
-              "
-            />
-            <SdTextControl
-              v-else
-              size="sm"
-              :model-value="String(node.props?.defaultValue ?? '')"
-              @update:model-value="setProp('defaultValue', $event)"
-            />
+          </div>
+
+          <!-- 人员 · 信息填充（对标氚云 mapping-form） -->
+          <div
+            v-if="editors.includes('fillMap') && isOrgUserField"
+            class="inspector-skin__row"
+          >
+            <div class="inspector-skin__label-row">
+              <SdLabel class="inspector-skin__label">人员信息填充</SdLabel>
+              <span class="inspector-skin__label-explain">选择人员后，将</span>
+            </div>
+            <div class="inspector-skin__org-fill">
+              <div
+                v-for="item in USER_FILL_FIELD_OPTIONS"
+                :key="item.key"
+                class="inspector-skin__org-fill-row"
+              >
+                <div class="inspector-skin__org-fill-meta">
+                  <span class="inspector-skin__org-fill-label">{{
+                    item.label
+                  }}</span>
+                  <span class="inspector-skin__org-fill-mid">的值填充到</span>
+                </div>
+                <SdSelectControl
+                  size="sm"
+                  class="inspector-skin__org-fill-select"
+                  :model-value="orgFillMap[item.key] || ''"
+                  :options="collectOrgFillTargets(FILL_COMPAT[item.key] || ['input'])"
+                  @update:model-value="
+                    setOrgFillTarget(item.key, String($event ?? ''))
+                  "
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- 人员 · 允许查看数据 -->
+          <div
+            v-if="editors.includes('allowViewData') && isOrgUserField"
+            class="inspector-skin__row"
+          >
+            <div class="inspector-skin__org-radio">
+              <span class="inspector-skin__org-radio-label"
+                >允许控件所选人员查看数据</span
+              >
+              <label>
+                <input
+                  type="radio"
+                  name="allowViewData"
+                  :checked="Boolean(node.props?.allowViewData)"
+                  @change="setProp('allowViewData', true)"
+                />
+                允许
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="allowViewData"
+                  :checked="!node.props?.allowViewData"
+                  @change="setProp('allowViewData', false)"
+                />
+                不允许
+              </label>
+            </div>
           </div>
 
           <div
@@ -1588,14 +2638,60 @@ function moveTab(index: number, delta: number) {
             v-if="editors.includes('max')"
             class="inspector-skin__row inspector-skin__row--inline"
           >
-            <SdLabel class="inspector-skin__label">最大值</SdLabel>
+            <SdLabel class="inspector-skin__label">
+              {{ node.type === 'rate' ? '星级数量' : '最大值' }}
+            </SdLabel>
             <SdTextControl
               size="sm"
               type="number"
-              placeholder="不限"
+              :placeholder="node.type === 'rate' ? '5' : '不限'"
               :model-value="node.props?.max ?? ''"
               @update:model-value="
-                setProp('max', $event === '' ? undefined : Number($event))
+                setProp(
+                  'max',
+                  $event === ''
+                    ? node.type === 'rate'
+                      ? 5
+                      : undefined
+                    : Number($event),
+                )
+              "
+            />
+          </div>
+          <div
+            v-if="editors.includes('icon') && node.type === 'rate'"
+            class="inspector-skin__row inspector-skin__row--inline"
+          >
+            <SdLabel class="inspector-skin__label">图标</SdLabel>
+            <SdIconSelectPrimitive
+              size="sm"
+              placeholder="star"
+              :icons="rateIconGlyphNames"
+              :searchable="false"
+              :show-name="false"
+              :clearable="false"
+              :model-value="rateIconPropValue(node.props?.icon)"
+              @update:model-value="onRateIconChange"
+            />
+          </div>
+          <div
+            v-if="editors.includes('category') && node.type === 'rate'"
+            class="inspector-skin__row inspector-skin__row--inline"
+          >
+            <SdLabel class="inspector-skin__label">评分类别</SdLabel>
+            <SdSelectControl
+              size="sm"
+              :model-value="
+                node.props?.category
+                  ? String(node.props.category)
+                  : '__none__'
+              "
+              :options="rateCategoryOptions"
+              @update:model-value="
+                setProp(
+                  'category',
+                  $event === '__none__' || $event === '' ? '' : $event,
+                )
               "
             />
           </div>
@@ -1739,47 +2835,46 @@ function moveTab(index: number, delta: number) {
           </template>
 
           <template v-if="editors.includes('visibility')">
-            <p class="inspector-skin__section">显示条件</p>
-            <p class="inspector-skin__meta">依赖字段等于某值时显示本字段</p>
-            <div class="inspector-skin__row">
-              <SdLabel
-                class="inspector-skin__label"
-                tip="选择作为条件的其它字段；等于右侧值时本控件才显示"
+            <p class="inspector-skin__section">隐藏条件</p>
+            <p class="inspector-skin__meta">
+              当满足以下条件时此控件隐藏
+            </p>
+            <div class="inspector-skin__formula inspector-skin__formula--input">
+              <button
+                type="button"
+                class="inspector-skin__formula-preview"
+                :class="{ 'is-empty': !visibilityFormulaPreview }"
+                @click="openVisibilityFormula"
               >
-                依赖字段
-              </SdLabel>
-              <SdSelectControl
-                size="sm"
-                :model-value="visField || VIS_NONE"
-                :options="visibilityFieldOptions"
-                @update:model-value="
-                  (v) => {
-                    visField = v === VIS_NONE ? '' : v
-                    applyVisibility()
-                  }
-                "
-              />
-            </div>
-            <div class="inspector-skin__row">
-              <SdLabel class="inspector-skin__label">等于</SdLabel>
-              <SdTextControl
-                size="sm"
-                v-model="visValue"
-                placeholder="比较值"
-                :disabled="!visField"
-                @change="applyVisibility"
-              />
-            </div>
-            <div class="inspector-skin__actions">
-              <SdButton size="sm" type="button" @click="applyVisibility">应用</SdButton>
-              <SdButton size="sm" variant="outline" type="button" @click="clearVisibility">
-                清除
-              </SdButton>
+                {{ visibilityFormulaPreview || '点击设置隐藏条件' }}
+              </button>
+              <button
+                v-if="visibilityFormulaPreview"
+                type="button"
+                class="inspector-skin__formula-clear"
+                title="清除隐藏条件"
+                aria-label="清除隐藏条件"
+                @click.stop="clearVisibility"
+              >
+                <SdIcon name="circleX" :size="14" />
+              </button>
             </div>
           </template>
         </template>
       </template>
     </div>
+
+    <SdFormulaEditorModal
+      v-model:open="formulaOpen"
+      :model-value="formulaDraft"
+      :mode="formulaMode"
+      :fields="formulaFields"
+      :field-label="node?.label || ''"
+      :org-items="formulaOrgItems"
+      :role-items="formulaRoleItems"
+      :target-result-type="formulaTargetResultType"
+      @confirm="onFormulaConfirm"
+    />
   </div>
 </template>
 

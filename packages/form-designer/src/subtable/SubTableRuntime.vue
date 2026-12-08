@@ -5,8 +5,8 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
-import type { FormFieldNode } from '@scorpio/core'
-import { SdIcon, SdPagination, SdSelectControl, SdTextControl } from '@scorpio/ui'
+import type { FormFieldNode } from '@scorpio/designer-core'
+import { SdIcon, SdPagination, SdSelectControl, SdTextControl } from '@scorpio/designer-ui'
 import SubTableCell from './SubTableCell.vue'
 import SubTableRowDrawer from './SubTableRowDrawer.vue'
 import type { SubTableRow } from './SubTableRowDrawer.vue'
@@ -23,6 +23,8 @@ const props = withDefaults(
     columns?: FormFieldNode[]
     showCheck?: boolean
     showSeq?: boolean
+    /** 窄屏/手机：每行卡片，字段纵向排列 */
+    compact?: boolean
     /** 表单值：行对象数组（列 code → 值）；不含内部行 id */
     modelValue?: Record<string, unknown>[] | null
   }>(),
@@ -31,6 +33,7 @@ const props = withDefaults(
     columns: () => [],
     showCheck: true,
     showSeq: true,
+    compact: false,
     modelValue: null,
   },
 )
@@ -542,7 +545,83 @@ const displayIndex = (row: SubTableRow) => {
         />
       </div>
 
-      <div class="st-runtime__grid">
+      <div v-if="compact" class="st-runtime__stack">
+        <draggable
+          v-model="pageDraggable"
+          class="st-stack-list"
+          item-key="id"
+          handle=".st-stack-card__drag"
+          :animation="160"
+        >
+          <template #item="{ element: row }">
+            <div
+              class="st-stack-card"
+              :class="{ 'is-selected': selectedIds.includes(row.id) }"
+            >
+              <div class="st-stack-card__head">
+                <div class="st-stack-card__meta">
+                  <span
+                    v-if="showSeq"
+                    class="st-stack-card__drag st-drag"
+                    title="拖拽排序"
+                  >
+                    <i class="st-drag__grip" aria-hidden="true">
+                      <i /><i /><i /><i /><i /><i />
+                    </i>
+                  </span>
+                  <span v-if="showSeq" class="st-stack-card__seq">{{
+                    displayIndex(row)
+                  }}</span>
+                  <input
+                    v-if="showCheck"
+                    type="checkbox"
+                    :checked="selectedIds.includes(row.id)"
+                    @change="
+                      toggleSelect(
+                        row.id,
+                        ($event.target as HTMLInputElement).checked,
+                      )
+                    "
+                  />
+                </div>
+                <div class="st-stack-card__ops">
+                  <button type="button" class="st-link" @click="openDrawer(row)">
+                    展开
+                  </button>
+                  <button type="button" class="st-link" @click="copyRow(row)">
+                    复制
+                  </button>
+                  <button
+                    type="button"
+                    class="st-link"
+                    @click="toggleMore($event, row.id)"
+                  >
+                    ...
+                  </button>
+                </div>
+              </div>
+              <div
+                v-for="col in columns"
+                :key="col.code"
+                class="st-stack-field"
+              >
+                <div class="st-stack-field__label">{{ col.label || '列' }}</div>
+                <SubTableCell
+                  :node="col"
+                  :model-value="row.values?.[col.code]"
+                  @update:model-value="setCellValue(row, col.code, $event)"
+                />
+              </div>
+            </div>
+          </template>
+        </draggable>
+        <p v-if="!pageDraggable.length" class="st-stack-empty">暂无数据</p>
+        <button type="button" class="st-quick-add" title="添加一行" @click="addRow()">
+          <SdIcon name="plus" :size="14" />
+        </button>
+      </div>
+
+      <div v-else class="st-runtime__grid">
         <div class="st-runtime__scroll">
           <table class="st-table" :class="{ 'has-index': showIndexCol }">
             <colgroup>
@@ -899,6 +978,70 @@ const displayIndex = (row: SubTableRow) => {
 }
 .st-file {
   display: none;
+}
+.st-runtime__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.st-stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.st-stack-card {
+  box-sizing: border-box;
+  border: 1px solid var(--st-line);
+  border-radius: var(--sd-radius-xs, 6px);
+  background: var(--sd-color-bg, #fff);
+  padding: 10px 12px 12px;
+}
+.st-stack-card.is-selected {
+  border-color: color-mix(in srgb, var(--st-accent) 45%, var(--st-line));
+  background: color-mix(in srgb, var(--st-accent) 4%, #fff);
+}
+.st-stack-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.st-stack-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-stack-card__seq {
+  font-size: 12px;
+  color: var(--sd-color-muted, #8f959e);
+  min-width: 1.5em;
+}
+.st-stack-card__ops {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-stack-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.st-stack-field__label {
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 22px;
+  color: var(--sd-color-fg, #1f1f1f);
+}
+.st-stack-empty {
+  margin: 0;
+  padding: 20px 8px;
+  text-align: center;
+  color: var(--sd-color-muted, #8f959e);
+  font-size: 13px;
+  border: 1px dashed var(--st-line);
+  border-radius: var(--sd-radius-xs, 6px);
 }
 .st-runtime__grid {
   border: 1px solid var(--st-line);

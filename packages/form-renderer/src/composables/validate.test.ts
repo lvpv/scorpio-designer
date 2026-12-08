@@ -1,7 +1,7 @@
 /** 校验与默认值工具单测 */
 import { describe, expect, it } from 'vitest'
-import { SCHEMA_VERSION, type FormSchema } from '@scorpio/core'
-import { collectDefaultValues } from './defaults'
+import { SCHEMA_VERSION, type FormSchema } from '@scorpio/designer-core'
+import { collectDefaultValues, recomputeFormulaDefaults } from './defaults'
 import { validateFields } from './validate'
 
 const schema: FormSchema = {
@@ -30,6 +30,50 @@ describe('collectDefaultValues', () => {
       F0000001: '',
       F0000002: 'abc',
     })
+  })
+})
+
+describe('recomputeFormulaDefaults', () => {
+  it('refreshes defaultFormula when dependency changes', () => {
+    const s: FormSchema = {
+      schemaVersion: SCHEMA_VERSION,
+      code: 'Dfx',
+      fieldSeq: 2,
+      fields: [
+        { code: 'qty', type: 'number', label: '数量', props: {} },
+        {
+          code: 'amt',
+          type: 'number',
+          label: '金额',
+          props: {
+            defaultValueMode: 'formula',
+            defaultFormula: '{qty}*2',
+          },
+        },
+      ],
+    }
+    expect(recomputeFormulaDefaults(s, { qty: 10, amt: 0 }).amt).toBe(20)
+    expect(recomputeFormulaDefaults(s, { qty: 7, amt: 999 }).amt).toBe(14)
+  })
+
+  it('recomputes formula/summary expression', () => {
+    const s: FormSchema = {
+      schemaVersion: SCHEMA_VERSION,
+      code: 'Dexpr',
+      fieldSeq: 2,
+      fields: [
+        { code: 'price', type: 'number', label: '单价', props: {} },
+        {
+          code: 'total',
+          type: 'formula',
+          label: '合计',
+          props: { expression: '{price}*3' },
+        },
+      ],
+    }
+    expect(collectDefaultValues(s).total).toBe(0)
+    expect(recomputeFormulaDefaults(s, { price: 4, total: 0 }).total).toBe(12)
+    expect(recomputeFormulaDefaults(s, { price: 7, total: 99 }).total).toBe(21)
   })
 })
 

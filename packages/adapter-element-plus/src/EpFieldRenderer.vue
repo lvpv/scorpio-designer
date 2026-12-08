@@ -4,7 +4,7 @@
  * 布局 / 子表请由宿主自行编排；本组件对 null 映射显示「未映射」提示
  */
 import { computed } from 'vue'
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 import {
   ElCascader,
   ElCheckbox,

@@ -1,6 +1,6 @@
 /** 一行多列：占比预设与槽位同步（对标验证仓 columnLayout.js） */
 
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 
 export const COLUMN_RATIO_PRESETS: Record<
   number,

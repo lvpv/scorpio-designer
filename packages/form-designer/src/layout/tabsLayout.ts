@@ -1,6 +1,6 @@
 /** 标签页：props.tabs + children.layout.tabKey（对标验证仓 tabsLayout.js） */
 
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 
 export type TabItem = { key: string; label: string }
 

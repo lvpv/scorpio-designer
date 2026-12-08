@@ -9,6 +9,7 @@ import {
   GROUP_TAB,
   controlSortableBase,
   isAllowedInLayout,
+  isAllowedInSubTable,
   isAllowedInTabs,
   panelSortableBase,
 } from '../sortablePresets'
@@ -30,15 +31,33 @@ describe('sortablePresets', () => {
     expect(GROUP_SHELF).not.toBe(GROUP_DESIGNER)
   })
 
-  it('forbids nesting layout into column slots', () => {
+  it('column slots match 氚云 FormLayout nonsupport', () => {
     expect(isAllowedInLayout('input')).toBe(true)
+    expect(isAllowedInLayout('userSelect')).toBe(true)
     expect(isAllowedInLayout('column')).toBe(false)
     expect(isAllowedInLayout('tabs')).toBe(false)
+    expect(isAllowedInLayout('subTable')).toBe(false)
+    expect(isAllowedInLayout('groupTitle')).toBe(false)
+    expect(isAllowedInLayout('description')).toBe(false)
   })
 
-  it('forbids nesting tabs into tabs', () => {
+  it('tabs match 氚云 FormTab nonsupport (allow subTable/column/description)', () => {
     expect(isAllowedInTabs('input')).toBe(true)
     expect(isAllowedInTabs('column')).toBe(true)
+    expect(isAllowedInTabs('subTable')).toBe(true)
+    expect(isAllowedInTabs('description')).toBe(true)
     expect(isAllowedInTabs('tabs')).toBe(false)
+    expect(isAllowedInTabs('groupTitle')).toBe(false)
+  })
+
+  it('subTable columns match 氚云 FormGridView nonsupport', () => {
+    expect(isAllowedInSubTable('input')).toBe(true)
+    expect(isAllowedInSubTable('subTable')).toBe(false)
+    expect(isAllowedInSubTable('tabs')).toBe(false)
+    expect(isAllowedInSubTable('column')).toBe(false)
+    expect(isAllowedInSubTable('groupTitle')).toBe(false)
+    expect(isAllowedInSubTable('description')).toBe(false)
+    expect(isAllowedInSubTable('seqNo')).toBe(false)
+    expect(isAllowedInSubTable('createdBy')).toBe(false)
   })
 })

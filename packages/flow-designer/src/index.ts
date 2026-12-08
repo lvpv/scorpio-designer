@@ -1,7 +1,7 @@
 /**
  * @scorpio/flow-designer
  */
-import '@scorpio/ui/style.css'
+import '@scorpio/designer-ui/style.css'
 import './styles/designer.css'
 
 export { useFlowDesigner, edgeStartDir, edgeEndDir } from './composables/useFlowDesigner'

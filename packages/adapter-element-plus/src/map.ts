@@ -1,12 +1,12 @@
 /**
  * Element Plus 宿主适配：schema.type / props → EP 组件名与 props
  */
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 import {
   DATE_PICKER_OPTIONS,
   normalizeDatePickerKind,
   type DatePickerKind,
-} from '@scorpio/ui'
+} from '@scorpio/designer-ui'
 
 export type EpComponentName =
   | 'ElInput'
@@ -56,6 +56,8 @@ export function epComponentForType(type: string): EpComponentName | null {
       return 'ElTabs'
     case 'color':
       return 'ElColorPicker'
+    case 'rate':
+      return 'ElRate'
     case 'groupTitle':
     case 'description':
     case 'column':

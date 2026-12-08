@@ -2,7 +2,7 @@
  * 一期字段校验：required + props.pattern + plugin.validate（含 input format）。
  * 隐藏字段不参与校验。失焦与提交共用 validateOneField。
  */
-import type { FieldPlugin, FormFieldNode } from '@scorpio/core'
+import type { FieldPlugin, FormFieldNode } from '@scorpio/designer-core'
 import { isLayoutType } from './defaults'
 
 export type FieldErrors = Record<string, string>

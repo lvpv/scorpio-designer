@@ -2,7 +2,7 @@
  * 分组标题归属 / 折叠隐藏（对标氚云 + 验证仓 groupTitle.js）
  * Schema 仍扁平；折叠态仅 UI，不落盘。
  */
-import type { FormFieldNode } from '@scorpio/core'
+import type { FormFieldNode } from '@scorpio/designer-core'
 
 /** 设计/预览态：折叠某分组时，隐藏其后直至下一分组标题之前的字段 */
 export function fieldCodesHiddenByCollapsedGroups(

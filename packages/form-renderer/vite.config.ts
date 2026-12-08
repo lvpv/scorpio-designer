@@ -21,7 +21,7 @@ export default defineConfig({
       fileName: 'index',
     },
     rollupOptions: {
-      external: ['vue', '@scorpio/core', '@scorpio/ui'],
+      external: ['vue', '@scorpio/designer-core', '@scorpio/designer-ui'],
       output: {
         assetFileNames: 'index.[ext]',
       },

@@ -4,8 +4,8 @@
  */
 import { computed, inject, nextTick, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
-import type { FormFieldNode } from '@scorpio/core'
-import { SdIcon } from '@scorpio/ui'
+import type { FormFieldNode } from '@scorpio/designer-core'
+import { SdIcon } from '@scorpio/designer-ui'
 import {
   controlSortableBase,
   GROUP_GRID,
@@ -45,6 +45,7 @@ if (!injected) throw new Error('[SubTableLayout] missing designerRuntime')
 const runtime = injected
 
 const designing = computed(() => props.designing !== false)
+const compactLayout = computed(() => runtime.compactLayout?.value === true)
 const subColumns = ref<FormFieldNode[]>([])
 const gridScrollRef = ref<HTMLElement | null>(null)
 const gridDragging = ref(false)
@@ -225,9 +226,79 @@ function cloneItem(item: FormFieldNode | { type?: string; code?: string }) {
       :columns="subColumns"
       :show-check="showGridCheck"
       :show-seq="showGridSeq"
+      :compact="compactLayout"
       :model-value="previewModel"
       @update:model-value="onPreviewModel"
     />
+    <template v-else-if="compactLayout">
+      <div class="subtable-label">{{ node.label || '子表' }}</div>
+      <draggable
+        v-model="subColumns"
+        class="subtable-stack"
+        item-key="code"
+        :animation="controlSortableBase.animation"
+        :ghost-class="'control__ghost'"
+        :chosen-class="controlSortableBase.chosenClass"
+        :drag-class="controlSortableBase.dragClass"
+        :force-fallback="controlSortableBase.forceFallback"
+        :fallback-class="controlSortableBase.fallbackClass"
+        :fallback-tolerance="controlSortableBase.fallbackTolerance"
+        :filter="SORTABLE_FILTER"
+        :prevent-on-filter="true"
+        :group="gridGroup"
+        :clone="cloneItem"
+        :move="syncDragMirrorWidth"
+        :revert-on-spill="true"
+        @start="onGridDragStart"
+        @end="onGridDragEnd"
+        @change="onSubColumnsChange"
+      >
+        <template #item="{ element }">
+          <div
+            class="subtable-stack__item"
+            :class="{ active: element.code === runtime.selectedCode.value }"
+            :data-field-id="element.code"
+            :data-field-type="element.type"
+            @click.stop="onSelectSubColumn(element.code)"
+          >
+            <div class="subtable-stack__item-head">
+              <span class="subtable-stack__item-label">{{
+                element.label || '未命名'
+              }}</span>
+              <div class="subtable-stack__item-tools">
+                <button
+                  type="button"
+                  title="复制"
+                  aria-label="复制"
+                  @click.stop="runtime.duplicateField(element.code)"
+                  @mousedown.stop
+                  @pointerdown.stop
+                >
+                  <SdIcon name="copy" :size="13" />
+                </button>
+                <button
+                  type="button"
+                  class="danger"
+                  title="删除"
+                  aria-label="删除"
+                  @click.stop="runtime.removeField(element.code)"
+                  @mousedown.stop
+                  @pointerdown.stop
+                >
+                  <SdIcon name="trash" :size="13" />
+                </button>
+              </div>
+            </div>
+            <div class="subtable-stack__item-body">
+              <GridCellPreview :node="element" />
+            </div>
+          </div>
+        </template>
+      </draggable>
+      <p v-if="!subColumns.length" class="subtable-stack__empty">
+        从左侧拖拽来添加字段
+      </p>
+    </template>
     <template v-else>
       <div class="subtable-label">{{ node.label || '子表' }}</div>
       <div
@@ -350,6 +421,80 @@ function cloneItem(item: FormFieldNode | { type?: string; code?: string }) {
   font-size: 13px;
   font-weight: 560;
   line-height: 22px;
+}
+.subtable-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+}
+.subtable-stack__item {
+  box-sizing: border-box;
+  border: 1px solid var(--sd-color-border, #dfdfdf);
+  border-radius: 4px;
+  background: var(--sd-color-bg, #fff);
+  cursor: grab;
+}
+.subtable-stack__item:hover:not(.active) {
+  background: var(--sd-color-field-hover, #f3f7ff);
+}
+.subtable-stack__item.active {
+  border-color: var(--sd-color-field-border, #107fff);
+  border-style: dashed;
+  background: var(--sd-color-field-hover, #f3f7ff);
+}
+.subtable-stack__item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--sd-color-border, #dfdfdf);
+  background: var(--sd-color-surface, #fafbfc);
+}
+.subtable-stack__item-label {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--sd-color-fg, #1f1f1f);
+  line-height: 22px;
+}
+.subtable-stack__item-tools {
+  display: inline-flex;
+  gap: 2px;
+}
+.subtable-stack__item-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sd-color-muted, #646a73);
+  cursor: pointer;
+}
+.subtable-stack__item-tools button:hover {
+  background: var(--sd-color-surface-2, #eef0f3);
+  color: var(--sd-color-fg, #1f1f1f);
+}
+.subtable-stack__item-tools button.danger:hover {
+  color: var(--sd-color-danger, #f54a45);
+}
+.subtable-stack__item-body {
+  padding: 8px;
+  min-height: 40px;
+}
+.subtable-stack__empty {
+  margin: 0;
+  padding: 16px 8px;
+  text-align: center;
+  color: var(--sd-color-muted, #6d6d6d);
+  font-size: 13px;
+  border: 1px dashed var(--sd-color-border, #dfdfdf);
+  border-radius: 4px;
 }
 .control-grid-view {
   --grid-row-h: 92px;

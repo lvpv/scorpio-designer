@@ -4,10 +4,10 @@
  * 视觉样式见 styles/canvasField.css（全局，对标氚云截图）
  */
 import { computed, defineAsyncComponent, inject } from 'vue'
-import type { FieldPlugin, FormFieldNode } from '@scorpio/core'
+import type { FieldPlugin, FormFieldNode } from '@scorpio/designer-core'
 import { isContainerType } from '../composables/tree'
 import { designerRuntimeKey } from '../runtime'
-import { SdIcon } from '@scorpio/ui'
+import { SdIcon } from '@scorpio/designer-ui'
 
 const ColumnSlots = defineAsyncComponent(() => import('./ColumnSlots.vue'))
 const TabsLayout = defineAsyncComponent(() => import('./TabsLayout.vue'))
@@ -61,12 +61,19 @@ function emptyValueForType(type: string): unknown {
   switch (type) {
     case 'number':
       return null
+    case 'rate':
+      return 0
     case 'switch':
       return false
     case 'checkbox':
     case 'fileUpload':
     case 'imageUpload':
+    case 'userMulti':
+    case 'deptMulti':
       return []
+    case 'userSelect':
+    case 'deptSelect':
+      return null
     case 'select':
       return props.node.props?.multiple ? [] : ''
     case 'dateRange':
@@ -81,14 +88,26 @@ function emptyValueForType(type: string): unknown {
 }
 
 /**
- * 设计态展示默认值；预览态优先读 previewValues（可清除/可输入）
+ * 设计态展示默认值；预览态走合并值（含 defaultFormula / expression 求值）。
+ * 手改写入 previewValues 后优先用手改值。
  */
 const fieldValue = computed(() => {
   const code = props.node.code
   const store = runtime?.previewValues
+
+  if (!designing.value && runtime) {
+    /* 依赖 store 任意键/值变更以重算公式（仅 watch keys.length 会漏掉同 key 改值） */
+    if (store) {
+      for (const k of Object.keys(store)) void store[k]
+    }
+    const merged = runtime.getPreviewMergedValues()
+    if (code in merged) return merged[code]
+  }
+
   if (!designing.value && store && code in store) {
     return store[code]
   }
+
   const raw = props.node.props?.defaultValue
   if (raw === undefined || raw === '') {
     return emptyValueForType(props.node.type)
@@ -107,6 +126,10 @@ const fieldValue = computed(() => {
 
 function onPreviewUpdate(value: unknown) {
   if (designing.value || !runtime) return
+  /* 公式/汇总/默认值公式由合并层重算，禁止回写钉死 */
+  const t = props.node.type
+  if (t === 'formula' || t === 'summary') return
+  if (String(props.node.props?.defaultValueMode ?? '') === 'formula') return
   runtime.setPreviewValue(props.node.code, value)
   /* 输入中先清掉本字段错误；失焦再校验（对标氚云） */
   const errs = runtime.previewErrors.value

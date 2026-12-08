@@ -20,8 +20,8 @@ pnpm dev          # playground http://127.0.0.1:5173
 
 | 包 | 说明 |
 |---|---|
-| `@scorpio/core` | 最底层：`schema` + `registry` |
-| `@scorpio/ui` | 内置 6+2 + `--sd-*` + `createBuiltinPlugins()` |
+| `@scorpio/designer-core` | 最底层：`schema` + `registry` |
+| `@scorpio/designer-ui` | 内置 6+2 + `--sd-*` + `createBuiltinPlugins()` |
 | `@scorpio/form-designer` | 设计器壳 |
 | `@scorpio/form-renderer` | 同 schema 渲染 / 校验 / 显隐 |
 
@@ -35,8 +35,8 @@ pnpm dev          # playground http://127.0.0.1:5173
 <script setup lang="ts">
 import { ref } from 'vue'
 import { FormDesigner } from '@scorpio/form-designer'
-import type { FormSchema } from '@scorpio/core'
-import '@scorpio/ui/style.css'
+import type { FormSchema } from '@scorpio/designer-core'
+import '@scorpio/designer-ui/style.css'
 import '@scorpio/form-designer/style.css'
 
 const designerRef = ref<InstanceType<typeof FormDesigner> | null>(null)
@@ -60,8 +60,8 @@ function onSave(schema: FormSchema) {
 <script setup lang="ts">
 import { ref } from 'vue'
 import { FormRenderer } from '@scorpio/form-renderer'
-import type { FormSchema } from '@scorpio/core'
-import '@scorpio/ui/style.css'
+import type { FormSchema } from '@scorpio/designer-core'
+import '@scorpio/designer-ui/style.css'
 import '@scorpio/form-renderer/style.css'
 
 defineProps<{ schema: FormSchema }>()
@@ -78,8 +78,8 @@ const formData = ref<Record<string, unknown>>({})
 ## 扩展 Plugin（覆盖同 type）
 
 ```ts
-import { createRegistry, type FieldPlugin } from '@scorpio/core'
-import { createBuiltinPlugins } from '@scorpio/ui'
+import { createRegistry, type FieldPlugin } from '@scorpio/designer-core'
+import { createBuiltinPlugins } from '@scorpio/designer-ui'
 import { FormDesigner } from '@scorpio/form-designer'
 import MyInput from './MyInput.vue'
 
@@ -112,7 +112,7 @@ const myInput: FieldPlugin = {
 }
 ```
 
-完整令牌见 `@scorpio/ui` 的 `tokens.css`。
+完整令牌见 `@scorpio/designer-ui` 的 `tokens.css`。
 
 ## 规则（一期）
 
