@@ -305,15 +305,23 @@ async function ingestFiles(picked: File[]) {
             continue
           }
           patchFiles((list) => list.filter((item) => item.uid !== localUid))
-        } catch (err) {
-          console.warn('[SdUpload] 宿主上传失败，回退本地条目', err)
+        } catch (err: unknown) {
+          const tip =
+            err instanceof Error
+              ? err.message
+              : (err as { data?: { msg?: string }; message?: string })?.data
+                  ?.msg ||
+                (err as { message?: string })?.message ||
+                '上传失败'
+          console.warn('[SdUpload] 宿主上传失败:', tip)
+          // autoUpload 失败不得落 blob:，避免提交无效地址
           patchFiles((list) =>
             list.map((item) =>
               item.uid === localUid
                 ? {
                     ...item,
-                    url: URL.createObjectURL(f),
-                    status: 'ready',
+                    url: undefined,
+                    status: 'error',
                     percent: undefined,
                   }
                 : item,
@@ -322,17 +330,20 @@ async function ingestFiles(picked: File[]) {
           continue
         }
       }
-      patchFiles((list) => [
-        ...list,
-        {
-          uid: localUid,
-          name: f.name,
-          size: f.size,
-          url: URL.createObjectURL(f),
-          type: f.type || undefined,
-          status: 'ready',
-        },
-      ])
+      // 显式关闭 autoUpload 才允许本地 blob 预览条目
+      if (props.autoUpload === false) {
+        patchFiles((list) => [
+          ...list,
+          {
+            uid: localUid,
+            name: f.name,
+            size: f.size,
+            url: URL.createObjectURL(f),
+            type: f.type || undefined,
+            status: 'ready',
+          },
+        ])
+      }
     }
   } finally {
     busy.value = false
@@ -657,7 +668,7 @@ onBeforeUnmount(() => {
           aria-label="选择文件"
           @click="onPlusClick"
         >
-          +
+          <SdIcon name="plus" :size="16" />
         </button>
         <span class="sd-upload__strip-main">{{ dropPrimary }}</span>
         <span class="sd-upload__strip-hint">{{ sizeHint }}</span>

@@ -78,13 +78,30 @@ const model = computed(() => {
     <SdSelectPrimitive
       :model-value="model"
       :options="options"
-      :placeholder="loading ? '加载中…' : String(node.props?.placeholder ?? '请选择')"
-      :disabled="isDisabled"
+      :placeholder="
+        loading
+          ? '加载中…'
+          : !dictType.trim()
+            ? '请先配置字典类型'
+            : String(node.props?.placeholder ?? '请选择')
+      "
+      :disabled="isDisabled || !dictType.trim()"
       :readonly="readonly"
       :filterable="node.props?.filterable !== false"
       :multiple="multiple"
       :clearable="node.props?.clearable !== false"
       @update:model-value="emit('update:modelValue', $event as any)"
     />
+    <p v-if="!dictType.trim() && !readonly" class="sd-dict__hint">
+      请在属性面板填写字典类型（dictType）
+    </p>
   </div>
 </template>
+
+<style scoped>
+.sd-dict__hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--sd-color-warning, #ff7d00);
+}
+</style>

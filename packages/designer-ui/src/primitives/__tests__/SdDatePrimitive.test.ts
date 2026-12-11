@@ -42,6 +42,17 @@ describe('SdDate · date + dateRange 货架 + EP 面板', () => {
     expect(primitive).toMatch(/unlinkPanels/)
     expect(primitive).toMatch(/linkRightToLeft|afterLeftNav/)
     expect(primitive).toMatch(/disabledDate/)
+    expect(primitive).toMatch(/sd-date__tags/)
+    expect(primitive).toMatch(/sd-date__tag-close/)
+    expect(primitive).toMatch(/removeTag/)
+  })
+
+  it('multi date tags share soft primary styles with select tags', () => {
+    expect(tokens).toMatch(/\.sd-date__trigger\.is-tags/)
+    expect(tokens).toMatch(/\.sd-date__tag\s*\{/)
+    expect(tokens).toMatch(
+      /\.sd-select__tag,\s*\.sd-date__tag\s*\{[^}]*--sd-color-primary-soft/s,
+    )
   })
 
   it('datetime spinner follows calendar height and columns scroll', () => {

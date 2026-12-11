@@ -1,7 +1,7 @@
 /**
  * 流程设计器状态机（对齐验证仓 createFlowDesigner 能力面）
  */
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, toRaw, watch } from 'vue'
 import {
   createEmptyFlowSchema,
   createFlowEdgeId,
@@ -14,6 +14,7 @@ import {
 import {
   autoOrthoPoints,
   dirToCode,
+  ensureLayout,
   nodeRect,
   portPoint,
   reanchorFixedPoints,
@@ -42,9 +43,19 @@ export function edgeEndDir(edge: FlowEdge): PortDirection | string {
   return edge.endDirection || edge.targetPort || 'top'
 }
 
+function cloneFlowSchema(s: FlowSchema): FlowSchema {
+  const raw = toRaw(s) as FlowSchema
+  try {
+    return structuredClone(raw)
+  } catch {
+    // Vue 响应式代理 / 不可克隆字段：回退 JSON
+    return JSON.parse(JSON.stringify(raw)) as FlowSchema
+  }
+}
+
 export function useFlowDesigner(options: UseFlowDesignerOptions = {}) {
   function normalize(s: FlowSchema): FlowSchema {
-    let next = structuredClone(s)
+    let next = cloneFlowSchema(s)
     /** 空图画布补默认：开始 → 经办 → 结束 */
     if (!next.nodes?.length) {
       const blank = createEmptyFlowSchema(next.title || '未命名流程')
@@ -68,13 +79,18 @@ export function useFlowDesigner(options: UseFlowDesignerOptions = {}) {
       endDirection: edgeEndDir(e),
       props: { ...defaultEdgeProps(), ...(e.props || {}) },
     }))
+    // 缺坐标 / 整图叠在一点：按边 BFS 分层补位（对标 lab ensureLayout）
+    ensureLayout({
+      nodes: next.nodes,
+      edges: next.edges,
+    })
     return next
   }
 
   const schema = shallowRef<FlowSchema>(
     normalize(
       options.schema
-        ? structuredClone(options.schema)
+        ? cloneFlowSchema(options.schema)
         : { ...createEmptyFlowSchema(), settings: defaultSettings() },
     ),
   )
@@ -124,7 +140,7 @@ export function useFlowDesigner(options: UseFlowDesignerOptions = {}) {
   }
 
   function getSchema(): FlowSchema {
-    return structuredClone(schema.value)
+    return cloneFlowSchema(schema.value)
   }
 
   function setSchema(next: FlowSchema, opts?: { clearSelection?: boolean }) {

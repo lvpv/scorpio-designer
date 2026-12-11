@@ -22,4 +22,27 @@ describe('htmlToMarkdown', () => {
     expect(md).toMatch(/\*\*粗体\*\*/)
     expect(md).toMatch(/\*斜体\*/)
   })
+
+  it('keeps lists as markdown lists', () => {
+    const md = htmlToMarkdown('<ul><li><p>甲</p></li><li><p>乙</p></li></ul>')
+    expect(md).toMatch(/-\s*甲/)
+    expect(md).toMatch(/-\s*乙/)
+  })
+
+  it('keeps links as markdown links', () => {
+    const md = htmlToMarkdown(
+      '<p><a href="https://example.com">文档</a></p>',
+    )
+    expect(md).toContain('[文档](https://example.com)')
+  })
+
+  it('keeps tip tap tables as html and strips cell hr', () => {
+    const md = htmlToMarkdown(
+      '<table><tbody><tr><th><p>A</p></th></tr><tr><td><p>B</p><hr></td></tr></tbody></table>',
+    )
+    expect(md).toContain('<table>')
+    expect(md).toContain('A')
+    expect(md).toContain('B')
+    expect(md).not.toContain('<hr')
+  })
 })

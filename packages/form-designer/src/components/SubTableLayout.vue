@@ -20,6 +20,9 @@ import {
   hitValidDropZone,
   isShelfCloneEvent,
   isShelfList,
+  setPendingShelfSelect,
+  shouldIgnoreCanvasSelectClick,
+  suppressCanvasSelectClick,
 } from '../dnd/shelfDrop'
 import { designerRuntimeKey } from '../runtime'
 import {
@@ -144,11 +147,16 @@ function onSubColumnsChange() {
   subColumns.value = allowed
   runtime.commitSubTableColumns(props.node.code, allowed)
   const last = allowed[allowed.length - 1]
-  if (last && !document.body.dataset.sdShelfDrag) runtime.select(last.code)
+  if (last) {
+    setPendingShelfSelect(last.code)
+    suppressCanvasSelectClick()
+    runtime.select(last.code)
+  }
   nextTick(() => updateActiveSubColumnTools())
 }
 
 function onSelectSubColumn(code: string) {
+  if (shouldIgnoreCanvasSelectClick()) return
   runtime.select(code)
   nextTick(() => updateActiveSubColumnTools())
 }

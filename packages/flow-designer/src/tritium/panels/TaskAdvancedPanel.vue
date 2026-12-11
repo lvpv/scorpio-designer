@@ -311,7 +311,7 @@ function onRule(payload: Record<string, unknown>) {
 }
 section h3 {
   margin: 12px 0 8px;
-  color: #1f2329;
+  color: var(--sd-color-fg, #1f2329);
   font-size: 13px;
   font-weight: 560;
 }
@@ -332,23 +332,24 @@ section h3 {
   align-items: center;
   gap: 8px;
   font-size: 13px;
+  color: var(--sd-color-fg, #1f2329);
 }
 .gear {
   flex: none;
   width: 24px;
   height: 24px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--sd-radius-xs, 4px);
   background: transparent;
-  color: #9aa0a6;
+  color: var(--sd-color-muted, #9aa0a6);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 .gear:hover:not(:disabled) {
-  background: #e8f1ff;
-  color: #2d7bff;
+  background: var(--sd-color-primary-soft, #e8f1ff);
+  color: var(--sd-color-primary, #2d7bff);
 }
 .gear:disabled {
   opacity: 0.35;
@@ -356,13 +357,13 @@ section h3 {
 }
 .summary {
   margin: 0 0 8px;
-  color: #646a73;
+  color: var(--sd-color-secondary, #646a73);
   font-size: 12px;
   line-height: 1.6;
 }
 .tip {
   margin: -4px 0 12px;
-  color: #8f959e;
+  color: var(--sd-color-muted, #8f959e);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -370,18 +371,22 @@ section h3 {
   margin-bottom: 4px;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid #2d7bff;
-  border-radius: 4px;
+  border: 1px solid var(--sd-color-primary, #2d7bff);
+  border-radius: var(--sd-radius-xs, 4px);
   background: var(--sd-color-bg, #fff);
-  color: #2d7bff;
+  color: var(--sd-color-primary, #2d7bff);
   cursor: pointer;
   font: inherit;
+}
+.link-btn:hover {
+  background: var(--sd-color-primary-soft, #eef3ff);
 }
 .time-row {
   display: flex;
   gap: 8px;
   align-items: center;
   margin-bottom: 12px;
+  color: var(--sd-color-fg, #1f2329);
 }
 .time-row input {
   width: 72px;

@@ -12,6 +12,9 @@ import {
   hitValidDropZone,
   isShelfCloneEvent,
   isShelfList,
+  peekPendingShelfSelect,
+  setPendingShelfSelect,
+  suppressCanvasSelectClick,
 } from '../dnd/shelfDrop'
 import { resetDragMirrorWidth, syncDragMirrorWidth } from '../dnd/dragMirror'
 import {
@@ -37,6 +40,8 @@ if (!injected) throw new Error('[FieldList] missing designerRuntime')
 const runtime = injected
 
 const dragging = ref(false)
+/** 货架 clone 入列时的 code（change 记，end 再选，避免 spill 闪选） */
+const pendingShelfAddedCode = ref<string | null>(null)
 /** 折叠中的分组标题 code（对标氚云本地 ref） */
 const collapsedGroupCodes = ref(new Set<string>())
 
@@ -111,14 +116,28 @@ function onEnd(evt: {
   document.body.classList.remove('sd-dnd-active')
 
   if (isShelfCloneEvent(evt) && !hitValidDropZone(evt)) {
-    const addedId = fieldIdFromSortableItem(evt.item)
+    const addedId =
+      pendingShelfAddedCode.value ||
+      peekPendingShelfSelect() ||
+      fieldIdFromSortableItem(evt.item)
     if (addedId) runtime.discardField(addedId)
+    setPendingShelfSelect(null)
   } else if (isShelfCloneEvent(evt)) {
-    const addedId = fieldIdFromSortableItem(evt.item)
-    if (addedId) runtime.select(addedId)
+    const addedId =
+      pendingShelfAddedCode.value ||
+      peekPendingShelfSelect() ||
+      fieldIdFromSortableItem(evt.item)
+    if (addedId) {
+      suppressCanvasSelectClick()
+      runtime.select(addedId)
+      queueMicrotask(() => runtime.select(addedId))
+    }
   } else if (eventAddedCode(evt)) {
-    runtime.select(eventAddedCode(evt)!)
+    const addedId = eventAddedCode(evt)!
+    suppressCanvasSelectClick()
+    runtime.select(addedId)
   }
+  pendingShelfAddedCode.value = null
   delete document.body.dataset.sdShelfDrag
 }
 
@@ -129,9 +148,13 @@ function eventAddedCode(evt: { item?: Element }): string | null {
 }
 
 function onChange(event: { added?: { element?: FormFieldNode } }) {
-  if (event?.added?.element?.code && !document.body.dataset.sdShelfDrag) {
-    runtime.select(event.added.element.code)
-  }
+  const code = event?.added?.element?.code
+  if (!code) return
+  setPendingShelfSelect(code)
+  pendingShelfAddedCode.value = code
+  // 入列即选中（含货架 clone）；spill 时 discard 会清选中。松手 click 由 suppress 挡住
+  suppressCanvasSelectClick()
+  runtime.select(code)
 }
 </script>
 

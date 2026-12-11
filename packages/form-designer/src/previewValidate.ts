@@ -126,8 +126,86 @@ export function collectPreviewValues(
   }
   walk(fields)
 
+  /** props.defaultToday：空值时写入今天（公式默认值字段已进 formulaDefaultNodes，跳过） */
+  function applyDefaultToday(nodes: FormFieldNode[]) {
+    for (const node of nodes) {
+      if (node.type === 'subTable') continue
+      if (node.children?.length) applyDefaultToday(node.children)
+      if (isPreviewLayoutType(node.type) || node.type !== 'date') continue
+      if (!node.props?.defaultToday) continue
+      if (isFormulaDefault(node)) continue
+      if (node.code in previewValues) continue
+      const picker = String(node.props?.picker ?? 'date')
+      if (
+        picker === 'week' ||
+        picker === 'dates' ||
+        picker === 'months' ||
+        picker === 'years' ||
+        picker === 'daterange' ||
+        picker === 'datetimerange'
+      ) {
+        continue
+      }
+      const cur = out[node.code]
+      if (cur != null && String(cur).trim() !== '') continue
+      const now = new Date()
+      const y = now.getFullYear()
+      const m = String(now.getMonth() + 1).padStart(2, '0')
+      const d = String(now.getDate()).padStart(2, '0')
+      const today = `${y}-${m}-${d}`
+      if (picker === 'year') out[node.code] = today.slice(0, 4)
+      else if (picker === 'month') out[node.code] = today.slice(0, 7)
+      else if (picker === 'datetime') out[node.code] = `${today} 00:00:00`
+      else if (picker === 'quarter') {
+        const q = Math.floor(now.getMonth() / 3) + 1
+        out[node.code] = `${today.slice(0, 4)}-Q${q}`
+      } else out[node.code] = today
+    }
+  }
+  applyDefaultToday(fields)
+
   const ctx = buildPreviewFormulaContext(out)
   for (const node of formulaDefaultNodes) {
+    if (node.type === 'dateRange') {
+      const startExpr = String(node.props?.defaultFormula ?? '').trim()
+      const endExpr = String(node.props?.defaultFormulaEnd ?? '').trim()
+      if (!startExpr && !endExpr) continue
+      const evalPair = (base: typeof ctx): [string, string] => {
+        const cur: [string, string] = Array.isArray(out[node.code])
+          ? [
+              String((out[node.code] as unknown[])[0] ?? ''),
+              String((out[node.code] as unknown[])[1] ?? ''),
+            ]
+          : ['', '']
+        if (startExpr) {
+          const a = evaluateFormula(startExpr, {
+            ...base,
+            values: { ...base.values, [node.code]: cur },
+          })
+          if (a != null) cur[0] = String(a)
+        }
+        if (endExpr) {
+          const b = evaluateFormula(endExpr, {
+            ...base,
+            values: { ...base.values, [node.code]: cur },
+          })
+          if (b != null) cur[1] = String(b)
+        }
+        if (startExpr) {
+          const a2 = evaluateFormula(startExpr, {
+            ...base,
+            values: { ...base.values, [node.code]: cur },
+          })
+          if (a2 != null) cur[0] = String(a2)
+        }
+        return cur
+      }
+      let pair = evalPair(ctx)
+      out[node.code] = pair
+      pair = evalPair(buildPreviewFormulaContext(out))
+      if (pair[0] || pair[1]) out[node.code] = pair
+      continue
+    }
     const expr = String(node.props?.defaultFormula ?? '').trim()
     if (!expr) continue
     const v = evaluateFormula(expr, ctx)
@@ -150,10 +228,22 @@ export function collectPreviewValues(
   return out
 }
 
-function isEmptyValue(value: unknown): boolean {
+function isEmptyValue(value: unknown, node?: FormFieldNode): boolean {
   if (value === null || value === undefined) return true
   if (typeof value === 'string') return value.trim() === ''
-  if (Array.isArray(value)) return value.length === 0
+  if (Array.isArray(value)) {
+    if (node?.type === 'dateRange') {
+      return (
+        value.length < 2 ||
+        !String(value[0] ?? '').trim() ||
+        !String(value[1] ?? '').trim()
+      )
+    }
+    return (
+      value.length === 0 ||
+      value.every((x) => x == null || String(x).trim() === '')
+    )
+  }
   return false
 }
 
@@ -167,7 +257,7 @@ export function validatePreviewField(
   if (isPreviewLayoutType(node.type)) return null
 
   const required = Boolean(node.props?.required)
-  if (required && isEmptyValue(value)) {
+  if (required && isEmptyValue(value, node)) {
     return '请完善必填信息'
   }
 

@@ -106,6 +106,38 @@ describe('tree helpers', () => {
     ])
   })
 
+  it('expands dateRange into start/end parts', () => {
+    const nodes = [
+      { code: 'F0000001', type: 'input', label: '标题' },
+      { code: 'F0000002', type: 'dateRange', label: '假期' },
+    ]
+    expect(formulaFieldTree(nodes, null)).toEqual([
+      { code: 'F0000001', label: '标题', fieldType: 'input' },
+      {
+        code: 'F0000002',
+        label: '假期',
+        fieldType: 'dateRange',
+        children: [
+          { code: 'start', label: '开始日期', fieldType: 'date' },
+          { code: 'end', label: '结束日期', fieldType: 'date' },
+        ],
+      },
+    ])
+    expect(
+      formulaFieldTree(nodes, 'F0000002', { excludeRangePart: 'start' }),
+    ).toEqual([
+      { code: 'F0000001', label: '标题', fieldType: 'input' },
+      {
+        code: 'F0000002',
+        label: '假期',
+        fieldType: 'dateRange',
+        children: [
+          { code: 'end', label: '结束日期', fieldType: 'date' },
+        ],
+      },
+    ])
+  })
+
   it('clones subtree with new codes', () => {
     const { node, nextSeq } = cloneSubtree(
       {

@@ -6,6 +6,7 @@
 import { computed, defineAsyncComponent, inject } from 'vue'
 import type { FieldPlugin, FormFieldNode } from '@scorpio/designer-core'
 import { isContainerType } from '../composables/tree'
+import { shouldIgnoreCanvasSelectClick } from '../dnd/shelfDrop'
 import { designerRuntimeKey } from '../runtime'
 import { SdIcon } from '@scorpio/designer-ui'
 
@@ -168,6 +169,7 @@ const previewError = computed(() => {
 
 function onSelect() {
   if (!designing.value) return
+  if (shouldIgnoreCanvasSelectClick()) return
   runtime?.select(props.node.code)
 }
 </script>

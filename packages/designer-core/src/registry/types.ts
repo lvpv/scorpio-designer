@@ -58,8 +58,16 @@ export interface FieldPlugin {
   preview?: Component
   /** 覆盖整段属性面板 */
   inspector?: Component
-  /** 声明走小核 PropEditor 的字段；复杂的走 inspector */
+  /**
+   * 属性面板已上线项：出现在右侧则必须可用。
+   * 复杂控件可改走 inspector。
+   */
   propEditors?: PropEditorKey[]
+  /**
+   * 已预留、面板暂不展示的扩展位（半成品勿放 propEditors）。
+   * 组件侧仍可读对应 props；后续能力齐了再挪回 propEditors。
+   */
+  propEditorsReserved?: PropEditorKey[]
   /** 可选字段级校验；返回错误文案，null 表示通过 */
   validate?: (
     value: unknown,

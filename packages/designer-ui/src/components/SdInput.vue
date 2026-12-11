@@ -12,11 +12,12 @@ import {
   fieldTooltip,
 } from '../fieldChrome'
 import {
-  defaultMaxlengthForFormat,
   inputTypeForFormat,
   normalizeInputFormat,
+  resolveInputMaxlength,
   sanitizeInputByFormat,
   validateInputByFormat,
+  validateInputMaxlength,
 } from '../inputFormat'
 import {
   fieldAdaptersKey,
@@ -56,11 +57,12 @@ const inputType = computed(() => {
   return inputTypeForFormat(format.value)
 })
 
-const maxlength = computed(() => {
-  const explicit = props.node.props?.maxlength ?? props.node.props?.maxLength
-  if (explicit != null && explicit !== '') return Number(explicit)
-  return defaultMaxlengthForFormat(format.value)
-})
+const maxlength = computed(() =>
+  resolveInputMaxlength(
+    props.node.props as Record<string, unknown> | undefined,
+    format.value,
+  ),
+)
 
 const minlength = computed(() => {
   const v = props.node.props?.minlength ?? props.node.props?.minLength
@@ -69,7 +71,8 @@ const minlength = computed(() => {
 
 const clearable = computed(() => props.node.props?.clearable !== false)
 const showPassword = computed(() => Boolean(props.node.props?.showPassword))
-const showWordLimit = computed(() => Boolean(props.node.props?.showWordLimit))
+/** 未配置时默认开字数统计，便于看见 当前/上限 */
+const showWordLimit = computed(() => props.node.props?.showWordLimit !== false)
 const showScan = computed(() => Boolean(props.node.props?.scanInput))
 const showVoice = computed(() => Boolean(props.node.props?.aiVoice))
 
@@ -84,12 +87,20 @@ const suffixText = computed(() =>
 const prepend = computed(() => String(props.node.props?.prepend ?? ''))
 const append = computed(() => String(props.node.props?.append ?? ''))
 
-const formatError = computed(() =>
-  validateInputByFormat(props.modelValue, format.value),
-)
+const formatError = computed(() => {
+  const byFormat = validateInputByFormat(props.modelValue, format.value)
+  if (byFormat) return byFormat
+  return validateInputMaxlength(
+    props.modelValue,
+    props.node.props as Record<string, unknown> | undefined,
+  )
+})
 
 function sanitizeRaw(raw: string) {
-  return sanitizeInputByFormat(raw, format.value)
+  let text = sanitizeInputByFormat(raw, format.value)
+  const max = maxlength.value
+  if (max > 0 && text.length > max) text = text.slice(0, max)
+  return text
 }
 
 function onInputValue(raw: string) {

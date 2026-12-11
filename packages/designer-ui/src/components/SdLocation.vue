@@ -69,12 +69,8 @@ async function pick() {
       })
       return
     }
-    console.warn(`[SdLocation] ${missingAdapterHint('pickLocation')}；使用演示坐标`)
-    emit('update:modelValue', {
-      lng: 116.397428,
-      lat: 39.90923,
-      address: '北京市东城区天安门广场',
-    })
+    // 无宿主地图钩子时禁止写入演示坐标，避免假数据入库
+    console.warn(`[SdLocation] ${missingAdapterHint('pickLocation')}`)
   } finally {
     picking.value = false
   }

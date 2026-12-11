@@ -17,6 +17,7 @@ import {
 } from '../fieldChrome'
 import {
   defaultFormatForPicker,
+  isDateMultiKind,
   isDateRangeKind,
   normalizeDatePickerKind,
   placeholderForPicker,
@@ -80,8 +81,8 @@ const defaultToday = computed(() => Boolean(props.node.props?.defaultToday))
 const isRange = computed(() => isDateRangeKind(picker.value))
 /** EP shortcuts：属性面板开关，默认关 */
 const showShortcuts = computed(() => Boolean(props.node.props?.shortcuts))
-/** EP unlink-panels：区间双日历独立翻页（仅 range） */
-const unlinkPanels = computed(() => Boolean(props.node.props?.unlinkPanels))
+/** EP unlink-panels：区间双日历独立翻页（仅 range）；未配置时默认开 */
+const unlinkPanels = computed(() => props.node.props?.unlinkPanels !== false)
 /** 属性面板：禁用周六日（默认关） */
 const disableWeekends = computed(() =>
   Boolean(props.node.props?.disableWeekends),
@@ -120,15 +121,23 @@ const model = computed<DateModel>(() => {
     }
     return null
   }
+  if (isDateMultiKind(picker.value)) {
+    if (Array.isArray(v)) return v.map(String).filter((x) => x.trim() !== '')
+    if (v == null || v === '') return []
+    return [String(v)]
+  }
   if (v == null) return ''
   if (Array.isArray(v)) return String(v[0] ?? '')
   return String(v)
 })
 
 function applyDefaultToday() {
+  // 设计画布 preview=true 不回写；预览/运行态由 defaults 管线 + 此处双保险
   if (props.preview) return
   if (!defaultToday.value) return
-  if (isRange.value || picker.value === 'week') return
+  if (isRange.value || picker.value === 'week' || isDateMultiKind(picker.value))
+    return
+  if (String(props.node.props?.defaultValueMode ?? '') === 'formula') return
   const cur = props.modelValue
   if (cur != null && String(cur).trim() !== '') return
   const today = todayYmd()
@@ -136,6 +145,9 @@ function applyDefaultToday() {
   else if (picker.value === 'month') emit('update:modelValue', today.slice(0, 7))
   else if (picker.value === 'datetime') {
     emit('update:modelValue', `${today} 00:00:00`)
+  } else if (picker.value === 'quarter') {
+    const q = Math.floor(new Date().getMonth() / 3) + 1
+    emit('update:modelValue', `${today.slice(0, 4)}-Q${q}`)
   } else emit('update:modelValue', today)
 }
 

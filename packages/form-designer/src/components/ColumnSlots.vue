@@ -23,6 +23,8 @@ import {
   hitValidDropZone,
   isShelfCloneEvent,
   isShelfList,
+  setPendingShelfSelect,
+  suppressCanvasSelectClick,
 } from '../dnd/shelfDrop'
 import { designerRuntimeKey } from '../runtime'
 import CanvasField from './CanvasField.vue'
@@ -123,9 +125,10 @@ function onSlotChange(col: number) {
     ),
   )
   if (rejected.length) runtime.rescueFieldsToRoot(rejected)
-  if (allowed[0] && !document.body.dataset.sdShelfDrag) {
-    runtime.select(allowed[0].code)
-  }
+  if (!allowed[0]) return
+  setPendingShelfSelect(allowed[0].code)
+  suppressCanvasSelectClick()
+  runtime.select(allowed[0].code)
 }
 
 function canSwap(col: number) {
@@ -273,13 +276,15 @@ const hasAnyChild = computed(() =>
   max-width: 100%;
   min-width: 0;
   gap: 12px;
-  /* 设计态列区微边距（对标 lab），便于点选外壳、露出落点 */
-  padding: 4px 0;
+  /* 壳层不再额外 padding，行距交给子字段自身与表单 --sd-sheet-gap */
+  padding: 0;
   box-sizing: border-box;
 }
 .control-form-layout.is-compact {
   flex-direction: column;
   align-items: stretch;
+  /* 与表单纸 row-gap 一致，避免堆叠后列内更密、列间更疏 */
+  gap: var(--sd-sheet-gap, 4px);
 }
 .control-layout__content {
   position: relative;

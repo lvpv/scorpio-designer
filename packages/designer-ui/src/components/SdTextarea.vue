@@ -15,6 +15,10 @@ import {
   fieldAdaptersKey,
   missingAdapterHint,
 } from '../fieldAdapters'
+import {
+  resolveTextareaMaxlength,
+  validateTextareaMaxlength,
+} from '../inputFormat'
 import type { TextareaAutosize } from '../primitives/SdTextareaPrimitive.vue'
 import SdFieldLabel from './SdFieldLabel.vue'
 import SdTextareaPrimitive from '../primitives/SdTextareaPrimitive.vue'
@@ -40,17 +44,32 @@ const rows = computed(() => {
   const v = Number(props.node.props?.rows ?? 3)
   return Number.isFinite(v) && v >= 2 ? v : 3
 })
-const maxlength = computed(() => {
-  const v = props.node.props?.maxlength ?? props.node.props?.maxLength
-  return v == null || v === '' ? undefined : Number(v)
-})
+const maxlength = computed(() =>
+  resolveTextareaMaxlength(
+    props.node.props as Record<string, unknown> | undefined,
+  ),
+)
 const minlength = computed(() => {
   const v = props.node.props?.minlength ?? props.node.props?.minLength
   return v == null || v === '' ? undefined : Number(v)
 })
 const clearable = computed(() => props.node.props?.clearable !== false)
-const showWordLimit = computed(() => Boolean(props.node.props?.showWordLimit))
+/** 未配置时默认开字数统计 */
+const showWordLimit = computed(() => props.node.props?.showWordLimit !== false)
 const showVoice = computed(() => Boolean(props.node.props?.aiVoice))
+const lengthError = computed(() =>
+  validateTextareaMaxlength(
+    props.modelValue,
+    props.node.props as Record<string, unknown> | undefined,
+  ),
+)
+
+function onInputValue(raw: string) {
+  const max = maxlength.value
+  const next =
+    max > 0 && raw.length > max ? raw.slice(0, max) : raw
+  emit('update:modelValue', next)
+}
 
 const autosize = computed<TextareaAutosize>(() => {
   const raw = props.node.props?.autosize
@@ -96,8 +115,8 @@ async function onVoice() {
     const text = await fn()
     if (text == null || text === '') return
     const cur = String(props.modelValue ?? '')
-    const next = cur ? `${cur}${cur.endsWith('\n') ? '' : '\n'}${text}` : text
-    emit('update:modelValue', next)
+    const merged = cur ? `${cur}${cur.endsWith('\n') ? '' : '\n'}${text}` : text
+    onInputValue(merged)
   } finally {
     voiceBusy.value = false
   }
@@ -126,9 +145,18 @@ async function onVoice() {
       :show-word-limit="showWordLimit"
       :show-voice="showVoice"
       :voice-busy="voiceBusy"
-      @update:model-value="emit('update:modelValue', $event)"
+      @update:model-value="onInputValue"
       @blur="emit('blur', $event)"
       @voice="onVoice"
     />
+    <p v-if="lengthError && !preview" class="sd-field__error">{{ lengthError }}</p>
   </div>
 </template>
+
+<style scoped>
+.sd-field__error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--sd-color-danger, #f54a45);
+}
+</style>

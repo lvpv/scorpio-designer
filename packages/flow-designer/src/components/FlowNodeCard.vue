@@ -89,7 +89,7 @@ const tone = computed(() => meta.value.tone)
   align-items: center;
   gap: 8px;
   padding: 0 12px 0 10px;
-  border: 1px solid #c9cdd4;
+  border: 1px solid var(--sd-flow-node-border, var(--sd-color-border-strong, #c9cdd4));
   border-radius: 6px;
   background: var(--sd-color-bg, #fff);
   box-shadow: 0 1px 2px rgba(31, 35, 41, 0.04);
@@ -108,7 +108,7 @@ const tone = computed(() => meta.value.tone)
   cursor: grabbing;
 }
 .node.on {
-  border-color: #2d7bff;
+  border-color: var(--sd-flow-node-selected, var(--sd-color-primary, #2d7bff));
   box-shadow: 0 1px 2px rgba(31, 35, 41, 0.04);
 }
 .logo {
@@ -141,7 +141,7 @@ const tone = computed(() => meta.value.tone)
 .label {
   min-width: 0;
   flex: 1;
-  color: rgb(48, 66, 101);
+  color: var(--sd-flow-node-fg, var(--sd-color-fg, rgb(48, 66, 101)));
   font-size: 14px;
   font-weight: 500;
   line-height: 1.2;
@@ -196,19 +196,19 @@ const tone = computed(() => meta.value.tone)
   z-index: 1;
 }
 .node.play-working {
-  border-color: #37abfd;
-  box-shadow: 0 0 0 2px rgba(55, 171, 253, 0.18);
+  border-color: var(--sd-color-info, #37abfd);
+  box-shadow: 0 0 0 2px var(--sd-color-info-soft, rgba(55, 171, 253, 0.18));
 }
 .node.play-finished {
-  border-color: #6bcf9a;
-  background: #e9f8ef;
+  border-color: var(--sd-color-success, #6bcf9a);
+  background: var(--sd-color-success-soft, #e9f8ef);
 }
 .node.play-pending {
-  border-color: #d0d3d6;
-  background: #f7f8fa;
+  border-color: var(--sd-color-border-strong, #d0d3d6);
+  background: var(--sd-color-surface, #f7f8fa);
   opacity: 0.88;
 }
 .node.play-pending .label {
-  color: #8f959e;
+  color: var(--sd-color-muted, #8f959e);
 }
 </style>

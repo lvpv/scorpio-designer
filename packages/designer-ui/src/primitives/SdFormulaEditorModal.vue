@@ -391,7 +391,14 @@ watch(
       roleSearch.value = ''
       funcSearch.value = ''
       expandedOrgs.value = {}
-      expandedSubs.value = {}
+      // 日期范围默认展开起止子变量，避免还要点一次父节点
+      const subOpen: Record<string, boolean> = {}
+      for (const f of props.fields || []) {
+        if (f.fieldType === 'dateRange' && f.children?.length) {
+          subOpen[f.code] = true
+        }
+      }
+      expandedSubs.value = subOpen
       activeFn.value = null
       fxOpen.value = {
         logic: true,

@@ -1307,8 +1307,11 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   min-height: 0;
-  background-color: #f0f2f5;
-  background-image: radial-gradient(rgba(31, 35, 41, 0.06) 1px, transparent 1px);
+  background-color: var(--sd-flow-bg, var(--sd-color-app, #f0f2f5));
+  background-image: radial-gradient(
+    var(--sd-flow-dot, rgba(31, 35, 41, 0.06)) 1px,
+    transparent 1px
+  );
   background-size: 16px 16px;
   user-select: none;
 }
@@ -1401,8 +1404,8 @@ onBeforeUnmount(() => {
 /* 选中连线的附着端口：食指小手（氚云 pointer，非整掌 grab） */
 .port.reattach {
   cursor: pointer;
-  border-color: #34c759;
-  background: #e8f8ee;
+  border-color: var(--sd-color-success, #34c759);
+  background: var(--sd-color-success-soft, #e8f8ee);
   z-index: 5;
 }
 .port.reattach:active {
@@ -1511,8 +1514,8 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 .bend.mid {
-  fill: #fff;
-  stroke: #34c759;
+  fill: var(--sd-color-bg, #fff);
+  stroke: var(--sd-color-success, #34c759);
   stroke-width: 1;
 }
 .bend.mid.h { cursor: ns-resize; }
@@ -1532,18 +1535,18 @@ onBeforeUnmount(() => {
   pointer-events: auto;
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%231f2329' stroke='%23fff' stroke-width='1.2' d='M7.2 1.6c.5 0 .9.4.9.9v3.2h.2V3.2c0-.5.4-.9.9-.9s.9.4.9.9v2.5h.2V3.8c0-.5.4-.9.9-.9s.9.4.9.9v3.4h.1V5.2c0-.5.4-.9.9-.9s.9.4.9.9v5.3c0 2.1-1.4 3.5-3.6 3.5H8.1C5.9 14 4.2 12.4 4.2 10V6.1c0-.5.4-.9.9-.9s.9.4.9.9v1.7h.2V2.5c0-.5.4-.9.9-.9z'/%3E%3C/svg%3E") 4 1, grab;
 }
-.line-label:hover { background: #dcebff; }
+.line-label:hover { background: var(--sd-color-primary-soft, #dcebff); }
 .line-label.moving {
   z-index: 14;
-  background: #d0e4ff;
+  background: var(--sd-color-primary-soft-2, #d0e4ff);
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%231f2329' stroke='%23fff' stroke-width='1.2' d='M5.2 7.2V4.1c0-.5.4-.9.9-.9s.9.4.9.9v2.4h.2V3.2c0-.5.4-.9.9-.9s.9.4.9.9v3.3h.2V3.6c0-.5.4-.9.9-.9s.9.4.9.9v3.4h.1V4.4c0-.5.4-.9.9-.9s.9.4.9.9v5.6c0 1.9-1.3 3.2-3.3 3.2H7.4C5.5 13.2 4 11.8 4 9.8V7.2c0-.5.4-.9.9-.9s.9.4.9.9v.9h.2V7.2z'/%3E%3C/svg%3E") 4 1, grabbing;
 }
 .line-label:active {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%231f2329' stroke='%23fff' stroke-width='1.2' d='M5.2 7.2V4.1c0-.5.4-.9.9-.9s.9.4.9.9v2.4h.2V3.2c0-.5.4-.9.9-.9s.9.4.9.9v3.3h.2V3.6c0-.5.4-.9.9-.9s.9.4.9.9v3.4h.1V4.4c0-.5.4-.9.9-.9s.9.4.9.9v5.6c0 1.9-1.3 3.2-3.3 3.2H7.4C5.5 13.2 4 11.8 4 9.8V7.2c0-.5.4-.9.9-.9s.9.4.9.9v.9h.2V7.2z'/%3E%3C/svg%3E") 4 1, grabbing;
 }
-.line-label.on { color: #3b8fd9; }
-.line-label.on:hover { background: #dcebff; }
-.line-label.on.moving { background: #d0e4ff; }
+.line-label.on { color: var(--sd-color-primary, #3b8fd9); }
+.line-label.on:hover { background: var(--sd-color-primary-soft, #dcebff); }
+.line-label.on.moving { background: var(--sd-color-primary-soft-2, #d0e4ff); }
 .hint {
   position: absolute;
   z-index: 5;
@@ -1562,7 +1565,7 @@ onBeforeUnmount(() => {
   top: 50%;
   bottom: auto;
   background: transparent;
-  color: #8f959e;
+  color: var(--sd-color-muted, #8f959e);
 }
 .hint.warn { background: rgba(245, 74, 69, 0.9); }
 .marquee {
@@ -1581,10 +1584,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border: 1px solid #e5e6eb;
+  border: 1px solid var(--sd-color-border, #e5e6eb);
   border-radius: 6px;
   background: var(--sd-color-bg, #fff);
-  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.08);
+  box-shadow: var(--sd-shadow-pop, 0 1px 4px rgba(31, 35, 41, 0.08));
   pointer-events: auto;
   isolation: isolate;
 }
@@ -1595,20 +1598,20 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: #646a73;
+  color: var(--sd-color-secondary, #646a73);
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
 }
 .tools button:hover {
-  background: #e8f1ff;
-  color: #2d7bff;
+  background: var(--sd-color-primary-soft, #e8f1ff);
+  color: var(--sd-color-primary, #2d7bff);
 }
 .tools-zoom {
   min-width: 40px;
   padding: 0 4px;
-  color: #8f959e;
+  color: var(--sd-color-muted, #8f959e);
   font-size: 11px;
   text-align: center;
   user-select: none;
@@ -1618,7 +1621,7 @@ onBeforeUnmount(() => {
   width: 1px;
   height: 16px;
   margin: 0 2px;
-  background: #e5e6eb;
+  background: var(--sd-color-divider, #e5e6eb);
 }
 .tools-reset {
   font-size: 12px !important;

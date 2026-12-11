@@ -62,6 +62,7 @@ const PURIFY: DomPurifyConfig = {
     'checked',
     'disabled',
     'type',
+    'data-color',
   ],
   ALLOW_DATA_ATTR: false,
   RETURN_TRUSTED_TYPE: false,

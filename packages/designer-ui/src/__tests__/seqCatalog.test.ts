@@ -5,6 +5,8 @@ import {
   normalizeSeqSegments,
   previewSeqNo,
   seqResetOptionsFor,
+  seqResetPeriodKey,
+  stringifySeqFieldValue,
   systemValueKey,
 } from '../seqCatalog'
 
@@ -55,5 +57,36 @@ describe('seqCatalog', () => {
     expect(systemValueKey('createdBy')).toBe('createdBy')
     expect(systemValueKey('system', 'createdAt')).toBe('createdTime')
     expect(systemValueKey('system', 'updatedAt')).toBe('modifiedTime')
+  })
+
+  it('day reset uses yyyyMMdd period key', () => {
+    const segs = normalizeSeqSegments([
+      { id: 'd', kind: 'date', dateFormat: 'yyyyMMdd' },
+      { id: 's', kind: 'seq', digits: 4, resetBy: 'day' },
+    ])
+    expect(seqResetPeriodKey(segs, new Date(2026, 11, 11))).toBe('20261211')
+    expect(seqResetPeriodKey(segs, new Date(2026, 11, 12))).toBe('20261212')
+  })
+
+  it('stringifies field values like backend (org / address / array)', () => {
+    expect(stringifySeqFieldValue({ id: '1', name: '张三' })).toBe('张三')
+    expect(
+      stringifySeqFieldValue({
+        region: ['110000', '110100'],
+        detail: '东华门',
+      }),
+    ).toBe('110000110100东华门')
+    expect(stringifySeqFieldValue(['A', 'B'])).toBe('A,B')
+    expect(
+      buildSeqPreview({
+        segments: [
+          { id: 'f', kind: 'fixed', value: 'PO' },
+          { id: 'x', kind: 'field', fieldCode: 'dept' },
+          { id: 's', kind: 'seq', digits: 3, resetBy: 'never' },
+        ],
+        sampleSeq: 2,
+        fieldValues: { dept: '研发部' },
+      }).text,
+    ).toBe('PO研发部002')
   })
 })

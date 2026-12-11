@@ -77,21 +77,29 @@
   cursor: grab;
 }
 
+/* 仅设计态按住才显示抓取光标；预览/渲染态不要冒充可拖 */
 .sd-canvas-field.is-dragging,
 .sd-canvas-field.is-dragging:hover,
-.sd-canvas-field:active {
+.sd-canvas-field.is-designing:active {
   cursor: grabbing;
+}
+
+.sd-canvas-field:not(.is-designing) {
+  cursor: default;
+  user-select: auto;
+  -webkit-user-select: auto;
 }
 
 /**
  * 容器字段：
- * - 设计态保留 10×12 外壳边距（对标 lab `.field`），才能点选「一行多列/页签」本身，
- *   并在页签内留出把子字段拖到容器上方/下方的落点缝。
- * - 预览/渲染态去 padding，避免运行时多一截空白。
+ * - 设计态外壳四周都不加 padding；子字段自带 12×24，再叠壳边距会
+ *   左右错位、上下行距也被撑大（手机多列堆叠时两行「一行多列」之间尤甚）。
+ * - 点选容器可点空槽 / 列缝；预览与渲染态同样保持 0。
  */
 .sd-canvas-field.is-container {
   overflow: visible;
 }
+.sd-canvas-field.is-container.is-designing,
 .sd-canvas-field.is-container:not(.is-designing) {
   padding: 0;
 }
@@ -135,22 +143,30 @@
 }
 
 /**
- * 边框在 .sd-input-wrap / .sd-textarea-wrap 上；内层 input 必须透明。
- * 若设计态给 input 刷白底，方形白底会盖住外层圆角描边 → 四角「断裂」。
+ * 单行：边框在 .sd-input-wrap 上；内层 input 必须透明，
+ * 否则方形白底会盖住外层圆角描边 → 四角「断裂」。
+ * 多行：边框画在 textarea 自身（与 resize 同盒），设计态不能拆边框。
  */
 .sd-canvas-field.is-designing .sd-input-wrap > .sd-input,
 .sd-canvas-field.is-designing .sd-input-wrap > .sd-control,
 .sd-canvas-field.is-designing .sd-input-wrap input,
 .sd-canvas-field.is-designing .sd-input-wrap input:disabled,
-.sd-canvas-field.is-designing .sd-input-wrap input:read-only,
-.sd-canvas-field.is-designing .sd-textarea-wrap > .sd-textarea,
-.sd-canvas-field.is-designing .sd-textarea-wrap textarea,
-.sd-canvas-field.is-designing .sd-textarea-wrap textarea:disabled,
-.sd-canvas-field.is-designing .sd-textarea-wrap textarea:read-only {
+.sd-canvas-field.is-designing .sd-input-wrap input:read-only {
   background: transparent !important;
   background-color: transparent !important;
   border: 0 !important;
   border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.sd-canvas-field.is-designing .sd-textarea-wrap > .sd-textarea,
+.sd-canvas-field.is-designing .sd-textarea-wrap textarea,
+.sd-canvas-field.is-designing .sd-textarea-wrap textarea:disabled,
+.sd-canvas-field.is-designing .sd-textarea-wrap textarea:read-only {
+  background: var(--sd-color-bg, #fff) !important;
+  background-color: var(--sd-color-bg, #fff) !important;
+  border: var(--sd-control-border-width, 1px) solid
+    var(--sd-color-border, #dfdfdf) !important;
   box-shadow: none !important;
 }
 

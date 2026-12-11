@@ -18,7 +18,9 @@ import {
   DATE_SINGLE_OPTIONS,
   INPUT_FORMAT_OPTIONS,
   NUMBER_FORMAT_OPTIONS,
+  defaultDisplayFormatForPicker,
   defaultMaxlengthForFormat,
+  displayFormatOptionsForPicker,
   inputTypeForFormat,
   isDateRangeKind,
   normalizeDatePickerKind,
@@ -124,6 +126,8 @@ const emit = defineEmits<{
     payload: { mode: 'formula'; expression: string } | null,
   ]
   'set-title': [title: string]
+  /** 输入中实时同步顶栏，不入撤销栈；失焦用 set-title */
+  'set-title-live': [title: string]
   'patch-config': [patch: Partial<FormConfig>]
   'set-data-title-field': [code: string | undefined]
   'set-column-count': [columns: number]
@@ -136,10 +140,10 @@ const emit = defineEmits<{
 const formulaOpen = ref(false)
 const formulaMode = ref<'condition' | 'expression'>('expression')
 const formulaDraft = ref('')
-/** expression 写入目标：visibility | defaultFormula | expression */
-const formulaTarget = ref<'visibility' | 'defaultFormula' | 'expression'>(
-  'expression',
-)
+/** expression 写入目标：visibility | defaultFormula | defaultFormulaEnd | expression */
+const formulaTarget = ref<
+  'visibility' | 'defaultFormula' | 'defaultFormulaEnd' | 'expression'
+>('expression')
 const seqFormatOpen = ref(false)
 
 /** 氚云：流水号可引用主表 单行文本 / 单选 / 下拉 / 数字 */
@@ -152,19 +156,72 @@ const formulaTargetResultType = computed(() => {
     const rt = String(props.node?.props?.resultType || '').trim()
     if (rt) return rt
   }
+  // 日期范围起止公式按单日期校验（NOW/TODAY/ADDDAY…）
+  if (
+    formulaTarget.value === 'defaultFormula' ||
+    formulaTarget.value === 'defaultFormulaEnd'
+  ) {
+    if (props.node?.type === 'dateRange') return 'date'
+  }
   return String(props.node?.type || '')
 })
 
-/** 弹层左栏：优先用含子表的 formulaTree */
+/**
+ * 公式左栏：日期范围拆成 start/end；
+ * 编辑本字段开始公式时仍露出结束日期变量（反之亦然）。
+ */
 const formulaFields = computed(() => {
-  if (props.formulaTree?.length) return props.formulaTree
-  return (props.fieldCandidates ?? [])
-    .filter((f) => f.code !== props.node?.code)
-    .map((f) => ({
-      code: f.code,
-      label: f.label || f.code,
-      fieldType: f.type,
-    }))
+  const self = props.node?.code
+  const excludeRangePart =
+    props.node?.type === 'dateRange'
+      ? formulaTarget.value === 'defaultFormula'
+        ? ('start' as const)
+        : formulaTarget.value === 'defaultFormulaEnd'
+          ? ('end' as const)
+          : null
+      : null
+
+  const source = props.formulaTree?.length
+    ? props.formulaTree
+    : (props.fieldCandidates ?? []).map((f) => ({
+        code: f.code,
+        label: f.label || f.code,
+        fieldType: f.type,
+      }))
+
+  const filterNode = (
+    n: (typeof source)[number],
+  ): (typeof source)[number] | null => {
+    const isRange =
+      n.fieldType === 'dateRange' ||
+      (Array.isArray(n.children) &&
+        n.children.some((c) => c.code === 'start' || c.code === 'end'))
+
+    if (isRange && n.children?.length) {
+      let kids = n.children
+      if (n.code === self) {
+        if (excludeRangePart === 'start') {
+          kids = kids.filter((c) => c.code === 'end')
+        } else if (excludeRangePart === 'end') {
+          kids = kids.filter((c) => c.code === 'start')
+        } else {
+          // 隐藏条件等：不引用自身起止
+          return null
+        }
+      }
+      if (!kids.length) return null
+      return { ...n, children: kids }
+    }
+
+    if (n.code === self) return null
+    if (n.children?.length) {
+      const kids = n.children.filter((c) => c.code !== self)
+      return { ...n, children: kids }
+    }
+    return n
+  }
+
+  return source.map(filterNode).filter(Boolean) as typeof source
 })
 
 const formulaOrgItems = computed(() => props.formulaOrgItems ?? [])
@@ -474,6 +531,12 @@ const defaultFormulaPreview = computed(() => {
   return formulaToDisplay(raw, buildFieldCatalog(formulaFlatForCatalog.value))
 })
 
+const defaultFormulaEndPreview = computed(() => {
+  const raw = String(props.node?.props?.defaultFormulaEnd ?? '')
+  if (!raw) return ''
+  return formulaToDisplay(raw, buildFieldCatalog(formulaFlatForCatalog.value))
+})
+
 const expressionFormulaPreview = computed(() => {
   const raw = String(props.node?.props?.expression ?? '')
   if (!raw) return ''
@@ -539,7 +602,7 @@ function setStaticDefaultNumber(v: number | null) {
 
 function openFormulaEditor(
   mode: 'condition' | 'expression',
-  target: 'visibility' | 'defaultFormula' | 'expression',
+  target: 'visibility' | 'defaultFormula' | 'defaultFormulaEnd' | 'expression',
   current = '',
 ) {
   formulaMode.value = mode
@@ -582,6 +645,13 @@ function onFormulaConfirm(stored: string) {
     setProps({
       defaultValueMode: 'formula',
       defaultFormula: stored,
+    })
+    return
+  }
+  if (formulaTarget.value === 'defaultFormulaEnd') {
+    setProps({
+      defaultValueMode: 'formula',
+      defaultFormulaEnd: stored,
     })
     return
   }
@@ -694,27 +764,13 @@ function onMultipleChange(v: boolean) {
 /** 对齐 EP DatePicker：改 type(=picker) 时同步默认 format / 区间默认值 */
 function onDatePickerChange(picker: string) {
   if (!props.node) return
+  const kind = normalizeDatePickerKind(picker)
   const next: Record<string, unknown> = {
     ...props.node.props,
-    picker,
+    picker: kind,
   }
-  const formatByPicker: Record<string, string> = {
-    date: 'yyyy-MM-dd',
-    datetime: 'yyyy-MM-dd HH:mm:ss',
-    month: 'yyyy-MM',
-    year: 'yyyy',
-    week: 'yyyy-MM-dd',
-    dates: 'yyyy-MM-dd',
-    months: 'yyyy-MM',
-    years: 'yyyy',
-    quarter: 'yyyy-[Q]Q',
-    daterange: 'yyyy-MM-dd',
-    datetimerange: 'yyyy-MM-dd HH:mm:ss',
-    monthrange: 'yyyy-MM',
-    yearrange: 'yyyy',
-    quarterrange: 'yyyy-[Q]Q',
-  }
-  next.displayFormat = formatByPicker[picker] ?? 'yyyy-MM-dd'
+  // 格式选项随类型切换；默认值必须落在新选项内，避免下拉空白/错位
+  next.displayFormat = defaultDisplayFormatForPicker(kind)
   const rangeKinds = new Set([
     'daterange',
     'datetimerange',
@@ -723,7 +779,7 @@ function onDatePickerChange(picker: string) {
     'quarterrange',
   ])
   const multiKinds = new Set(['dates', 'months', 'years'])
-  if (rangeKinds.has(picker) || multiKinds.has(picker)) {
+  if (rangeKinds.has(kind) || multiKinds.has(kind)) {
     if (!Array.isArray(next.defaultValue)) next.defaultValue = []
   } else if (Array.isArray(next.defaultValue)) {
     next.defaultValue = ''
@@ -797,6 +853,10 @@ function clearDefaultFormula() {
   setProps({ defaultFormula: '' })
 }
 
+function clearDefaultFormulaEnd() {
+  setProps({ defaultFormulaEnd: '' })
+}
+
 function clearExpressionFormula() {
   setProp('expression', '')
 }
@@ -811,6 +871,48 @@ const isRangeField = computed(
     props.node?.type === 'dateRange' ||
     isDateRangeKind(String(props.node?.props?.picker ?? '') as never),
 )
+/** 当前日期 picker；面板条件展示用 */
+const datePickerKind = computed(() => {
+  const fallback = props.node?.type === 'dateRange' ? 'daterange' : 'date'
+  return normalizeDatePickerKind(props.node?.props?.picker ?? fallback)
+})
+/**
+ * 日格日历才吃 firstDayOfWeek / 禁用过去·未来·周末
+ *（月/年/季面板未接 min/max·周末，可见=必须可用 → 先藏）
+ */
+const dateShowsDayConstraints = computed(() =>
+  (
+    [
+      'date',
+      'datetime',
+      'week',
+      'daterange',
+      'datetimerange',
+    ] as const
+  ).includes(datePickerKind.value as never),
+)
+/** 内置快捷项非空的类型才展示「快捷选项」开关 */
+const dateShowsShortcuts = computed(() =>
+  (
+    [
+      'date',
+      'datetime',
+      'month',
+      'year',
+      'week',
+      'daterange',
+      'datetimerange',
+      'monthrange',
+      'yearrange',
+    ] as const
+  ).includes(datePickerKind.value as never),
+)
+/** 默认当天：周/多选/区间不适用 */
+const dateShowsDefaultToday = computed(() => {
+  if (isRangeField.value) return false
+  const p = datePickerKind.value
+  return p !== 'week' && p !== 'dates' && p !== 'months' && p !== 'years'
+})
 const displayFormatOptions = computed(() => {
   if (
     props.node?.type === 'createdTime' ||
@@ -822,23 +924,20 @@ const displayFormatOptions = computed(() => {
       { value: 'yyyy-MM-dd', label: '年-月-日' },
     ]
   }
-  const p = String(props.node?.props?.picker ?? 'date')
-  if (p === 'datetime' || p === 'datetimerange') {
-    return [
-      { value: 'yyyy-MM-dd HH:mm', label: '年-月-日 时:分' },
-      { value: 'yyyy-MM-dd HH:mm:ss', label: '年-月-日 时:分:秒' },
-    ]
-  }
-  if (p === 'month' || p === 'monthrange') {
-    return [{ value: 'yyyy-MM', label: '年-月' }]
-  }
-  if (p === 'year' || p === 'yearrange') {
-    return [{ value: 'yyyy', label: '年' }]
-  }
-  if (p === 'week') {
-    return [{ value: 'yyyy-MM-dd', label: '周（ISO）' }]
-  }
-  return [{ value: 'yyyy-MM-dd', label: '年-月-日' }]
+  const fallback =
+    props.node?.type === 'dateRange' ? 'daterange' : 'date'
+  const p = normalizeDatePickerKind(props.node?.props?.picker ?? fallback)
+  return displayFormatOptionsForPicker(p)
+})
+
+/** 当前显示格式：若不在选项内（历史脏数据），回落到该类型默认值，避免下拉空白 */
+const displayFormatModel = computed(() => {
+  const opts = displayFormatOptions.value
+  const raw = String(
+    props.node?.props?.displayFormat ?? opts[0]?.value ?? 'yyyy-MM-dd',
+  )
+  if (opts.some((o) => o.value === raw)) return raw
+  return opts[0]?.value ?? 'yyyy-MM-dd'
 })
 
 const seqSegments = computed(() =>
@@ -938,6 +1037,7 @@ function moveTab(index: number, delta: number) {
         <SdTextControl
           size="sm"
           :model-value="formTitle ?? ''"
+          @update:model-value="emit('set-title-live', $event)"
           @change="emit('set-title', $event)"
         />
       </div>
@@ -1204,7 +1304,8 @@ function moveTab(index: number, delta: number) {
               editors.includes('checkStrictly') ||
               editors.includes('allowHalf') ||
               editors.includes('showScore') ||
-              editors.includes('searchable')
+              editors.includes('searchable') ||
+              editors.includes('uploadImage')
             "
             class="inspector-skin__row"
           >
@@ -1233,6 +1334,12 @@ function moveTab(index: number, delta: number) {
                 :model-value="node.props?.clearable !== false"
                 label="可清除"
                 @update:model-value="setProp('clearable', $event)"
+              />
+              <SdCheckbox
+                v-if="editors.includes('uploadImage')"
+                :model-value="node.props?.uploadImage !== false"
+                label="允许插图"
+                @update:model-value="setProp('uploadImage', $event)"
               />
               <SdCheckbox
                 v-if="editors.includes('allowHalf')"
@@ -1365,7 +1472,16 @@ function moveTab(index: number, delta: number) {
             v-if="editors.includes('maxlength') || editors.includes('minlength')"
             class="inspector-skin__row"
           >
-            <SdLabel class="inspector-skin__label">字数限制</SdLabel>
+            <SdLabel
+              class="inspector-skin__label"
+              :tip="
+                node.type === 'input'
+                  ? '单行默认 255，最大不超过库列 500；录入超长会截断并校验，避免落库丢失'
+                  : node.type === 'textarea'
+                    ? '多行默认 2000，最大 10000；录入超长会截断并校验，避免内容丢失'
+                    : undefined
+              "
+            >字数限制</SdLabel>
             <div class="inspector-skin__actions">
               <SdTextControl
                 v-if="editors.includes('minlength')"
@@ -1381,10 +1497,33 @@ function moveTab(index: number, delta: number) {
                 v-if="editors.includes('maxlength')"
                 size="sm"
                 type="number"
-                placeholder="最大"
-                :model-value="node.props?.maxlength ?? node.props?.maxLength ?? ''"
+                :placeholder="
+                  node.type === 'input'
+                    ? '最大(默认255)'
+                    : node.type === 'textarea'
+                      ? '最大(默认2000)'
+                      : '最大'
+                "
+                :model-value="
+                  node.props?.maxlength ??
+                  node.props?.maxLength ??
+                  (node.type === 'input'
+                    ? 255
+                    : node.type === 'textarea'
+                      ? 2000
+                      : '')
+                "
                 @update:model-value="
-                  setProp('maxlength', $event === '' ? undefined : Number($event))
+                  setProp(
+                    'maxlength',
+                    node.type === 'input'
+                      ? Math.max(1, Math.min(500, Number($event) || 255))
+                      : node.type === 'textarea'
+                        ? Math.max(1, Math.min(10000, Number($event) || 2000))
+                        : $event === ''
+                          ? undefined
+                          : Number($event),
+                  )
                 "
               />
             </div>
@@ -1605,13 +1744,15 @@ function moveTab(index: number, delta: number) {
             <SdLabel class="inspector-skin__label">显示格式</SdLabel>
             <SdSelectControl
               size="sm"
-              :model-value="String(node.props?.displayFormat ?? 'yyyy-MM-dd')"
+              :model-value="displayFormatModel"
               :options="displayFormatOptions"
               @update:model-value="setProp('displayFormat', $event)"
             />
           </div>
           <div
-            v-if="editors.includes('firstDayOfWeek')"
+            v-if="
+              editors.includes('firstDayOfWeek') && dateShowsDayConstraints
+            "
             class="inspector-skin__row"
           >
             <SdLabel class="inspector-skin__label">周起始日</SdLabel>
@@ -1631,7 +1772,9 @@ function moveTab(index: number, delta: number) {
             />
           </div>
           <div
-            v-if="editors.includes('defaultToday') && !isRangeField"
+            v-if="
+              editors.includes('defaultToday') && dateShowsDefaultToday
+            "
             class="inspector-skin__row"
           >
             <SdLabel class="inspector-skin__label">默认当天</SdLabel>
@@ -1645,43 +1788,52 @@ function moveTab(index: number, delta: number) {
           </div>
           <div
             v-if="
-              editors.includes('shortcuts') ||
-              editors.includes('disablePast') ||
-              editors.includes('disableFuture') ||
-              editors.includes('disableWeekends') ||
-              editors.includes('unlinkPanels')
+              (editors.includes('shortcuts') && dateShowsShortcuts) ||
+              (editors.includes('disablePast') && dateShowsDayConstraints) ||
+              (editors.includes('disableFuture') &&
+                dateShowsDayConstraints) ||
+              (editors.includes('disableWeekends') &&
+                dateShowsDayConstraints) ||
+              (editors.includes('unlinkPanels') && isRangeField)
             "
             class="inspector-skin__row"
           >
             <SdLabel class="inspector-skin__label">日期约束</SdLabel>
             <div class="inspector-skin__checks">
               <SdCheckbox
-                v-if="editors.includes('shortcuts')"
+                v-if="editors.includes('shortcuts') && dateShowsShortcuts"
                 :model-value="Boolean(node.props?.shortcuts)"
                 label="快捷选项"
                 @update:model-value="setProp('shortcuts', $event)"
               />
               <SdCheckbox
-                v-if="editors.includes('disablePast')"
+                v-if="
+                  editors.includes('disablePast') && dateShowsDayConstraints
+                "
                 :model-value="Boolean(node.props?.disablePast)"
                 label="禁用过去"
                 @update:model-value="setProp('disablePast', $event)"
               />
               <SdCheckbox
-                v-if="editors.includes('disableFuture')"
+                v-if="
+                  editors.includes('disableFuture') && dateShowsDayConstraints
+                "
                 :model-value="Boolean(node.props?.disableFuture)"
                 label="禁用未来"
                 @update:model-value="setProp('disableFuture', $event)"
               />
               <SdCheckbox
-                v-if="editors.includes('disableWeekends')"
+                v-if="
+                  editors.includes('disableWeekends') &&
+                  dateShowsDayConstraints
+                "
                 :model-value="Boolean(node.props?.disableWeekends)"
                 label="禁用周末"
                 @update:model-value="setProp('disableWeekends', $event)"
               />
               <SdCheckbox
                 v-if="editors.includes('unlinkPanels') && isRangeField"
-                :model-value="Boolean(node.props?.unlinkPanels)"
+                :model-value="node.props?.unlinkPanels !== false"
                 label="面板独立翻页"
                 @update:model-value="setProp('unlinkPanels', $event)"
               />
@@ -1960,6 +2112,20 @@ function moveTab(index: number, delta: number) {
               placeholder="leave_type"
               :model-value="String(node.props?.dictType ?? '')"
               @update:model-value="setProp('dictType', $event)"
+            />
+          </div>
+          <div v-if="editors.includes('height')" class="inspector-skin__row">
+            <SdLabel class="inspector-skin__label">编辑器高度</SdLabel>
+            <SdTextControl
+              size="sm"
+              type="number"
+              :model-value="Number(node.props?.height ?? 220)"
+              @update:model-value="
+                setProp(
+                  'height',
+                  Math.max(80, Math.min(800, Number($event) || 220)),
+                )
+              "
             />
           </div>
           <div v-if="editors.includes('sourceKey')" class="inspector-skin__row">
@@ -2304,43 +2470,113 @@ function moveTab(index: number, delta: number) {
                   (v) =>
                     setProps({
                       defaultValueMode: v,
-                      ...(v === 'static' ? { defaultFormula: '' } : {}),
+                      ...(v === 'static'
+                        ? { defaultFormula: '', defaultFormulaEnd: '' }
+                        : {}),
                     })
                 "
               />
             </div>
-            <div
-              v-if="defaultValueMode === 'formula'"
-              class="inspector-skin__row"
-            >
-              <SdLabel class="inspector-skin__label">计算公式</SdLabel>
-              <div class="inspector-skin__formula inspector-skin__formula--input">
-                <button
-                  type="button"
-                  class="inspector-skin__formula-preview"
-                  :class="{ 'is-empty': !defaultFormulaPreview }"
-                  @click="
-                    openFormulaEditor(
-                      'expression',
-                      'defaultFormula',
-                      String(node.props?.defaultFormula ?? ''),
-                    )
-                  "
+            <template v-if="defaultValueMode === 'formula'">
+              <!-- 日期范围：起止各一条公式（不能只用 NOW，需成对） -->
+              <template v-if="node.type === 'dateRange'">
+                <div class="inspector-skin__row">
+                  <SdLabel class="inspector-skin__label">开始日期公式</SdLabel>
+                  <div
+                    class="inspector-skin__formula inspector-skin__formula--input"
+                  >
+                    <button
+                      type="button"
+                      class="inspector-skin__formula-preview"
+                      :class="{ 'is-empty': !defaultFormulaPreview }"
+                      @click="
+                        openFormulaEditor(
+                          'expression',
+                          'defaultFormula',
+                          String(node.props?.defaultFormula ?? ''),
+                        )
+                      "
+                    >
+                      {{ defaultFormulaPreview || '例：TODAY()' }}
+                    </button>
+                    <button
+                      v-if="defaultFormulaPreview"
+                      type="button"
+                      class="inspector-skin__formula-clear"
+                      title="清除开始日期公式"
+                      aria-label="清除开始日期公式"
+                      @click.stop="clearDefaultFormula"
+                    >
+                      <SdIcon name="circleX" :size="14" />
+                    </button>
+                  </div>
+                </div>
+                <div class="inspector-skin__row">
+                  <SdLabel class="inspector-skin__label">结束日期公式</SdLabel>
+                  <div
+                    class="inspector-skin__formula inspector-skin__formula--input"
+                  >
+                    <button
+                      type="button"
+                      class="inspector-skin__formula-preview"
+                      :class="{ 'is-empty': !defaultFormulaEndPreview }"
+                      @click="
+                        openFormulaEditor(
+                          'expression',
+                          'defaultFormulaEnd',
+                          String(node.props?.defaultFormulaEnd ?? ''),
+                        )
+                      "
+                    >
+                      {{
+                        defaultFormulaEndPreview || '例：ADDDAY(TODAY(), 7)'
+                      }}
+                    </button>
+                    <button
+                      v-if="defaultFormulaEndPreview"
+                      type="button"
+                      class="inspector-skin__formula-clear"
+                      title="清除结束日期公式"
+                      aria-label="清除结束日期公式"
+                      @click.stop="clearDefaultFormulaEnd"
+                    >
+                      <SdIcon name="circleX" :size="14" />
+                    </button>
+                  </div>
+                </div>
+              </template>
+              <div v-else class="inspector-skin__row">
+                <SdLabel class="inspector-skin__label">计算公式</SdLabel>
+                <div
+                  class="inspector-skin__formula inspector-skin__formula--input"
                 >
-                  {{ defaultFormulaPreview || '点击设置计算公式' }}
-                </button>
-                <button
-                  v-if="defaultFormulaPreview"
-                  type="button"
-                  class="inspector-skin__formula-clear"
-                  title="清除计算公式"
-                  aria-label="清除计算公式"
-                  @click.stop="clearDefaultFormula"
-                >
-                  <SdIcon name="circleX" :size="14" />
-                </button>
+                  <button
+                    type="button"
+                    class="inspector-skin__formula-preview"
+                    :class="{ 'is-empty': !defaultFormulaPreview }"
+                    @click="
+                      openFormulaEditor(
+                        'expression',
+                        'defaultFormula',
+                        String(node.props?.defaultFormula ?? ''),
+                      )
+                    "
+                  >
+                    {{ defaultFormulaPreview || '点击设置计算公式' }}
+                  </button>
+                  <button
+                    v-if="defaultFormulaPreview"
+                    type="button"
+                    class="inspector-skin__formula-clear"
+                    title="清除计算公式"
+                    aria-label="清除计算公式"
+                    @click.stop="clearDefaultFormula"
+                  >
+                    <SdIcon name="circleX" :size="14" />
+                  </button>
+                </div>
               </div>
-            </div>
+            </template>
             <div
               v-else
               class="inspector-skin__row"
@@ -2414,7 +2650,7 @@ function moveTab(index: number, delta: number) {
                     ? 1
                     : Number(node.props.firstDayOfWeek)
                 "
-                :unlink-panels="Boolean(node.props?.unlinkPanels)"
+                :unlink-panels="node.props?.unlinkPanels !== false"
                 :start-placeholder="
                   String(node.props?.startPlaceholder ?? '开始日期')
                 "

@@ -1,7 +1,9 @@
 .sd-flow {
   --sd-flow-bg: var(--sd-color-app, #f2f3f5);
-  --sd-flow-paper: #fff;
+  /* 面色走 token，避免暗色仍钉死 #fff */
+  --sd-flow-paper: var(--sd-color-bg, #fff);
   --sd-flow-node-border: var(--sd-color-border-strong, #c9cdd4);
+  --sd-flow-node-fg: var(--sd-color-fg, rgb(48, 66, 101));
   --sd-flow-node-selected: var(--sd-color-primary, #3370ff);
   --sd-flow-edge: var(--sd-color-muted, #8f959e);
   --sd-flow-edge-selected: var(--sd-color-warning, #ff7d00);
@@ -12,6 +14,15 @@
   background: var(--sd-flow-paper);
   color: var(--sd-color-fg, #1f2329);
   font: var(--sd-font-size-sm, 13px) var(--sd-font-family, system-ui);
+}
+
+html.dark .sd-flow,
+[data-sd-theme='dark'] .sd-flow {
+  --sd-flow-bg: var(--sd-color-app, #000);
+  --sd-flow-paper: var(--sd-color-bg, #141414);
+  --sd-flow-node-border: var(--sd-color-border-strong, #5a5a5a);
+  --sd-flow-node-fg: var(--sd-color-fg, rgba(255, 255, 255, 0.88));
+  --sd-flow-dot: rgba(255, 255, 255, 0.08);
 }
 
 .sd-flow__bench {
@@ -446,4 +457,89 @@
 .sd-flow__align button:hover {
   border-color: var(--sd-color-primary, #2d7bff);
   color: var(--sd-color-primary, #2d7bff);
+}
+
+/* 右侧属性：参与者 chip 行（与表单控件观感对齐） */
+.sd-flow-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  min-height: var(--sd-control-height, 32px);
+  margin-bottom: 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--sd-color-border, #e5e6eb);
+  border-radius: var(--sd-radius-xs, 6px);
+  cursor: pointer;
+  background: var(--sd-color-bg, #fff);
+  box-sizing: border-box;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.sd-flow-chip-row:hover {
+  border-color: var(--sd-color-primary, #2d7bff);
+}
+.sd-flow-chip-row:focus-within {
+  border-color: var(--sd-color-primary, #2d7bff);
+  box-shadow: 0 0 0 2px var(--sd-color-ring, rgba(45, 123, 255, 0.22));
+}
+.sd-flow-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px 6px 2px 8px;
+  border-radius: var(--sd-radius-xs, 4px);
+  background: var(--sd-color-primary-soft, #e8f1ff);
+  color: var(--sd-color-primary, #2d7bff);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.sd-flow-chip__x {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  opacity: 0.7;
+}
+.sd-flow-chip__x:hover {
+  opacity: 1;
+}
+.sd-flow-chip-ph {
+  color: var(--sd-color-placeholder, var(--sd-color-muted, #9aa0a6));
+  font-size: 13px;
+}
+.sd-flow-chip-add {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border: 1px dashed var(--sd-color-border-strong, #c9cdd4);
+  border-radius: var(--sd-radius-xs, 4px);
+  background: var(--sd-color-bg, #fff);
+  color: var(--sd-color-muted, #8f959e);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+.sd-flow-chip-add:hover {
+  border-color: var(--sd-color-primary, #2d7bff);
+  color: var(--sd-color-primary, #2d7bff);
+}
+.sd-flow-link-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--sd-color-primary, #2d7bff);
+  border-radius: var(--sd-radius-xs, 4px);
+  background: var(--sd-color-bg, #fff);
+  color: var(--sd-color-primary, #2d7bff);
+  cursor: pointer;
+  font: inherit;
+}
+.sd-flow-link-btn:hover {
+  background: var(--sd-color-primary-soft, #eef3ff);
 }

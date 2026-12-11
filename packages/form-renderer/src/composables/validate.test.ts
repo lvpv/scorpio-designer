@@ -33,6 +33,91 @@ describe('collectDefaultValues', () => {
   })
 })
 
+describe('collectDefaultValues date formula', () => {
+  it('applies NOW() / TODAY() as date defaultFormula', () => {
+    const s: FormSchema = {
+      schemaVersion: SCHEMA_VERSION,
+      code: 'Ddate',
+      fieldSeq: 2,
+      fields: [
+        {
+          code: 'd1',
+          type: 'date',
+          label: '日期',
+          props: {
+            picker: 'date',
+            defaultValueMode: 'formula',
+            defaultFormula: 'TODAY()',
+          },
+        },
+        {
+          code: 'd2',
+          type: 'date',
+          label: '日期时间',
+          props: {
+            picker: 'datetime',
+            defaultValueMode: 'formula',
+            defaultFormula: 'NOW()',
+          },
+        },
+      ],
+    }
+    const vals = collectDefaultValues(s)
+    expect(String(vals.d1)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(String(vals.d2)).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+  })
+
+  it('applies dateRange start/end formulas to a pair', () => {
+    const s: FormSchema = {
+      schemaVersion: SCHEMA_VERSION,
+      code: 'Drange',
+      fieldSeq: 1,
+      fields: [
+        {
+          code: 'r1',
+          type: 'dateRange',
+          label: '日期范围',
+          props: {
+            picker: 'daterange',
+            defaultValueMode: 'formula',
+            defaultFormula: 'TODAY()',
+            defaultFormulaEnd: 'ADDDAY(TODAY(), 7)',
+          },
+        },
+      ],
+    }
+    const vals = collectDefaultValues(s)
+    expect(Array.isArray(vals.r1)).toBe(true)
+    const pair = vals.r1 as string[]
+    expect(pair[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(pair[1]).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(pair[0] < pair[1] || pair[0] === pair[1]).toBe(true)
+  })
+
+  it('dateRange end formula can reference .start', () => {
+    const s: FormSchema = {
+      schemaVersion: SCHEMA_VERSION,
+      code: 'Drange2',
+      fieldSeq: 1,
+      fields: [
+        {
+          code: 'r1',
+          type: 'dateRange',
+          label: '假期',
+          props: {
+            picker: 'daterange',
+            defaultValueMode: 'formula',
+            defaultFormula: '"2026-03-01"',
+            defaultFormulaEnd: 'ADDDAY({r1.start}, 7)',
+          },
+        },
+      ],
+    }
+    const vals = collectDefaultValues(s)
+    expect(vals.r1).toEqual(['2026-03-01', '2026-03-08'])
+  })
+})
+
 describe('recomputeFormulaDefaults', () => {
   it('refreshes defaultFormula when dependency changes', () => {
     const s: FormSchema = {

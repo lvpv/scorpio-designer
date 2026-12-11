@@ -53,6 +53,8 @@ const hasChildren = computed(
 <style scoped>
 .sd-column__body {
   display: grid;
+  /* 同列字段高度不同时顶对齐（地址双行 vs 位置单行） */
+  align-items: start;
   gap: var(--sd-space-2);
   min-height: 0;
   padding: 0;

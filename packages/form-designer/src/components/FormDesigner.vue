@@ -20,6 +20,7 @@ import {
   visibilityFieldCandidates,
 } from '../composables/tree'
 import { bindCanvasFieldHover } from '../dnd/canvasFieldHover'
+import { shouldIgnoreCanvasSelectClick } from '../dnd/shelfDrop'
 import { designerRuntimeKey, type DesignerRuntime } from '../runtime'
 import {
   buildPreviewFormulaContext,
@@ -39,6 +40,7 @@ import {
   compactLayoutKey,
   fieldAdaptersKey,
   labelPositionVars,
+  pluginRegistryKey,
   type FieldAdapters,
   type FormulaOrgItem,
 } from '@scorpio/designer-ui'
@@ -184,11 +186,24 @@ function clearPreviewErrors() {
   previewErrors.value = {}
 }
 
+/** 选文件后对话框关闭会 focusout；条目仍是 uploading 时失焦校验会闪红字 */
+function hasUploadingFiles(value: unknown): boolean {
+  if (!Array.isArray(value)) return false
+  return value.some(
+    (item) =>
+      item &&
+      typeof item === 'object' &&
+      String((item as Record<string, unknown>).status || '') === 'uploading',
+  )
+}
+
 function validatePreviewFieldByCode(code: string) {
   if (!code) return
   const node = findPreviewNode(schema.value.fields, code)
   if (!node) return
   const values = collectPreviewValues(schema.value.fields, previewValues)
+  // 提交整表校验仍会拦「仍在上传中」；仅失焦跳过，避免红字一闪
+  if (hasUploadingFiles(values[code])) return
   const msg = validatePreviewField(
     node,
     values[code],
@@ -270,6 +285,7 @@ const designerRuntime: DesignerRuntime = {
 }
 provide(designerRuntimeKey, designerRuntime)
 provide(compactLayoutKey, compactLayout)
+provide(pluginRegistryKey, registry)
 
 /** 预览/公式控件：注入求值上下文 */
 provide(fieldAdaptersKey, {
@@ -305,6 +321,12 @@ provide(fieldAdaptersKey, {
   },
   get getCurrentUserContext() {
     return props.fieldAdapters?.getCurrentUserContext
+  },
+  get listDictItems() {
+    return props.fieldAdapters?.listDictItems
+  },
+  get remoteOptions() {
+    return props.fieldAdapters?.remoteOptions
   },
   getFormulaContext() {
     /* 直接读 reactive previewValues，供渲染器/自算路径订阅 */
@@ -386,9 +408,8 @@ const dataTitleCandidates = computed(() =>
   visibilityFieldCandidates(schema.value.fields, null),
 )
 
-const formulaTree = computed(() =>
-  formulaFieldTree(schema.value.fields, selectedCode.value),
-)
+/** 含全部字段；弹层内再按当前编辑目标排除自身（日期范围保留另一侧） */
+const formulaTree = computed(() => formulaFieldTree(schema.value.fields, null))
 const formulaOrgItems = computed(() => props.formulaOrgItems ?? [])
 const formulaRoleItems = computed(() => props.formulaRoleItems ?? [])
 
@@ -428,6 +449,19 @@ function onSave() {
   const s = getSchema()
   emit('update:schema', s)
   emit('save', s)
+}
+
+/** 失焦提交表单名（入撤销栈）并回传宿主 */
+function onSetTitle(title: string) {
+  setTitle(title)
+  emit('update:schema', getSchema())
+}
+
+/** 输入中实时改名：不入撤销栈，仅同步顶栏 */
+function onSetTitleLive(title: string) {
+  if (schema.value.title === title) return
+  schema.value = { ...schema.value, title }
+  emit('update:schema', getSchema())
 }
 
 function enterPreview() {
@@ -501,6 +535,7 @@ function onShelfAdd(type: string) {
 /** 画布空白（非字段）→ 取消选中，右侧回表单设置 */
 function onSheetClick(e: MouseEvent) {
   e.stopPropagation()
+  if (shouldIgnoreCanvasSelectClick()) return
   const t = e.target as HTMLElement | null
   if (!t) return
   if (t.closest('.sd-canvas-field, .sd-field, [data-field-id]')) return
@@ -509,6 +544,7 @@ function onSheetClick(e: MouseEvent) {
 }
 
 function onStageBlank() {
+  if (shouldIgnoreCanvasSelectClick()) return
   select(null)
   inspectorTab.value = 'form'
 }
@@ -840,7 +876,8 @@ defineExpose({
             :field-count="fieldCount"
             @patch="patchSelected"
             @set-visibility="setVisibility"
-            @set-title="setTitle"
+            @set-title="onSetTitle"
+            @set-title-live="onSetTitleLive"
             @patch-config="patchConfig"
             @set-data-title-field="setDataTitleField"
             @set-column-count="(n) => selectedCode && setColumnCount(selectedCode, n)"
@@ -1221,6 +1258,7 @@ defineExpose({
 .sd-designer__sheet.is-compact :deep(.control-form-layout) {
   flex-direction: column;
   align-items: stretch;
+  gap: var(--sd-sheet-gap, 4px);
 }
 .sd-designer__sheet.is-compact :deep(.control-form-layout > .control-layout__content) {
   flex: 1 1 auto !important;

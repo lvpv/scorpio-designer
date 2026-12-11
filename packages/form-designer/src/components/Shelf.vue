@@ -11,6 +11,9 @@ import {
   SHELF_LIST_CLASS,
   fieldIdFromSortableItem,
   hitValidDropZone,
+  setPendingShelfSelect,
+  suppressCanvasSelectClick,
+  takePendingShelfSelect,
 } from '../dnd/shelfDrop'
 import { SdIcon, iconForField } from '@scorpio/designer-ui'
 
@@ -145,12 +148,14 @@ const shelfGroup = {
 function cloneSpec(item: ShelfSpec) {
   const node = props.createFieldNode(item.type)
   pendingCloneCode.value = node.code
+  setPendingShelfSelect(node.code)
   return node
 }
 
 function onShelfStart() {
   shelfDragMoved.value = false
   pendingCloneCode.value = null
+  setPendingShelfSelect(null)
   window.getSelection?.()?.removeAllRanges?.()
   document.body.classList.add('sd-dnd-active')
   document.body.dataset.sdShelfDrag = '1'
@@ -160,6 +165,15 @@ function onShelfStart() {
 function onShelfMove() {
   shelfDragMoved.value = true
   return true
+}
+
+function selectDropped(id: string) {
+  if (!id) return
+  suppressCanvasSelectClick()
+  props.select(id)
+  // 松手 click / 其它 end 可能在同帧清掉选中，再补一次
+  queueMicrotask(() => props.select(id))
+  window.setTimeout(() => props.select(id), 0)
 }
 
 function onShelfEnd(evt: {
@@ -173,14 +187,22 @@ function onShelfEnd(evt: {
 
   // clone 松手：合法落点保留，否则丢弃（拖回左侧 = 取消，只靠 Sortable 消失动画）
   // 单例重复：货架 is-disabled + filter 拦截；点击走 addField.canAddFieldType
+  // code 优先：clone 时写入的 pending，其次 change 写入的共享 pending，最后才读 DOM
   if (evt?.pullMode === 'clone' || evt?.pullMode === true) {
     const id =
-      fieldIdFromSortableItem(evt.item) || pendingCloneCode.value || ''
+      pendingCloneCode.value ||
+      takePendingShelfSelect() ||
+      fieldIdFromSortableItem(evt.item) ||
+      ''
     if (!hitValidDropZone(evt)) {
       if (id) props.discardField(id)
+      setPendingShelfSelect(null)
     } else if (id) {
-      props.select(id)
+      selectDropped(id)
+      setPendingShelfSelect(null)
     }
+  } else {
+    setPendingShelfSelect(null)
   }
 
   pendingCloneCode.value = null

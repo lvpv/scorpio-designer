@@ -89,17 +89,24 @@ function removeChip(i: number) {
     />
 
     <label>{{ title }}</label>
-    <div class="chip-row" @click="showModal = true">
+    <div class="sd-flow-chip-row" @click="showModal = true">
       <template v-if="chips.length">
-        <span v-for="(c, i) in chips" :key="`${c}-${i}`" class="chip" @click.stop>
+        <span
+          v-for="(c, i) in chips"
+          :key="`${c}-${i}`"
+          class="sd-flow-chip"
+          @click.stop
+        >
           {{ c }}
-          <button type="button" class="chip-x" @click="removeChip(i)">×</button>
+          <button type="button" class="sd-flow-chip__x" @click="removeChip(i)">
+            ×
+          </button>
         </span>
       </template>
-      <span v-else class="ph">点击设置</span>
+      <span v-else class="sd-flow-chip-ph">点击设置</span>
       <button
         type="button"
-        class="add-btn"
+        class="sd-flow-chip-add"
         title="添加参与者"
         @click.stop="showModal = true"
       >
@@ -122,57 +129,3 @@ function removeChip(i: number) {
   </div>
 </template>
 
-<style scoped>
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  width: 100%;
-  min-height: 36px;
-  margin-bottom: 12px;
-  padding: 4px 8px;
-  border: 1px solid #e5e6eb;
-  border-radius: 4px;
-  cursor: pointer;
-  background: var(--sd-color-bg, #fff);
-  box-sizing: border-box;
-}
-.chip-row:hover {
-  border-color: #2d7bff;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  max-width: 100%;
-  padding: 2px 6px 2px 8px;
-  border-radius: 4px;
-  background: #e8f1ff;
-  color: #2d7bff;
-  font-size: 12px;
-}
-.chip-x {
-  border: none;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  padding: 0 2px;
-  line-height: 1;
-  opacity: 0.7;
-}
-.ph {
-  color: #9aa0a6;
-  font-size: 13px;
-}
-.add-btn {
-  margin-left: auto;
-  width: 22px;
-  height: 22px;
-  border: 1px dashed #c9cdd4;
-  border-radius: 4px;
-  background: var(--sd-color-bg, #fff);
-  cursor: pointer;
-  color: #8f959e;
-}
-</style>

@@ -16,11 +16,19 @@ export type {
 } from './types'
 
 export {
+  configureCodes,
   createFormCode,
   isFieldCode,
   isFormCode,
   nextFieldCode,
+  setFieldCodeAllocator,
   subTableColumnKey,
+} from './codes'
+export type {
+  CodePolicy,
+  FieldCodeAllocator,
+  FieldCodeResult,
+  FormCodeFactory,
 } from './codes'
 
 export { validateSchema } from './validate'

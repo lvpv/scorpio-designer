@@ -226,7 +226,7 @@ const clearVisible = computed(
 
 const displayText = computed(() => {
   if (isMulti.value) {
-    return draftMulti.value.join('、')
+    return draftMulti.value.map(formatMultiLabel).join('、')
   }
   if (isRange.value) {
     if (!draftRange.value[0] || !draftRange.value[1]) {
@@ -247,6 +247,33 @@ const displayText = computed(() => {
   if (picker.value === 'quarter') return draftSingle.value
   return formatDateDisplay(draftSingle.value, format.value as DateDisplayFormat)
 })
+
+/** 多选：触发器内用 Tag 展示，对齐下拉多选 */
+const showTags = computed(() => isMulti.value && hasValue.value)
+
+function formatMultiLabel(token: string) {
+  const label = formatDateDisplay(token, format.value as DateDisplayFormat)
+  return label || token
+}
+
+const displayTags = computed(() =>
+  draftMulti.value.map((value) => ({
+    value,
+    label: formatMultiLabel(value),
+  })),
+)
+
+function removeTag(token: string, e: Event) {
+  e.preventDefault()
+  e.stopPropagation()
+  if (typeof (e as MouseEvent).stopImmediatePropagation === 'function') {
+    ;(e as MouseEvent).stopImmediatePropagation()
+  }
+  if (locked.value || !isMulti.value) return
+  open.value = false
+  if (!draftMulti.value.includes(token)) return
+  toggleMulti(token)
+}
 
 function toggleMulti(token: string) {
   const cur = [...draftMulti.value]
@@ -929,12 +956,11 @@ function onBlur(e: FocusEvent) {
 
 const todayStr = toYmd(now.getFullYear(), now.getMonth() + 1, now.getDate())
 
-const showSeconds = computed(
-  () =>
-    format.value === 'yyyy-MM-dd HH:mm:ss' ||
-    picker.value === 'datetime' ||
-    picker.value === 'datetimerange',
-)
+/** 仅当显示格式带秒时出秒列（避免「时:分」仍显示秒） */
+const showSeconds = computed(() => {
+  const raw = String(props.displayFormat || format.value || '')
+  return /HH:mm:ss|:ss\b/.test(raw)
+})
 
 const showDateBody = computed(
   () =>
@@ -989,6 +1015,7 @@ function pad2(n: number) {
           'has-value': hasValue,
           'is-clear-visible': clearVisible,
           'is-range': isRange,
+          'is-multiple': isMulti,
         },
       ]"
       @mouseenter="hovered = true"
@@ -997,7 +1024,14 @@ function pad2(n: number) {
       <div class="sd-date__control">
         <PopoverTrigger
           class="sd-date__trigger sd-input sd-control"
-          :class="[`sd-input--${size}`, { 'sd-date__trigger--range': isRange }]"
+          :class="[
+            `sd-input--${size}`,
+            {
+              'sd-date__trigger--range': isRange,
+              'is-tags': showTags,
+              'is-multiple': isMulti,
+            },
+          ]"
           :id="id"
           :disabled="locked"
           @focus="onFocus"
@@ -1036,6 +1070,27 @@ function pad2(n: number) {
               }}
             </span>
           </template>
+          <div v-else-if="showTags" class="sd-date__tags">
+            <span
+              v-for="tag in displayTags"
+              :key="tag.value"
+              class="sd-date__tag"
+            >
+              <span class="sd-date__tag-text">{{ tag.label }}</span>
+              <button
+                type="button"
+                class="sd-date__tag-close"
+                tabindex="-1"
+                :disabled="locked"
+                :aria-label="`移除 ${tag.label}`"
+                @pointerdown.stop.prevent="removeTag(tag.value, $event)"
+                @mousedown.stop.prevent="removeTag(tag.value, $event)"
+                @click.stop.prevent
+              >
+                <SdIcon name="close" :size="10" />
+              </button>
+            </span>
+          </div>
           <span
             v-else
             class="sd-date__value"

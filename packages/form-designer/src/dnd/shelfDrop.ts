@@ -67,3 +67,35 @@ export function fieldIdFromSortableItem(
     ''
   )
 }
+
+/** 本次货架 clone 应选中的 code（clone / change 写入，end 读取） */
+let pendingShelfSelectCode: string | null = null
+
+export function setPendingShelfSelect(code: string | null) {
+  pendingShelfSelectCode = code || null
+}
+
+export function peekPendingShelfSelect(): string | null {
+  return pendingShelfSelectCode
+}
+
+export function takePendingShelfSelect(): string | null {
+  const code = pendingShelfSelectCode
+  pendingShelfSelectCode = null
+  return code
+}
+
+/**
+ * 拖放松手后浏览器常会再冒一次 click，误选中落点下旧控件或点空白取消选中。
+ * 只靠 sdNoSelectClick，避免把「程序化选中」也挡掉。
+ */
+export function suppressCanvasSelectClick(ms = 200) {
+  document.body.dataset.sdNoSelectClick = '1'
+  window.setTimeout(() => {
+    delete document.body.dataset.sdNoSelectClick
+  }, ms)
+}
+
+export function shouldIgnoreCanvasSelectClick(): boolean {
+  return document.body.dataset.sdNoSelectClick === '1'
+}

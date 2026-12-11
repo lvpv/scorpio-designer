@@ -4,7 +4,13 @@
  * 装配：createRegistry().use(createBuiltinPlugins()).use(hostPlugins)
  */
 import type { FieldPlugin } from '@scorpio/designer-core'
-import { validateInputByFormat } from './inputFormat'
+import {
+  INPUT_DEFAULT_MAXLENGTH,
+  TEXTAREA_DEFAULT_MAXLENGTH,
+  validateInputByFormat,
+  validateInputMaxlength,
+  validateTextareaMaxlength,
+} from './inputFormat'
 import SdInput from './components/SdInput.vue'
 import SdTextarea from './components/SdTextarea.vue'
 import SdNumber from './components/SdNumber.vue'
@@ -19,7 +25,9 @@ import SdCheckboxField from './components/SdCheckboxField.vue'
 import SdFileUpload from './components/SdFileUpload.vue'
 import SdImageUpload from './components/SdImageUpload.vue'
 import SdAddress from './components/SdAddress.vue'
+import SdCascader from './components/SdCascader.vue'
 import SdLocation from './components/SdLocation.vue'
+import SdSignature from './components/SdSignature.vue'
 import SdGroupTitle from './components/SdGroupTitle.vue'
 import SdDescription from './components/SdDescription.vue'
 import SdColumn from './components/SdColumn.vue'
@@ -38,6 +46,22 @@ const DEFAULT_OPTIONS = [
   { label: '选项2', value: '选项2' },
   { label: '选项3', value: '选项3' },
 ]
+
+/** 拦截 blob: / 上传中 / 失败条目，避免无效地址入库 */
+function validateUploadValue(value: unknown, label: string): string | null {
+  if (value == null || value === '') return null
+  if (!Array.isArray(value)) return `${label}数据格式无效`
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue
+    const row = item as Record<string, unknown>
+    const status = String(row.status || '')
+    if (status === 'uploading') return `${label}仍在上传中，请稍候`
+    if (status === 'error') return `${label}有上传失败的文件，请删除后重试`
+    const url = String(row.url || '')
+    if (url.startsWith('blob:')) return `${label}未完成上传，请重新选择文件`
+  }
+  return null
+}
 
 /** 叶子控件通用属性面 */
 const leafEditors = [
@@ -74,11 +98,20 @@ export function createBuiltinPlugins(): FieldPlugin[] {
       createDefault: () => ({
         type: 'input',
         label: '单行文本',
-        props: { placeholder: '', required: false, format: 'text' },
+        props: {
+          placeholder: '',
+          required: false,
+          format: 'text',
+          maxlength: INPUT_DEFAULT_MAXLENGTH,
+          showWordLimit: true,
+        },
       }),
       component: SdInput,
-      validate: (value, node) =>
-        validateInputByFormat(value, node.props?.format),
+      validate: (value, node) => {
+        const formatMsg = validateInputByFormat(value, node.props?.format)
+        if (formatMsg) return formatMsg
+        return validateInputMaxlength(value, node.props as Record<string, unknown>)
+      },
       propEditors: [
         ...leafEditors,
         'format',
@@ -103,9 +136,17 @@ export function createBuiltinPlugins(): FieldPlugin[] {
       createDefault: () => ({
         type: 'textarea',
         label: '多行文本',
-        props: { placeholder: '', required: false, rows: 3 },
+        props: {
+          placeholder: '',
+          required: false,
+          rows: 3,
+          maxlength: TEXTAREA_DEFAULT_MAXLENGTH,
+          showWordLimit: true,
+        },
       }),
       component: SdTextarea,
+      validate: (value, node) =>
+        validateTextareaMaxlength(value, node.props as Record<string, unknown>),
       propEditors: [
         ...leafEditors,
         'rows',
@@ -121,7 +162,10 @@ export function createBuiltinPlugins(): FieldPlugin[] {
       ],
     },
     {
-      /** 日期（非区间）· props.picker ≡ EP type: date/datetime/month/year/week */
+      /**
+       * 日期（非区间）· props.picker ≡ EP type
+       * 面板可见项必须可用；未齐能力放 propEditorsReserved。
+       */
       type: 'date',
       shelf: { menu: 'main', title: '日期', order: 30, icon: 'date' },
       createDefault: () => ({
@@ -157,9 +201,14 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'clearable',
         'visibility',
       ],
+      /** 多选 dates/months/years：面板类型下拉已藏，能力齐后开放 */
+      propEditorsReserved: ['multiPickers'],
     },
     {
-      /** 日期范围 · props.picker ≡ EP type: daterange/datetimerange/monthrange/yearrange */
+      /**
+       * 日期范围 · props.picker ≡ EP type
+       * 月/年/季上的禁用过去/未来/周末仅日格有效，面板按 picker 条件展示。
+       */
       type: 'dateRange',
       shelf: { menu: 'main', title: '日期范围', order: 31, icon: 'date' },
       createDefault: () => ({
@@ -170,6 +219,8 @@ export function createBuiltinPlugins(): FieldPlugin[] {
           picker: 'daterange',
           displayFormat: 'yyyy-MM-dd',
           firstDayOfWeek: 1,
+          /** 对标常见区间选择：双面板默认可独立翻页 */
+          unlinkPanels: true,
           rangeSeparator: '至',
           startPlaceholder: '开始日期',
           endPlaceholder: '结束日期',
@@ -199,6 +250,7 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'clearable',
         'visibility',
       ],
+      propEditorsReserved: [],
     },
     {
       type: 'number',
@@ -450,6 +502,7 @@ export function createBuiltinPlugins(): FieldPlugin[] {
           defaultValue: [],
         },
       }),
+      validate: (value) => validateUploadValue(value, '附件'),
       component: SdFileUpload,
       propEditors: [
         'label',
@@ -484,6 +537,7 @@ export function createBuiltinPlugins(): FieldPlugin[] {
           defaultValue: [],
         },
       }),
+      validate: (value) => validateUploadValue(value, '图片'),
       component: SdImageUpload,
       propEditors: [
         'label',
@@ -496,6 +550,72 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'drag',
         'autoUpload',
         'enableCamera',
+        'tooltip',
+        'readonly',
+        'disabled',
+        'visibility',
+      ],
+    },
+    {
+      type: 'cascader',
+      shelf: { menu: 'main', title: '级联选择', order: 78, icon: 'select' },
+      createDefault: () => ({
+        type: 'cascader',
+        label: '级联选择',
+        props: {
+          required: false,
+          options: [
+            {
+              label: '选项1',
+              value: '选项1',
+              children: [
+                { label: '选项1-1', value: '选项1-1' },
+                { label: '选项1-2', value: '选项1-2' },
+              ],
+            },
+            { label: '选项2', value: '选项2' },
+          ],
+          level: 3,
+          filterable: true,
+          clearable: true,
+          separator: ' / ',
+          showAllLevels: true,
+          checkStrictly: false,
+        },
+      }),
+      component: SdCascader,
+      propEditors: [
+        'label',
+        'subtitle',
+        'required',
+        'options',
+        'level',
+        'filterable',
+        'separator',
+        'showAllLevels',
+        'checkStrictly',
+        'placeholder',
+        'tooltip',
+        'readonly',
+        'disabled',
+        'clearable',
+        'visibility',
+      ],
+    },
+    {
+      type: 'signature',
+      shelf: { menu: 'main', title: '手写签名', order: 115, icon: 'imageUpload' },
+      createDefault: () => ({
+        type: 'signature',
+        label: '手写签名',
+        props: { required: false, penColor: '#1f2329' },
+      }),
+      component: SdSignature,
+      validate: (value) => validateUploadValue(value, '签名'),
+      propEditors: [
+        'label',
+        'subtitle',
+        'required',
         'tooltip',
         'readonly',
         'disabled',
@@ -661,6 +781,13 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         },
       }),
       component: SdDictSelect,
+      validate: (_value, node) => {
+        const dictType = String(node.props?.dictType ?? '').trim()
+        if (!dictType && node.props?.required) {
+          return '请先在属性面板配置字典类型（dictType）'
+        }
+        return null
+      },
       propEditors: [
         'label',
         'subtitle',
@@ -683,7 +810,12 @@ export function createBuiltinPlugins(): FieldPlugin[] {
       createDefault: () => ({
         type: 'richText',
         label: '富文本',
-        props: { required: false, defaultValue: '' },
+        props: {
+          required: false,
+          defaultValue: '',
+          height: 220,
+          uploadImage: true,
+        },
       }),
       component: SdRichText,
       propEditors: [
@@ -691,6 +823,8 @@ export function createBuiltinPlugins(): FieldPlugin[] {
         'subtitle',
         'required',
         'defaultValue',
+        'height',
+        'uploadImage',
         'tooltip',
         'readonly',
         'disabled',

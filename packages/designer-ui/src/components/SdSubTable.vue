@@ -2,13 +2,17 @@
 /**
  * 子表字段壳（渲染器 / 插件 component）
  * - 设计画布由 form-designer SubTableLayout 接管
- * - 此处提供受控最小填写态：行对象数组 modelValue；完整工具栏见设计器预览 Runtime
+ * - 运行态按列 type 走 pluginRegistry（对齐设计器 SubTableCell）
  * - 窄屏/手机：卡片纵向，一行一个字段
  */
 import { computed, inject, ref } from 'vue'
 import type { FormFieldNode } from '@scorpio/designer-core'
 import type { SdFieldProps } from '../types'
 import { compactLayoutKey } from '../compactLayout'
+import {
+  pluginRegistryKey,
+  resolvePluginRegistry,
+} from '../pluginRegistry'
 
 const props = defineProps<SdFieldProps>()
 const emit = defineEmits<{
@@ -16,6 +20,9 @@ const emit = defineEmits<{
 }>()
 
 const compactLayout = inject(compactLayoutKey, ref(false))
+const registryRaw = inject(pluginRegistryKey, null)
+const registry = computed(() => resolvePluginRegistry(registryRaw))
+
 const label = computed(() => props.node.label || '子表')
 const columns = computed(() => props.node.children || [])
 
@@ -44,11 +51,28 @@ function removeRow(index: number) {
   rows.value = rows.value.filter((_, i) => i !== index)
 }
 
-function setCell(rowIndex: number, col: FormFieldNode, value: string) {
+function setCell(rowIndex: number, col: FormFieldNode, value: unknown) {
   const next = rows.value.map((r, i) =>
     i === rowIndex ? { ...r, [col.code]: value } : r,
   )
   rows.value = next
+}
+
+function cellComponent(col: FormFieldNode) {
+  const type = col?.type
+  if (!type || !registry.value) return null
+  return registry.value.get(type)?.component ?? null
+}
+
+function cellNode(col: FormFieldNode): FormFieldNode {
+  // 子表格子隐藏自带 label（列头已有）
+  return {
+    ...col,
+    props: {
+      ...(col.props || {}),
+      // 保持原 props；样式层隐藏 label
+    },
+  }
 }
 </script>
 
@@ -90,17 +114,29 @@ function setCell(rowIndex: number, col: FormFieldNode, value: string) {
           class="sd-subtable__field"
         >
           <div class="sd-subtable__field-label">{{ col.label || col.code }}</div>
-          <input
-            class="sd-subtable__input sd-subtable__input--boxed"
-            type="text"
-            :value="row[col.code] == null ? '' : String(row[col.code])"
-            :readonly="preview || disabled || Boolean(col.props?.readonly)"
-            :disabled="disabled || Boolean(col.props?.disabled)"
-            :placeholder="String(col.props?.placeholder || '请输入')"
-            @input="
-              setCell(ri, col, ($event.target as HTMLInputElement).value)
-            "
-          />
+          <div class="sd-subtable__cell">
+            <component
+              :is="cellComponent(col)"
+              v-if="cellComponent(col)"
+              :node="cellNode(col)"
+              :model-value="row[col.code]"
+              :preview="preview"
+              :disabled="disabled || Boolean(col.props?.disabled)"
+              @update:model-value="setCell(ri, col, $event)"
+            />
+            <input
+              v-else
+              class="sd-subtable__input sd-subtable__input--boxed"
+              type="text"
+              :value="row[col.code] == null ? '' : String(row[col.code])"
+              :readonly="preview || disabled || Boolean(col.props?.readonly)"
+              :disabled="disabled || Boolean(col.props?.disabled)"
+              :placeholder="String(col.props?.placeholder || '请输入')"
+              @input="
+                setCell(ri, col, ($event.target as HTMLInputElement).value)
+              "
+            />
+          </div>
         </div>
       </div>
     </template>
@@ -120,21 +156,33 @@ function setCell(rowIndex: number, col: FormFieldNode, value: string) {
           </tr>
           <tr v-for="(row, ri) in rows" :key="ri">
             <td v-for="col in columns" :key="col.code">
-              <input
-                class="sd-subtable__input"
-                type="text"
-                :value="row[col.code] == null ? '' : String(row[col.code])"
-                :readonly="preview || disabled || Boolean(col.props?.readonly)"
-                :disabled="disabled || Boolean(col.props?.disabled)"
-                :placeholder="String(col.props?.placeholder || '请输入')"
-                @input="
-                  setCell(
-                    ri,
-                    col,
-                    ($event.target as HTMLInputElement).value,
-                  )
-                "
-              />
+              <div class="sd-subtable__cell">
+                <component
+                  :is="cellComponent(col)"
+                  v-if="cellComponent(col)"
+                  :node="cellNode(col)"
+                  :model-value="row[col.code]"
+                  :preview="preview"
+                  :disabled="disabled || Boolean(col.props?.disabled)"
+                  @update:model-value="setCell(ri, col, $event)"
+                />
+                <input
+                  v-else
+                  class="sd-subtable__input"
+                  type="text"
+                  :value="row[col.code] == null ? '' : String(row[col.code])"
+                  :readonly="preview || disabled || Boolean(col.props?.readonly)"
+                  :disabled="disabled || Boolean(col.props?.disabled)"
+                  :placeholder="String(col.props?.placeholder || '请输入')"
+                  @input="
+                    setCell(
+                      ri,
+                      col,
+                      ($event.target as HTMLInputElement).value,
+                    )
+                  "
+                />
+              </div>
             </td>
             <td v-if="!preview && !disabled" class="sd-subtable__ops">
               <button type="button" class="sd-subtable__link" @click="removeRow(ri)">
@@ -145,7 +193,7 @@ function setCell(rowIndex: number, col: FormFieldNode, value: string) {
         </tbody>
       </table>
       <p class="sd-subtable__hint">
-        共 {{ columns.length }} 列 · {{ rows.length }} 行（完整工具栏 / CSV / 抽屉见设计器预览）
+        共 {{ columns.length }} 列 · {{ rows.length }} 行
       </p>
     </template>
   </div>
@@ -196,6 +244,7 @@ function setCell(rowIndex: number, col: FormFieldNode, value: string) {
   border: 1px solid var(--sd-color-border, #dee0e3);
   padding: 6px 8px;
   text-align: left;
+  vertical-align: top;
 }
 .sd-subtable__table th {
   background: var(--sd-color-surface, #f7f8fa);
@@ -205,6 +254,17 @@ function setCell(rowIndex: number, col: FormFieldNode, value: string) {
 .sd-subtable__ops {
   width: 64px;
   white-space: nowrap;
+}
+.sd-subtable__cell {
+  min-width: 120px;
+}
+.sd-subtable__cell :deep(.sd-field) {
+  margin: 0;
+  gap: 0;
+}
+.sd-subtable__cell :deep(.sd-field__label),
+.sd-subtable__cell :deep(.sd-field-label) {
+  display: none;
 }
 .sd-subtable__input {
   width: 100%;

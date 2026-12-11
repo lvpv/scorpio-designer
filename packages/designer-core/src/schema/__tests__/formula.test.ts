@@ -50,6 +50,74 @@ describe('evaluateFormula', () => {
     expect(normalizeAggregateKind('SUM')).toBe('sum')
     expect(normalizeAggregateKind('x')).toBe('none')
   })
+
+  it('NOW() / TODAY() return current date strings', () => {
+    const now = evaluateFormula('NOW()', { values: {} })
+    expect(typeof now).toBe('string')
+    expect(String(now)).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+
+    const today = evaluateFormula('TODAY()', { values: {} })
+    expect(typeof today).toBe('string')
+    expect(String(today)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it('IF with TODAY() works for date default formulas', () => {
+    const v = evaluateFormula('IF(TRUE, TODAY(), "")', { values: {} })
+    expect(String(v)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it('ADDDAY / ADDMONTH / ADDYEAR shift dates', () => {
+    expect(evaluateFormula('ADDDAY("2026-01-10", 7)', { values: {} })).toBe(
+      '2026-01-17',
+    )
+    expect(evaluateFormula('ADDDAY("2026-01-10", -7)', { values: {} })).toBe(
+      '2026-01-03',
+    )
+    expect(evaluateFormula('ADDDAY(TODAY(), 0)', { values: {} })).toMatch(
+      /^\d{4}-\d{2}-\d{2}$/,
+    )
+    expect(evaluateFormula('ADDMONTH("2026-01-15", 1)', { values: {} })).toBe(
+      '2026-02-15',
+    )
+    expect(evaluateFormula('ADDYEAR("2026-03-01", 1)', { values: {} })).toBe(
+      '2027-03-01',
+    )
+  })
+
+  it('accepts ADDDAY with unary negative days in design validate', () => {
+    const catalog = buildFieldCatalog([
+      {
+        code: 'F0000002.end',
+        label: '日期范围.结束日期',
+        fieldType: 'date',
+      },
+    ])
+    expect(
+      validateFormulaDesign('ADDDAY({日期范围.结束日期},-7)', 'expression', {
+        catalog,
+        targetResultType: 'date',
+      }).ok,
+    ).toBe(true)
+    expect(
+      validateFormulaDesign('ADDDAY({F0000002.end}, -7)', 'expression', {
+        catalog,
+        targetResultType: 'date',
+      }).ok,
+    ).toBe(true)
+  })
+
+  it('resolves dateRange .start / .end parts', () => {
+    const ctx = {
+      values: {
+        F0000002: ['2026-03-01', '2026-03-08'],
+      },
+    }
+    expect(evaluateFormula('{F0000002.start}', ctx)).toBe('2026-03-01')
+    expect(evaluateFormula('{F0000002.end}', ctx)).toBe('2026-03-08')
+    expect(evaluateFormula('ADDDAY({F0000002.start}, 7)', ctx)).toBe(
+      '2026-03-08',
+    )
+  })
 })
 
 describe('evaluateConditionFormula', () => {

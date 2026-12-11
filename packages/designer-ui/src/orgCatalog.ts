@@ -77,6 +77,76 @@ export function flattenOrgTree(nodes: OrgEntity[] | undefined | null): OrgEntity
   return out
 }
 
+function isBlankParentId(pid: unknown): boolean {
+  if (pid == null || pid === '') return true
+  const s = String(pid)
+  return s === '0' || s === 'null' || s === 'undefined'
+}
+
+/**
+ * 扁平 parentId 列表 → 嵌套 children 树（部门选择器层级依赖此结构）。
+ * 已带 children 的节点会先展平再重建，避免半树半平。
+ *
+ * 人员与部门 id 在 Ruoyi 中可能撞号：先建部门树，再把人员挂到对应部门下，
+ * 避免 user 覆盖同 id 的 dept 导致左树丢失根节点。
+ */
+export function buildOrgTree(nodes: OrgEntity[] | undefined | null): OrgEntity[] {
+  const flat = flattenOrgTree(nodes)
+  if (!flat.length) return []
+
+  const depts = flat.filter((n) => n.kind === 'dept')
+  const users = flat.filter((n) => n.kind === 'user')
+  const others = flat.filter((n) => n.kind !== 'dept' && n.kind !== 'user')
+
+  const byDeptId = new Map<string, OrgEntity>()
+  for (const n of depts) {
+    byDeptId.set(n.id, { ...n, children: [] })
+  }
+
+  const roots: OrgEntity[] = []
+  for (const n of byDeptId.values()) {
+    const pid = isBlankParentId(n.parentId) ? null : String(n.parentId)
+    if (pid && byDeptId.has(pid) && pid !== n.id) {
+      byDeptId.get(pid)!.children!.push(n)
+    } else {
+      roots.push(n)
+    }
+  }
+
+  for (const u of users) {
+    const node: OrgEntity = { ...u }
+    delete node.children
+    const pid = isBlankParentId(u.parentId) ? null : String(u.parentId)
+    if (pid && byDeptId.has(pid)) {
+      byDeptId.get(pid)!.children!.push(node)
+    } else {
+      roots.push(node)
+    }
+  }
+
+  // 无 kind 的历史数据：按原 parentId 逻辑挂到部门树，避免静默丢弃
+  for (const n of others) {
+    const node: OrgEntity = { ...n, children: [] }
+    const pid = isBlankParentId(n.parentId) ? null : String(n.parentId)
+    if (pid && byDeptId.has(pid) && pid !== n.id) {
+      byDeptId.get(pid)!.children!.push(node)
+    } else {
+      roots.push(node)
+    }
+  }
+
+  const clean = (list: OrgEntity[]): OrgEntity[] =>
+    list.map((n) => {
+      const kids = clean(n.children || [])
+      const next: OrgEntity = { ...n }
+      delete next.children
+      if (kids.length) next.children = kids
+      return next
+    })
+
+  return clean(roots)
+}
+
 export function filterOrgTree(
   nodes: OrgEntity[],
   pred: (n: OrgEntity) => boolean,
@@ -135,9 +205,27 @@ export function orgSelectionModel(
   return entities[0] ? { ...entities[0] } : null
 }
 
-export function buildOrgLookup(nodes: OrgEntity[]): Map<string, OrgEntity> {
+/**
+ * id → 实体。人员/部门 id 撞号时，可用 preferKind 指定优先保留的一侧。
+ */
+export function buildOrgLookup(
+  nodes: OrgEntity[],
+  preferKind?: OrgEntityKind,
+): Map<string, OrgEntity> {
   const map = new Map<string, OrgEntity>()
-  for (const n of flattenOrgTree(nodes)) map.set(n.id, n)
+  for (const n of flattenOrgTree(nodes)) {
+    const prev = map.get(n.id)
+    if (!prev) {
+      map.set(n.id, n)
+      continue
+    }
+    if (preferKind) {
+      if (n.kind === preferKind && prev.kind !== preferKind) map.set(n.id, n)
+      else if (n.kind === prev.kind) map.set(n.id, n)
+      continue
+    }
+    map.set(n.id, n)
+  }
   return map
 }
 

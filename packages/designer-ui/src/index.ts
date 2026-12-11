@@ -102,6 +102,8 @@ export { default as SdCheckboxField } from './components/SdCheckboxField.vue'
 export { default as SdFileUpload } from './components/SdFileUpload.vue'
 export { default as SdImageUpload } from './components/SdImageUpload.vue'
 export { default as SdAddress } from './components/SdAddress.vue'
+export { default as SdCascader } from './components/SdCascader.vue'
+export { default as SdSignature } from './components/SdSignature.vue'
 export { default as SdLocation } from './components/SdLocation.vue'
 export { default as SdGroupTitle } from './components/SdGroupTitle.vue'
 export { default as SdDescription } from './components/SdDescription.vue'
@@ -150,14 +152,31 @@ export { default as SdFormulaEditorModal } from './primitives/SdFormulaEditorMod
 export type { FormulaOrgItem } from './primitives/formulaOrgTypes'
 export { renderMarkdown, sanitizeHtml } from './markdown/renderMarkdown'
 export { htmlToMarkdown } from './markdown/htmlToMarkdown'
+export {
+  filesFromClipboard,
+  filterImageFiles,
+  normalizeImageUploadFile,
+  remirrorImageUrl,
+  resolveImageSrc,
+  sniffImageMime,
+  stripUrlQuery,
+} from './markdown/editorImage'
 
 export {
+  INPUT_DEFAULT_MAXLENGTH,
   INPUT_FORMAT_OPTIONS,
+  INPUT_HARD_MAXLENGTH,
+  TEXTAREA_DEFAULT_MAXLENGTH,
+  TEXTAREA_HARD_MAXLENGTH,
   defaultMaxlengthForFormat,
   inputTypeForFormat,
   normalizeInputFormat,
+  resolveInputMaxlength,
+  resolveTextareaMaxlength,
   sanitizeInputByFormat,
   validateInputByFormat,
+  validateInputMaxlength,
+  validateTextareaMaxlength,
 } from './inputFormat'
 export type { InputFormat } from './inputFormat'
 
@@ -211,6 +230,7 @@ export {
   normalizeSeqResetBy,
   normalizeSeqSegments,
   previewSeqNo,
+  stringifySeqFieldValue,
   seqResetOptionsFor,
   seqResetPeriodKey,
   systemValueKey,
@@ -228,6 +248,12 @@ export {
   fieldAdaptersKey,
   missingAdapterHint,
 } from './fieldAdapters'
+
+export {
+  pluginRegistryKey,
+  resolvePluginRegistry,
+} from './pluginRegistry'
+export type { PluginRegistryRef } from './pluginRegistry'
 export type {
   FieldAdapters,
   FilePreviewResult,
@@ -240,6 +266,7 @@ export {
   ORG_SCOPE_NONE,
   USER_FILL_FIELD_OPTIONS,
   buildOrgLookup,
+  buildOrgTree,
   collectOrgSubtreeIds,
   flattenOrgTree,
   isOrgDeptType,
@@ -299,11 +326,14 @@ export type { FilePreviewKind, FileTypeMeta } from './fileTypes'
 export {
   DATE_PICKER_OPTIONS,
   DATE_SINGLE_OPTIONS,
+  DATE_SINGLE_OPTIONS_RESERVED,
   DATE_RANGE_OPTIONS,
   DATE_DISPLAY_FORMAT_OPTIONS,
   buildDateValue,
   canonicalizeDateValue,
+  defaultDisplayFormatForPicker,
   defaultFormatForPicker,
+  displayFormatOptionsForPicker,
   formatDateDisplay,
   formatRangeDisplay,
   formatWeekDisplay,
@@ -329,6 +359,7 @@ export {
 } from './dateFormat'
 export type {
   DateDisplayFormat,
+  DateFormatSelectOption,
   DatePanelMode,
   DatePickerKind,
   ParsedDateTime,

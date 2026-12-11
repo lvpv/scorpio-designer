@@ -17,7 +17,7 @@ export type DatePickerKind =
   | 'yearrange'
   | 'quarterrange'
 
-/** 日期控件可选 type（非区间）· 对齐 EP DatePicker */
+/** 日期控件可选 type（非区间）· 对齐 EP DatePicker · 面板已上线 */
 export const DATE_SINGLE_OPTIONS: {
   value: DatePickerKind
   label: string
@@ -28,10 +28,21 @@ export const DATE_SINGLE_OPTIONS: {
   { value: 'month', label: '月份', defaultFormat: 'yyyy-MM' },
   { value: 'year', label: '年份', defaultFormat: 'yyyy' },
   { value: 'week', label: '周', defaultFormat: 'yyyy-[W]ww' },
+  { value: 'quarter', label: '季度', defaultFormat: 'yyyy-[Q]Q' },
+]
+
+/**
+ * 多选 picker：primitive 已有骨架，面板暂不开放（可见=必须可用）。
+ * 能力齐后并入 DATE_SINGLE_OPTIONS。
+ */
+export const DATE_SINGLE_OPTIONS_RESERVED: {
+  value: DatePickerKind
+  label: string
+  defaultFormat: string
+}[] = [
   { value: 'dates', label: '多个日期', defaultFormat: 'yyyy-MM-dd' },
   { value: 'months', label: '多个月份', defaultFormat: 'yyyy-MM' },
   { value: 'years', label: '多个年份', defaultFormat: 'yyyy' },
-  { value: 'quarter', label: '季度', defaultFormat: 'yyyy-[Q]Q' },
 ]
 
 /** 日期范围控件可选 type · 对齐 EP DatePicker range */
@@ -51,9 +62,10 @@ export const DATE_RANGE_OPTIONS: {
   { value: 'quarterrange', label: '季度范围', defaultFormat: 'yyyy-[Q]Q' },
 ]
 
-/** 全集（适配层 / 兼容） */
+/** 全集（适配层 / 兼容；含面板未开放的 reserved） */
 export const DATE_PICKER_OPTIONS = [
   ...DATE_SINGLE_OPTIONS,
+  ...DATE_SINGLE_OPTIONS_RESERVED,
   ...DATE_RANGE_OPTIONS,
 ]
 
@@ -137,10 +149,55 @@ export function resolveDatePicker(
   return 'date'
 }
 
-export function defaultFormatForPicker(picker: DatePickerKind): DateDisplayFormat {
+export type DateFormatSelectOption = { value: string; label: string }
+
+/**
+ * 属性面板「显示格式」选项：随 picker 联动。
+ * 避免出现「类型已是月份，格式下拉仍只有年-月-日 / 值不在选项里」的错位。
+ */
+export function displayFormatOptionsForPicker(
+  picker: DatePickerKind,
+): DateFormatSelectOption[] {
+  switch (picker) {
+    case 'datetime':
+    case 'datetimerange':
+      return [
+        { value: 'yyyy-MM-dd HH:mm', label: '年-月-日 时:分' },
+        { value: 'yyyy-MM-dd HH:mm:ss', label: '年-月-日 时:分:秒' },
+      ]
+    case 'month':
+    case 'monthrange':
+    case 'months':
+      return [{ value: 'yyyy-MM', label: '年-月' }]
+    case 'year':
+    case 'yearrange':
+    case 'years':
+      return [{ value: 'yyyy', label: '年' }]
+    case 'week':
+      return [{ value: 'yyyy-[W]ww', label: '年-周（ISO）' }]
+    case 'quarter':
+    case 'quarterrange':
+      return [{ value: 'yyyy-[Q]Q', label: '年-季度' }]
+    case 'date':
+    case 'dates':
+    case 'daterange':
+    default:
+      return [{ value: 'yyyy-MM-dd', label: '年-月-日' }]
+  }
+}
+
+/** 切换类型时写入的默认显示格式（必须落在 displayFormatOptionsForPicker 内） */
+export function defaultDisplayFormatForPicker(picker: DatePickerKind): string {
+  const opts = displayFormatOptionsForPicker(picker)
   const hit = DATE_PICKER_OPTIONS.find((o) => o.value === picker)
-  const f = hit?.defaultFormat ?? 'yyyy-MM-dd'
-  if (f === 'yyyy-[W]ww') return 'yyyy-MM-dd'
+  const preferred = hit?.defaultFormat
+  if (preferred && opts.some((o) => o.value === preferred)) return preferred
+  return opts[0]?.value ?? 'yyyy-MM-dd'
+}
+
+export function defaultFormatForPicker(picker: DatePickerKind): DateDisplayFormat {
+  const f = defaultDisplayFormatForPicker(picker)
+  if (f === 'yyyy-[W]ww' || f === 'yyyy-[Q]Q') return 'yyyy-MM-dd'
   return normalizeDateDisplayFormat(f)
 }
 

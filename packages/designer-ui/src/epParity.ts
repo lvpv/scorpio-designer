@@ -79,7 +79,7 @@ export const EP_PARITY: EpParityItem[] = [
     ep: 'DatePicker',
     attr: 'unlink-panels',
     status: 'done',
-    note: 'props.unlinkPanels；默认联动右=左+1',
+    note: 'props.unlinkPanels；默认独立翻页（!== false）',
   },
   // Switch
   { control: 'switch', ep: 'Switch', attr: 'inline-prompt / active-text', status: 'done' },

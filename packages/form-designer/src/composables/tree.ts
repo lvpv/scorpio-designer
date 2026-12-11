@@ -136,20 +136,36 @@ export type FormulaTreeNode = {
   children?: Array<{ code: string; label: string; fieldType?: string }>
 }
 
+/** 日期范围在公式中拆成的起止子变量（存盘 `{Fxxx.start}` / `{Fxxx.end}`） */
+export const DATE_RANGE_FORMULA_PARTS = [
+  { code: 'start', label: '开始日期', fieldType: 'date' },
+  { code: 'end', label: '结束日期', fieldType: 'date' },
+] as const
+
+export type FormulaFieldTreeOptions = {
+  /**
+   * 编辑日期范围自身默认值公式时：排除正在编辑的那一侧，
+   * 仍保留另一侧（如开始公式可引用结束日期）。
+   */
+  excludeRangePart?: 'start' | 'end' | null
+}
+
 /**
  * 公式编辑器字段树：
  * - 普通字段扁平
+ * - 日期范围拆成 start/end 两个子变量（插入 `字段码.start` / `字段码.end`）
  * - 子表带 children（列 code 仍为 F 码；插入时弹层拼 `子表码.F码`）
  * - column/tabs 递归展开
  */
 export function formulaFieldTree(
   nodes: FormFieldNode[],
   excludeCode?: string | null,
+  opts?: FormulaFieldTreeOptions,
 ): FormulaTreeNode[] {
   const out: FormulaTreeNode[] = []
   for (const n of nodes) {
-    if (n.code === excludeCode) continue
     if (n.type === 'subTable') {
+      if (n.code === excludeCode) continue
       out.push({
         code: n.code,
         label: String(n.label || n.code),
@@ -165,9 +181,30 @@ export function formulaFieldTree(
       continue
     }
     if (n.type === 'column' || n.type === 'tabs') {
-      out.push(...formulaFieldTree(n.children || [], excludeCode))
+      out.push(...formulaFieldTree(n.children || [], excludeCode, opts))
       continue
     }
+    if (n.type === 'dateRange') {
+      const parts = DATE_RANGE_FORMULA_PARTS.filter((p) => {
+        if (n.code !== excludeCode) return true
+        // 编辑本字段：只排除当前侧，另一侧仍可引用
+        if (opts?.excludeRangePart) return p.code !== opts.excludeRangePart
+        return false
+      }).map((p) => ({
+        code: p.code,
+        label: p.label,
+        fieldType: p.fieldType,
+      }))
+      if (!parts.length) continue
+      out.push({
+        code: n.code,
+        label: String(n.label || n.code),
+        fieldType: n.type,
+        children: parts,
+      })
+      continue
+    }
+    if (n.code === excludeCode) continue
     if (!isContainerType(n.type)) {
       out.push({
         code: n.code,

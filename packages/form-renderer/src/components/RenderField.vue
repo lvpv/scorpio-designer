@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
  * 运行态单字段：按 Registry 渲染；布局节点递归子字段。
+ * groupTitle 单独走折叠事件，不当 layout slot。
  */
 import { computed } from 'vue'
 import type { FormFieldNode, PluginRegistry } from '@scorpio/designer-core'
@@ -13,20 +14,22 @@ const props = defineProps<{
   hidden: Record<string, boolean>
   disabled: Record<string, boolean>
   errors: Record<string, string>
+  collapsed?: boolean
 }>()
 
 const emit = defineEmits<{
   'update:value': [code: string, value: unknown]
   'blur-field': [code: string]
+  'toggle-collapse': []
 }>()
 
 function emitBlurValidate() {
-  if (layout.value) return
+  if (layout.value || isGroupTitle.value) return
   queueMicrotask(() => emit('blur-field', props.node.code))
 }
 
 function onFocusOut(e: FocusEvent) {
-  if (layout.value) return
+  if (layout.value || isGroupTitle.value) return
   const root = e.currentTarget as HTMLElement
   const next = e.relatedTarget as Node | null
   if (next && root.contains(next)) return
@@ -37,6 +40,7 @@ const plugin = computed(() => props.registry.get(props.node.type))
 const Comp = computed(() => plugin.value?.component)
 const isHidden = computed(() => Boolean(props.hidden[props.node.code]))
 const isDisabled = computed(() => Boolean(props.disabled[props.node.code]))
+const isGroupTitle = computed(() => props.node.type === 'groupTitle')
 const layout = computed(() => isLayoutType(props.node.type))
 /** 空布局容器运行态不占位 */
 const show = computed(() => {
@@ -44,7 +48,7 @@ const show = computed(() => {
   if (
     layout.value &&
     (props.node.type === 'column' || props.node.type === 'tabs') &&
-    !(props.node.children?.length)
+    !props.node.children?.length
   ) {
     return false
   }
@@ -88,6 +92,16 @@ function layoutChildren(slotProps?: { active?: string }): FormFieldNode[] {
         @blur-field="(c) => emit('blur-field', c)"
       />
     </component>
+
+    <component
+      :is="Comp"
+      v-else-if="Comp && isGroupTitle"
+      :node="node"
+      :preview="false"
+      :designing="false"
+      :collapsed="collapsed"
+      @toggle-collapse="emit('toggle-collapse')"
+    />
 
     <component
       :is="Comp"

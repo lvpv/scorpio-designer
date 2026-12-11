@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ORG_SCOPE_NONE,
   buildOrgLookup,
+  buildOrgTree,
   collectOrgSubtreeIds,
   flattenOrgTree,
   isOrgFieldType,
@@ -40,6 +41,47 @@ const tree: OrgEntity[] = [
 ]
 
 describe('orgCatalog', () => {
+  it('builds nested tree from flat parentId list', () => {
+    const flat: OrgEntity[] = [
+      { id: 'd1', name: '总部', kind: 'dept', parentId: null },
+      { id: 'd2', name: '研发', kind: 'dept', parentId: 'd1' },
+      { id: 'd2a', name: '前端', kind: 'dept', parentId: 'd2' },
+      { id: 'd3', name: '市场', kind: 'dept', parentId: 'd1' },
+    ]
+    const nested = buildOrgTree(flat)
+    expect(nested).toHaveLength(1)
+    expect(nested[0]?.id).toBe('d1')
+    expect(nested[0]?.children?.map((c) => c.id)).toEqual(['d2', 'd3'])
+    expect(nested[0]?.children?.[0]?.children?.map((c) => c.id)).toEqual([
+      'd2a',
+    ])
+  })
+
+  it('keeps dept roots when user ids collide with dept ids', () => {
+    const flat: OrgEntity[] = [
+      { id: '100', name: '芋道源码', kind: 'dept', parentId: null },
+      { id: '101', name: '深圳总公司', kind: 'dept', parentId: '100' },
+      { id: '100', name: '测试号02', kind: 'user', parentId: '100' },
+      { id: '103', name: '研发部门', kind: 'dept', parentId: '101' },
+      { id: '103', name: '源码', kind: 'user', parentId: '103' },
+    ]
+    const nested = buildOrgTree(flat)
+    expect(nested).toHaveLength(1)
+    expect(nested[0]).toMatchObject({ id: '100', kind: 'dept', name: '芋道源码' })
+    const shenzhen = nested[0]?.children?.find((c) => c.id === '101')
+    expect(shenzhen?.kind).toBe('dept')
+    expect(nested[0]?.children?.some((c) => c.kind === 'user' && c.name === '测试号02')).toBe(
+      true,
+    )
+    const rd = shenzhen?.children?.find((c) => c.id === '103' && c.kind === 'dept')
+    expect(rd?.name).toBe('研发部门')
+    expect(rd?.children?.some((c) => c.kind === 'user' && c.name === '源码')).toBe(true)
+    const lookupUser = buildOrgLookup(nested, 'user')
+    expect(lookupUser.get('100')?.kind).toBe('user')
+    const lookupDept = buildOrgLookup(nested, 'dept')
+    expect(lookupDept.get('100')?.kind).toBe('dept')
+  })
+
   it('flattens and scopes tree', () => {
     expect(flattenOrgTree(tree).map((n) => n.id)).toEqual([
       'd1',

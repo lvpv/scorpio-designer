@@ -1,75 +1,133 @@
 /**
- * 编码工具
+ * 编码工具（可被宿主覆盖）
  *
- * 两套互不混淆的编码：
- * 1. 表单 code：随机串，标识整张表
- * 2. 控件 code：F + 7 位，主表与子表共用同一序号池
+ * 默认：
+ * 1. 表单 code：`D` + 16 位 hex
+ * 2. 控件 code：`F` + 7 位数字
  *
- * 库本身不建物理表；宿主建表时用这些 code 当表名/列名。
+ * 真实业务若规则不同，用 `configureCodes` / `setFieldCodeAllocator` 覆盖，
+ * 不要在宿主再写一套发号逻辑分叉。
  */
 
-/**
- * 生成表单随机编码。
- * 形态为 `D` + 16 位十六进制，便于辨认；不追求与氚云像素兼容。
- *
- * @param random - 可注入的 0~1 随机源，便于单测稳定复现；默认 `Math.random`
- * @returns 形如 `D` + 16 位 hex 的表单编码
- */
-export function createFormCode(random: () => number = Math.random): string {
-  const hex = Array.from({ length: 16 }, () =>
-    Math.floor(random() * 16).toString(16),
-  ).join('')
-  return `D${hex}`
+export type FieldCodeResult = { code: string; nextSeq: number }
+
+export type FieldCodeAllocator = (currentSeq?: number) => FieldCodeResult
+
+export type FormCodeFactory = (random?: () => number) => string
+
+export type CodePolicy = {
+  /** 控件码前缀，默认 `F` */
+  fieldPrefix?: string
+  /** 数字位数，默认 7 */
+  fieldDigits?: number
+  /** 最大序号，默认 10^digits - 1 */
+  fieldMaxSeq?: number
+  /** 表单码前缀，默认 `D` */
+  formPrefix?: string
+  /** 表单码 hex 长度，默认 16 */
+  formHexLength?: number
+  /** 完全自定义控件发号（优先于 prefix/digits） */
+  allocFieldCode?: FieldCodeAllocator
+  /** 完全自定义表单码 */
+  createFormCode?: FormCodeFactory
+}
+
+const defaultPolicy: Required<
+  Pick<CodePolicy, 'fieldPrefix' | 'fieldDigits' | 'formPrefix' | 'formHexLength'>
+> & { fieldMaxSeq: number } = {
+  fieldPrefix: 'F',
+  fieldDigits: 7,
+  fieldMaxSeq: 9_999_999,
+  formPrefix: 'D',
+  formHexLength: 16,
+}
+
+let policy: CodePolicy = { ...defaultPolicy }
+
+function resolveMaxSeq(): number {
+  if (typeof policy.fieldMaxSeq === 'number') {
+    return policy.fieldMaxSeq
+  }
+  const digits = policy.fieldDigits ?? defaultPolicy.fieldDigits
+  return 10 ** digits - 1
 }
 
 /**
- * 按当前序号生成下一枚控件 F 码。
- *
- * @param currentSeq - `schema.fieldSeq` 当前值；从未分配过时传 `0`
- * @returns `code` 新 F 码；`nextSeq` 应写回 `schema.fieldSeq` 的新值
+ * 配置全局编码策略。传 `null` 恢复默认。
+ * Ruoyi / 其它宿主在嵌入设计器前调用一次即可。
  */
-export function nextFieldCode(currentSeq = 0): { code: string; nextSeq: number } {
-  const nextSeq = currentSeq + 1
-  if (nextSeq > 9_999_999) {
-    throw new Error('[scorpio/core] fieldSeq overflow: max F9999999')
+export function configureCodes(next: CodePolicy | null): void {
+  policy = next ? { ...defaultPolicy, ...next } : { ...defaultPolicy }
+}
+
+/** @deprecated 请用 configureCodes({ allocFieldCode }) */
+export function setFieldCodeAllocator(fn: FieldCodeAllocator | null): void {
+  if (!fn) {
+    const { allocFieldCode: _, ...rest } = policy
+    policy = rest
+    return
   }
+  policy = { ...policy, allocFieldCode: fn }
+}
+
+/**
+ * 生成表单随机编码。
+ */
+export function createFormCode(random: () => number = Math.random): string {
+  if (policy.createFormCode) {
+    return policy.createFormCode(random)
+  }
+  const prefix = policy.formPrefix ?? defaultPolicy.formPrefix
+  const len = policy.formHexLength ?? defaultPolicy.formHexLength
+  const hex = Array.from({ length: len }, () =>
+    Math.floor(random() * 16).toString(16),
+  ).join('')
+  return `${prefix}${hex}`
+}
+
+/**
+ * 按当前序号生成下一枚控件码。
+ */
+export function nextFieldCode(currentSeq = 0): FieldCodeResult {
+  if (policy.allocFieldCode) {
+    return policy.allocFieldCode(currentSeq)
+  }
+  const nextSeq = currentSeq + 1
+  const max = resolveMaxSeq()
+  if (nextSeq > max) {
+    throw new Error(
+      `[scorpio/core] fieldSeq overflow: max ${policy.fieldPrefix ?? 'F'}${String(max).padStart(policy.fieldDigits ?? 7, '0')}`,
+    )
+  }
+  const prefix = policy.fieldPrefix ?? defaultPolicy.fieldPrefix
+  const digits = policy.fieldDigits ?? defaultPolicy.fieldDigits
   return {
-    code: `F${String(nextSeq).padStart(7, '0')}`,
+    code: `${prefix}${String(nextSeq).padStart(digits, '0')}`,
     nextSeq,
   }
 }
 
 /**
- * 拼出子表列完整键：`{子表对象码}.{Fxxxxxxx}`。
- * 一期可不做子表 UI，但键规则先固定，避免日后改契约。
- *
- * @param subTableCode - 子表对象编码（与表单 code 同族的随机码，不是 F 码）
- * @param fieldCode - 列上的控件 F 码，如 `F0000033`
- * @returns 点号连接的完整键，可作物理列名
+ * 拼出子表列完整键：`{子表对象码}.{控件码}`。
  */
 export function subTableColumnKey(subTableCode: string, fieldCode: string): string {
-  if (!subTableCode || !fieldCode) {
-    throw new Error('[scorpio/core] subTableColumnKey requires both codes')
-  }
   return `${subTableCode}.${fieldCode}`
 }
 
-/**
- * 判断字符串是否为合法控件 F 码（`F` + 恰好 7 位数字）。
- *
- * @param code - 待检测字符串
- * @returns 是否匹配 `F#######`
- */
-export function isFieldCode(code: string): boolean {
-  return /^F\d{7}$/.test(code)
+/** 是否像当前策略下的控件码 */
+export function isFieldCode(value: string): boolean {
+  const prefix = policy.fieldPrefix ?? defaultPolicy.fieldPrefix
+  const digits = policy.fieldDigits ?? defaultPolicy.fieldDigits
+  return new RegExp(`^${escapeReg(prefix)}\\d{${digits}}$`).test(value)
 }
 
-/**
- * 判断是否为非空表单编码（形态宽松，只要求非空字符串）。
- *
- * @param code - 待检测字符串
- * @returns 是否可作为表单 code
- */
-export function isFormCode(code: string): boolean {
-  return typeof code === 'string' && code.length > 0
+/** 是否像当前策略下的表单码 */
+export function isFormCode(value: string): boolean {
+  const prefix = policy.formPrefix ?? defaultPolicy.formPrefix
+  const len = policy.formHexLength ?? defaultPolicy.formHexLength
+  return new RegExp(`^${escapeReg(prefix)}[0-9a-f]{${len}}$`, 'i').test(value)
+}
+
+function escapeReg(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }

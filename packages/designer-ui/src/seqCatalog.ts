@@ -353,6 +353,36 @@ export function buildSeqPreview(options: {
   }
 }
 
+/**
+ * field 段取值标量（设计预览 / 与后端 AppFormSeqNoService.scalarText 对齐）
+ * - 人员/部门：name → label → id
+ * - 地址：region 拼接 + detail
+ * - 数组：逗号拼接
+ */
+export function stringifySeqFieldValue(raw: unknown): string {
+  if (raw == null) return ''
+  if (Array.isArray(raw)) {
+    return raw.map(stringifySeqFieldValue).filter(Boolean).join(',')
+  }
+  if (typeof raw === 'object') {
+    const o = raw as Record<string, unknown>
+    if ('region' in o || 'detail' in o) {
+      const region = Array.isArray(o.region)
+        ? o.region.map(stringifySeqFieldValue).join('')
+        : stringifySeqFieldValue(o.region)
+      const detail = o.detail != null ? String(o.detail).trim() : ''
+      return `${region}${detail}`
+    }
+    const name = o.name != null ? String(o.name).trim() : ''
+    if (name) return name
+    const label = o.label != null ? String(o.label).trim() : ''
+    if (label) return label
+    const id = o.id != null ? String(o.id).trim() : ''
+    return id
+  }
+  return String(raw).trim()
+}
+
 /** @deprecated 兼容旧调用 */
 export function previewSeqNo(props: {
   dateFormat?: unknown

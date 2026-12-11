@@ -26,6 +26,11 @@ const isDisabled = computed(() =>
 )
 const content = computed(() => String(props.modelValue ?? ''))
 const html = computed(() => renderMarkdown(content.value))
+const height = computed(() => {
+  const n = Number(props.node.props?.height)
+  return Number.isFinite(n) && n >= 80 ? Math.floor(n) : 220
+})
+const uploadImage = computed(() => props.node.props?.uploadImage !== false)
 </script>
 
 <template>
@@ -39,11 +44,14 @@ const html = computed(() => renderMarkdown(content.value))
     <div
       v-if="readonly || isDisabled || preview"
       class="sd-richtext-preview sd-md"
+      :style="{ minHeight: `${height}px` }"
       v-html="html"
     />
     <SdMarkdownEditor
       v-else
       :model-value="content"
+      :min-height="height"
+      :allow-image="uploadImage"
       @update:model-value="emit('update:modelValue', $event)"
     />
   </div>

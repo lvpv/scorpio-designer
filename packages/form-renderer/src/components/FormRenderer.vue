@@ -18,18 +18,25 @@ import {
   compactLayoutKey,
   fieldAdaptersKey,
   labelPositionVars,
+  pluginRegistryKey,
   type FieldAdapters,
 } from '@scorpio/designer-ui'
+import { fieldCodesHiddenByCollapsedGroups } from '../composables/groupTitle'
 import { useFormRenderer } from '../composables/useFormRenderer'
 import RenderField from './RenderField.vue'
 
-const props = defineProps<{
-  schema: FormSchema
-  modelValue?: Record<string, unknown>
-  plugins?: FieldPlugin[]
-  /** 宿主字段适配器（扫码/地图/上传/附件预览等） */
-  fieldAdapters?: FieldAdapters
-}>()
+const props = withDefaults(
+  defineProps<{
+    schema: FormSchema
+    modelValue?: Record<string, unknown>
+    plugins?: FieldPlugin[]
+    /** 宿主字段适配器（扫码/地图/上传/附件预览等） */
+    fieldAdapters?: FieldAdapters
+    /** 宿主弹窗自带确认时隐藏内置提交区 */
+    showFooter?: boolean
+  }>(),
+  { showFooter: true },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: Record<string, unknown>]
@@ -60,7 +67,36 @@ const rootRef = ref<HTMLElement | null>(null)
 const compactLayout = ref(false)
 let rootResizeObserver: ResizeObserver | null = null
 
+/** 分组标题折叠态（仅 UI，不落 schema） */
+const collapsedGroupCodes = ref(new Set<string>())
+const hiddenByCollapse = computed(() =>
+  fieldCodesHiddenByCollapsedGroups(
+    props.schema.fields,
+    collapsedGroupCodes.value,
+  ),
+)
+
+function isGroupCollapsed(code: string) {
+  return collapsedGroupCodes.value.has(code)
+}
+
+function toggleGroupCollapse(code: string) {
+  if (!code) return
+  const next = new Set(collapsedGroupCodes.value)
+  if (next.has(code)) next.delete(code)
+  else next.add(code)
+  collapsedGroupCodes.value = next
+}
+
+watch(
+  () => props.schema.fields,
+  () => {
+    collapsedGroupCodes.value = new Set()
+  },
+)
+
 provide(compactLayoutKey, compactLayout)
+provide(pluginRegistryKey, registry)
 
 provide(fieldAdaptersKey, {
   get scan() {
@@ -150,7 +186,19 @@ function onUpdateValue(code: string, value: unknown) {
   }
 }
 
+/** 选文件后对话框关闭会 focusout；条目仍是 uploading 时失焦校验会闪红字 */
+function hasUploadingFiles(value: unknown): boolean {
+  if (!Array.isArray(value)) return false
+  return value.some(
+    (item) =>
+      item &&
+      typeof item === 'object' &&
+      String((item as Record<string, unknown>).status || '') === 'uploading',
+  )
+}
+
 function onBlurField(code: string) {
+  if (hasUploadingFiles(getValues()[code])) return
   validateField(code)
 }
 
@@ -237,6 +285,7 @@ defineExpose({
     <div class="sd-renderer__fields">
       <RenderField
         v-for="node in schema.fields"
+        v-show="!hiddenByCollapse.has(node.code)"
         :key="node.code"
         :node="node"
         :registry="registry"
@@ -244,11 +293,15 @@ defineExpose({
         :hidden="hidden"
         :disabled="disabled"
         :errors="errors"
+        :collapsed="
+          node.type === 'groupTitle' && isGroupCollapsed(node.code)
+        "
         @update:value="onUpdateValue"
         @blur-field="onBlurField"
+        @toggle-collapse="toggleGroupCollapse(node.code)"
       />
     </div>
-    <div class="sd-renderer__footer">
+    <div v-if="showFooter" class="sd-renderer__footer">
       <button type="submit" class="sd-renderer__submit">提交校验</button>
       <button type="button" class="sd-renderer__reset" @click="reset()">重置</button>
     </div>
@@ -272,6 +325,7 @@ defineExpose({
 .sd-renderer.is-compact :deep(.control-form-layout) {
   flex-direction: column;
   align-items: stretch;
+  gap: var(--sd-sheet-gap, 4px);
 }
 .sd-renderer__footer {
   display: flex;

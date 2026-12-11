@@ -166,9 +166,13 @@
 }
 
 .inspector-skin__row--inline > .inspector-skin__label {
-  flex: 0 0 72px;
+  /* 固定过窄会导致「清除取值」+ tip 折成两行；单行不换行并按内容撑开 */
+  flex: 0 0 auto;
+  min-width: 72px;
+  max-width: 45%;
   margin: 0;
   line-height: var(--sd-control-height, 32px);
+  white-space: nowrap;
 }
 
 .inspector-skin__row--inline > .sd-text-control,

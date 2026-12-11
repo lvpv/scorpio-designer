@@ -7,10 +7,23 @@ import { isLayoutType } from './defaults'
 
 export type FieldErrors = Record<string, string>
 
-function isEmptyValue(value: unknown): boolean {
+function isEmptyValue(value: unknown, node?: FormFieldNode): boolean {
   if (value === null || value === undefined) return true
   if (typeof value === 'string') return value.trim() === ''
-  if (Array.isArray(value)) return value.length === 0
+  if (Array.isArray(value)) {
+    // 日期范围必须两端都有值
+    if (node?.type === 'dateRange') {
+      return (
+        value.length < 2 ||
+        !String(value[0] ?? '').trim() ||
+        !String(value[1] ?? '').trim()
+      )
+    }
+    return (
+      value.length === 0 ||
+      value.every((x) => x == null || String(x).trim() === '')
+    )
+  }
   return false
 }
 
@@ -24,7 +37,7 @@ export function validateOneField(options: {
   const { node, value, values, getPlugin } = options
   if (isLayoutType(node.type)) return null
 
-  if (Boolean(node.props?.required) && isEmptyValue(value)) {
+  if (Boolean(node.props?.required) && isEmptyValue(value, node)) {
     return '请完善必填信息'
   }
 

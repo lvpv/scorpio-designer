@@ -20,6 +20,7 @@ import SdOrgTreeList from './SdOrgTreeList.vue'
 import { fieldAdaptersKey } from '../fieldAdapters'
 import {
   buildOrgLookup,
+  buildOrgTree,
   collectOrgSubtreeIds,
   flattenOrgTree,
   normalizeOrgSelection,
@@ -102,7 +103,7 @@ const sourceTree = computed(() => {
   return loadedTree.value
 })
 
-const lookup = computed(() => buildOrgLookup(sourceTree.value))
+const lookup = computed(() => buildOrgLookup(sourceTree.value, props.mode))
 
 function enrichEntity(e: OrgEntity): OrgEntity {
   const cached = selectedCache.value.get(e.id)
@@ -238,11 +239,12 @@ const visibleDeptRoots = computed(() => {
 
 async function bootstrap() {
   if (props.tree?.length) {
-    loadedTree.value = props.tree
+    loadedTree.value = buildOrgTree(props.tree)
   } else {
     const load = props.mode === 'user' ? adapters?.listUsers : adapters?.listOrgs
     const data = (await load?.()) || []
-    loadedTree.value = data
+    // 宿主可能回扁平 parentId；统一成嵌套 children 以显示层级
+    loadedTree.value = buildOrgTree(data)
   }
   const ctx = await adapters?.getCurrentUserContext?.()
   myOrgId.value = ctx?.orgId || ''

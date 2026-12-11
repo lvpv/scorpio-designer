@@ -55,10 +55,9 @@ function kidsOf(n: OrgEntity): OrgEntity[] {
         }"
       >
         <span
-          v-if="depth > 0"
           class="sd-org-tree__indent"
           aria-hidden="true"
-          :style="{ width: `${depth * 18}px` }"
+          :style="{ width: `${Math.max(0, depth) * 18}px` }"
         />
         <span
           class="sd-org-tree__sw"
@@ -70,15 +69,17 @@ function kidsOf(n: OrgEntity): OrgEntity[] {
             kidsOf(n).length ? emit('toggle', n.id) : undefined
           "
         >
+          <!-- 叶子也渲染占位 caret 盒，宽度与有子节点一致，文字列对齐 -->
           <svg
-            v-if="kidsOf(n).length"
             class="sd-org-tree__caret"
+            :class="{ 'is-noop': !kidsOf(n).length }"
             viewBox="0 0 1024 1024"
             width="12"
             height="12"
             aria-hidden="true"
           >
             <path
+              v-if="kidsOf(n).length"
               d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z"
               fill="currentColor"
             />

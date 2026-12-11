@@ -58,6 +58,7 @@ const stroke = computed(
 .sd-checkbox__indicator .sd-icon,
 .sd-radio__control .sd-icon,
 .sd-btn .sd-icon,
+.sd-md-editor__btn .sd-icon,
 .sd-affix-btn .sd-icon,
 .sd-number__btn .sd-icon,
 .sd-field__tip .sd-icon,
@@ -85,6 +86,7 @@ const stroke = computed(
 .sd-cascader__arrow.sd-icon,
 .sd-upload-thumb__actions .sd-icon,
 .sd-upload-lightbox .sd-icon,
+.sd-upload__strip-plus .sd-icon,
 /* 子表 Runtime / 抽屉工具条 */
 .st-btn .sd-icon,
 .st-icon-btn .sd-icon,

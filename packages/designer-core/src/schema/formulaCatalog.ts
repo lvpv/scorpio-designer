@@ -1153,6 +1153,17 @@ function isDateLiteral(s: string): boolean {
   return false
 }
 
+/** 一元 ± 数字：仅在非「操作数之后」的位置成立 */
+function isUnaryNumericSignContext(tokens: FormulaLexToken[]): boolean {
+  if (!tokens.length) return true
+  const prev = tokens[tokens.length - 1]!
+  return (
+    prev.kind === 'comma' ||
+    prev.kind === 'lparen' ||
+    prev.kind === 'op'
+  )
+}
+
 /**
  * 轻量词法：检出「两个操作数相邻且无运算符」
  * 对齐氚云后端 validateFormulaExpression 文案「表达式间缺少运算符」
@@ -1200,11 +1211,6 @@ function lexFormulaTokens(
     if (expr.startsWith('>=', i) || expr.startsWith('<=', i) || expr.startsWith('==', i) || expr.startsWith('!=', i) || expr.startsWith('<>', i)) {
       tokens.push({ kind: 'op', raw: expr.slice(i, i + 2) })
       i += 2
-      continue
-    }
-    if (BINARY_OPS.has(ch)) {
-      tokens.push({ kind: 'op', raw: ch })
-      i++
       continue
     }
 
@@ -1255,10 +1261,22 @@ function lexFormulaTokens(
       continue
     }
 
-    /* 数字 */
-    if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(expr[i + 1] || ''))) {
+    /*
+     * 数字（含一元 ±）：出现在表达式开头 / 逗号后 / 左括号后 / 运算符后，
+     * 如 ADDDAY(x, -7)。否则 `-` 仍走二元运算符。
+     */
+    const unarySign =
+      (ch === '-' || ch === '+') &&
+      /[0-9.]/.test(expr[i + 1] || '') &&
+      isUnaryNumericSignContext(tokens)
+    if (
+      unarySign ||
+      /[0-9]/.test(ch) ||
+      (ch === '.' && /[0-9]/.test(expr[i + 1] || ''))
+    ) {
       let j = i
-      while (j < expr.length && /[0-9.]/.test(expr[j])) j++
+      if (expr[j] === '-' || expr[j] === '+') j++
+      while (j < expr.length && /[0-9.]/.test(expr[j]!)) j++
       tokens.push({
         kind: 'operand',
         raw: expr.slice(i, j),
@@ -1266,6 +1284,12 @@ function lexFormulaTokens(
         resultType: 'number',
       })
       i = j
+      continue
+    }
+
+    if (BINARY_OPS.has(ch)) {
+      tokens.push({ kind: 'op', raw: ch })
+      i++
       continue
     }
 

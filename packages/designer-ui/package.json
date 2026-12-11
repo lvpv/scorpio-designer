@@ -30,7 +30,10 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.0.0",
     "@scorpio/designer-core": "workspace:*",
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-bubble-menu": "^3.35.2",
     "@tiptap/extension-color": "^3.35.0",
     "@tiptap/extension-highlight": "^3.35.0",
     "@tiptap/extension-image": "^3.35.0",

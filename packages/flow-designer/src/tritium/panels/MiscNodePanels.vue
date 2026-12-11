@@ -85,14 +85,23 @@ const partChips = computed(() =>
 
     <template v-else-if="type === 'carbonCopy'">
       <label>{{ participantLabel('carbonCopy') }}</label>
-      <div class="chip-row" @click="showPart = true">
+      <div class="sd-flow-chip-row" @click="showPart = true">
         <template v-if="partChips.length">
-          <span v-for="(c, i) in partChips" :key="`${c}-${i}`" class="chip">{{
-            c
-          }}</span>
+          <span
+            v-for="(c, i) in partChips"
+            :key="`${c}-${i}`"
+            class="sd-flow-chip"
+            >{{ c }}</span
+          >
         </template>
-        <span v-else class="ph">点击设置</span>
-        <button type="button" class="add-btn" @click.stop="showPart = true">+</button>
+        <span v-else class="sd-flow-chip-ph">点击设置</span>
+        <button
+          type="button"
+          class="sd-flow-chip-add"
+          @click.stop="showPart = true"
+        >
+          +
+        </button>
       </div>
       <PermissionMatrix mode="circulate" />
       <div class="sd-flow-panel__row">
@@ -123,14 +132,23 @@ const partChips = computed(() =>
         "
       />
       <label>{{ participantLabel('subProcess') }}</label>
-      <div class="chip-row" @click="showPart = true">
+      <div class="sd-flow-chip-row" @click="showPart = true">
         <template v-if="partChips.length">
-          <span v-for="(c, i) in partChips" :key="`${c}-${i}`" class="chip">{{
-            c
-          }}</span>
+          <span
+            v-for="(c, i) in partChips"
+            :key="`${c}-${i}`"
+            class="sd-flow-chip"
+            >{{ c }}</span
+          >
         </template>
-        <span v-else class="ph">点击设置</span>
-        <button type="button" class="add-btn" @click.stop="showPart = true">+</button>
+        <span v-else class="sd-flow-chip-ph">点击设置</span>
+        <button
+          type="button"
+          class="sd-flow-chip-add"
+          @click.stop="showPart = true"
+        >
+          +
+        </button>
       </div>
       <div class="sd-flow-panel__row">
         <span>等待子流程结束（同步）</span>
@@ -149,7 +167,7 @@ const partChips = computed(() =>
           @update:model-value="setProp('finishStartActivity', $event)"
         />
       </div>
-      <button type="button" class="link-btn" @click="showMaps = true">
+      <button type="button" class="sd-flow-link-btn" @click="showMaps = true">
         数据流转规则
       </button>
       <p class="sd-flow-panel__hint">
@@ -183,50 +201,3 @@ const partChips = computed(() =>
   </div>
 </template>
 
-<style scoped>
-.chip-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  margin-bottom: 12px;
-  padding: 6px 8px;
-  border: 1px solid #e5e6eb;
-  border-radius: 4px;
-  cursor: pointer;
-  background: #fafafa;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #e8f1ff;
-  color: #2d7bff;
-  font-size: 12px;
-}
-.ph {
-  flex: 1;
-  color: #8f959e;
-  font-size: 12px;
-}
-.add-btn {
-  width: 22px;
-  height: 22px;
-  border: 1px dashed #c9cdd4;
-  border-radius: 4px;
-  background: var(--sd-color-bg, #fff);
-  cursor: pointer;
-}
-.link-btn {
-  margin-bottom: 8px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid #2d7bff;
-  border-radius: 4px;
-  background: var(--sd-color-bg, #fff);
-  color: #2d7bff;
-  cursor: pointer;
-  font: inherit;
-}
-</style>

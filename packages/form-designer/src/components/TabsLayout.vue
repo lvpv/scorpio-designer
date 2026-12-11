@@ -19,6 +19,8 @@ import {
   hitValidDropZone,
   isShelfCloneEvent,
   isShelfList,
+  setPendingShelfSelect,
+  suppressCanvasSelectClick,
 } from '../dnd/shelfDrop'
 import { designerRuntimeKey } from '../runtime'
 import { SdTabsPrimitive, type SdTabsItem } from '@scorpio/designer-ui'
@@ -125,13 +127,10 @@ function onTabPaneChange(evt?: { added?: { element?: FormFieldNode } }) {
   /* 兜底：若仍有禁入项混入，挂回根画布，禁止静默丢失 */
   if (rejected.length) runtime.rescueFieldsToRoot(rejected)
   const added = evt?.added?.element
-  if (
-    added?.code &&
-    isAllowedInTabs(added.type) &&
-    !document.body.dataset.sdShelfDrag
-  ) {
-    runtime.select(added.code)
-  }
+  if (!added?.code || !isAllowedInTabs(added.type)) return
+  setPendingShelfSelect(added.code)
+  suppressCanvasSelectClick()
+  runtime.select(added.code)
 }
 
 function clearTextSelection() {
